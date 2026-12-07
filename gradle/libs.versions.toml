@@ -1,5 +1,5 @@
 [versions]
-androidx-paging = "3.5.1"
+androidx-paging = "3.5.3"
 media3 = "1.11.1"
 coil = "3.6.3"
 coroutines = "1.11.0"
