@@ -48,6 +48,9 @@ import com.capyreader.app.ui.articles.reader.PageDirection
 import com.capyreader.app.ui.collectChangesWithDefault
 import com.capyreader.app.ui.components.pullrefresh.SwipeRefresh
 import com.capyreader.app.ui.components.LocalSnackbarHost
+import com.capyreader.app.ui.shortcuts.KeyboardShortcutHandler
+import com.capyreader.app.ui.shortcuts.ShortcutAction
+import com.capyreader.app.ui.shortcuts.ShortcutScope
 import com.jocmp.capy.Article
 import com.jocmp.mallet.LinearArticle
 import org.koin.compose.koinInject
@@ -139,6 +142,20 @@ fun ArticleView(
     }
 
     val snackbarHostState = remember { SnackbarHostState() }
+
+    KeyboardShortcutHandler(ShortcutScope.READER) { action ->
+        when (action) {
+            ShortcutAction.NEXT_ARTICLE -> selectNext()
+            ShortcutAction.PREVIOUS_ARTICLE -> selectPrevious()
+            ShortcutAction.CLOSE_ARTICLE -> onBackPressed()
+            ShortcutAction.OPEN_IN_BROWSER -> openLink()
+            ShortcutAction.TOGGLE_STAR -> onToggleStar()
+            ShortcutAction.TOGGLE_READ -> onToggleRead()
+            ShortcutAction.TOGGLE_FULL_CONTENT -> onToggleFullContent()
+            else -> return@KeyboardShortcutHandler false
+        }
+        true
+    }
 
     HideNavigationBarWhilePagingEffect(hide = !showToolBar)
 
