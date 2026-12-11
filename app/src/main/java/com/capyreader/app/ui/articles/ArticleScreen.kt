@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -91,6 +92,9 @@ import com.capyreader.app.ui.provideLinkOpener
 import com.capyreader.app.ui.rememberDisplayTimeFormats
 import com.capyreader.app.ui.rememberLazyListState
 import com.capyreader.app.ui.rememberLocalConnectivity
+import com.capyreader.app.ui.shortcuts.KeyboardShortcutHandler
+import com.capyreader.app.ui.shortcuts.ShortcutAction
+import com.capyreader.app.ui.shortcuts.ShortcutScope
 import com.jocmp.capy.Article
 import com.jocmp.capy.ArticleFilter
 import com.jocmp.capy.ArticleStatus
@@ -410,6 +414,66 @@ fun ArticleScreen(
             } else {
                 val searchQuery = search.query.takeIf { search.isActive && !it.isNullOrBlank() }
                 onSelectArticle(article.id, searchQuery)
+            }
+        }
+
+        KeyboardShortcutHandler(ShortcutScope.LIST) { action ->
+            val items = if (search.isActive) searchResults else articles
+
+            fun openVisibleArticle(): Boolean {
+                val index = if (search.isActive) 0 else listState.firstVisibleItemIndex
+                val article = items.itemSnapshotList.getOrNull(index) ?: return false
+                selectArticle(article)
+                return true
+            }
+
+            fun scrollList(block: suspend () -> Unit): Boolean {
+                if (search.isActive) {
+                    return false
+                }
+                coroutineScope.launch { block() }
+                return true
+            }
+
+            val pageHeight = listState.layoutInfo.viewportSize.height.toFloat()
+
+            when (action) {
+                ShortcutAction.NEXT_ARTICLE,
+                ShortcutAction.PREVIOUS_ARTICLE,
+                ShortcutAction.OPEN_ARTICLE -> selectedArticleID == null && openVisibleArticle()
+
+                ShortcutAction.REFRESH -> {
+                    refreshFeeds()
+                    true
+                }
+
+                ShortcutAction.MARK_ALL_READ -> {
+                    markAllRead(MarkRead.All)
+                    true
+                }
+
+                ShortcutAction.SEARCH -> {
+                    if (!search.isActive) {
+                        search.start()
+                    }
+                    true
+                }
+
+                ShortcutAction.TOGGLE_FEEDS -> {
+                    toggleDrawer()
+                    true
+                }
+
+                ShortcutAction.PAGE_DOWN -> scrollList { listState.animateScrollBy(pageHeight * 0.9f) }
+                ShortcutAction.PAGE_UP -> scrollList { listState.animateScrollBy(-pageHeight * 0.9f) }
+                ShortcutAction.SCROLL_DOWN -> scrollList { listState.animateScrollBy(pageHeight / 8) }
+                ShortcutAction.SCROLL_UP -> scrollList { listState.animateScrollBy(-pageHeight / 8) }
+                ShortcutAction.SCROLL_TO_TOP -> scrollList { listState.scrollToItem(0) }
+                ShortcutAction.SCROLL_TO_BOTTOM -> scrollList {
+                    listState.scrollToItem((articles.itemCount - 1).coerceAtLeast(0))
+                }
+
+                else -> false
             }
         }
 

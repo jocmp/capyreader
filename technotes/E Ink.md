@@ -85,4 +85,3 @@ Only `MainActivity` uses it. The share and add-link activities are small and sti
 ## Not done
 
 - Full-screen flash to clear ghosting. The Onyx SDK (`EpdController`) is a vendor Maven dependency that has broken across Boox hardware; a manual black/white frame would avoid it.
-- Keyboard shortcuts beyond paging (#1597).

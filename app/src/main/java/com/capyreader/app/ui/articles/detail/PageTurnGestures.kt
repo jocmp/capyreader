@@ -1,6 +1,7 @@
 package com.capyreader.app.ui.articles.detail
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -29,6 +30,9 @@ import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.ui.articles.reader.PageDirection
 import com.capyreader.app.ui.articles.reader.PageInsets
 import com.capyreader.app.ui.collectChangesWithCurrent
+import com.capyreader.app.ui.shortcuts.KeyboardShortcutHandler
+import com.capyreader.app.ui.shortcuts.ShortcutAction
+import com.capyreader.app.ui.shortcuts.ShortcutScope
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
@@ -55,24 +59,28 @@ fun PageTurnGestures(
     val keys = LocalPageTurnKeys.current
 
     val scrollPage = remember(scrollState) {
-        suspend { direction: PageDirection ->
+        suspend { direction: PageDirection, animate: Boolean ->
             val current = scrollState.value
             val viewport = scrollState.viewportSize.toFloat()
 
-            if (direction == PageDirection.FORWARD) {
-                val step = pageStep(
+            val step = if (direction == PageDirection.FORWARD) {
+                pageStep(
                     viewport = viewport,
                     leading = visibleInsets.bottom,
                     trailing = hiddenInsets.top,
                 )
-                scrollState.scrollBy(step)
             } else {
-                val step = pageStep(
+                -pageStep(
                     viewport = viewport,
                     leading = visibleInsets.top,
                     trailing = visibleInsets.bottom,
                 )
-                scrollState.scrollBy(-step)
+            }
+
+            if (animate) {
+                scrollState.animateScrollBy(step)
+            } else {
+                scrollState.scrollBy(step)
             }
 
             val moved = scrollState.value != current
@@ -90,7 +98,7 @@ fun PageTurnGestures(
     val turn = remember(scope, scrollPage) {
         { direction: PageDirection ->
             scope.launch {
-                val moved = scrollPage(direction)
+                val moved = scrollPage(direction, false)
 
                 if (!moved) {
                     currentOnTurnPastArticle(direction)
@@ -98,6 +106,29 @@ fun PageTurnGestures(
             }
             Unit
         }
+    }
+
+    val lineStep = with(LocalDensity.current) { KEYBOARD_SCROLL_STEP.toPx() }
+
+    KeyboardShortcutHandler(ShortcutScope.READER) { action ->
+        when (action) {
+            ShortcutAction.PAGE_DOWN -> scope.launch {
+                if (!scrollPage(PageDirection.FORWARD, true)) {
+                    currentOnTurnPastArticle(PageDirection.FORWARD)
+                }
+            }
+
+            ShortcutAction.PAGE_UP -> scope.launch { scrollPage(PageDirection.BACK, true) }
+            ShortcutAction.SCROLL_DOWN -> scope.launch { scrollState.animateScrollBy(lineStep) }
+            ShortcutAction.SCROLL_UP -> scope.launch { scrollState.animateScrollBy(-lineStep) }
+            ShortcutAction.SCROLL_TO_TOP -> scope.launch { scrollState.animateScrollTo(0) }
+            ShortcutAction.SCROLL_TO_BOTTOM -> scope.launch {
+                scrollState.animateScrollTo(scrollState.maxValue)
+            }
+
+            else -> return@KeyboardShortcutHandler false
+        }
+        true
     }
 
     DisposableEffect(keys, enableKeys, turn) {
@@ -232,5 +263,7 @@ private fun pageInsets(pinToolbars: Boolean, showToolbars: Boolean): PageInsets 
 }
 
 private const val EDGE_ZONE = 1f / 4f
+
+private val KEYBOARD_SCROLL_STEP = 80.dp
 
 private const val PAGE_PROPORTION = 0.96f
