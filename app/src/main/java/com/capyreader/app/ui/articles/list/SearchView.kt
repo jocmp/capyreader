@@ -25,11 +25,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onInterceptKeyBeforeSoftKeyboard
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
@@ -48,7 +55,7 @@ import com.jocmp.capy.MarkRead
  * [ArticleSearch.isActive]; search stays active when a result is selected so two-pane
  * layouts keep the results visible next to the reader.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 fun SearchView(
     search: ArticleSearch,
@@ -61,6 +68,7 @@ fun SearchView(
     onSelect: (article: Article) -> Unit,
 ) {
     val focusRequester = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
     val query = search.query.orEmpty()
 
     ScrollToSelectedArticleEffect(
@@ -114,7 +122,18 @@ fun SearchView(
                                 .padding(end = 8.dp)
                                 .fillMaxWidth()
                                 .height(48.dp)
-                                .focusRequester(focusRequester),
+                                .focusRequester(focusRequester)
+                                .onInterceptKeyBeforeSoftKeyboard { event ->
+                                    // Esc leaves the field so keyboard shortcuts reach the results;
+                                    // a second Esc goes back and closes the search.
+                                    val isEscape = event.key == Key.Escape
+
+                                    if (isEscape && event.type == KeyEventType.KeyDown) {
+                                        focusManager.clearFocus()
+                                    }
+
+                                    isEscape
+                                },
                         )
                     },
                 )
