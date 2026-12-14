@@ -172,7 +172,6 @@
     <string name="article_vertical_swipe_full_content">Wczytaj całą zawartość</string>
     <string name="article_list_sort_newest_first">Od najnowszego</string>
     <string name="article_list_sort_oldest_first">Od najstarszego</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Otwórz menu nawigacji</string>
     <string name="crash_log_export_item_title">Udostępnij dziennik awarii</string>
     <string name="edit_feed_notifications_title">Włącz powiadomienia</string>
     <string name="settings_select_none">Odznacz wszystkie</string>
@@ -234,7 +233,6 @@
     <string name="crash_log_export_item_subtitle">Zapisuje dziennik awarii w pliku, który można udostępnić programiście</string>
     <string name="settings_gestures_enable_horizontal_pagination_title">Włącz przewijanie w poziomie</string>
     <string name="settings_gestures_enable_horizontal_pagination_subtitle">Przesuń w lewo lub w prawo, aby zmienić artykuł</string>
-    <string name="after_read_all_behavior_open_drawer">Otwórz menu nawigacji</string>
     <string name="article_actions_open_menu">Otwórz opcje artykułu</string>
     <string name="add_account_reader_subtitle">Samodzielnie hostowany interfejs API Google Reader</string>
     <string name="settings_gestures_list_back_navigation_action">Działanie przycisku wstecz</string>
@@ -366,7 +364,6 @@
     <string name="settings_search_placeholder">Szukaj w ustawieniach</string>
     <string name="settings_search_no_results">Brak wyników</string>
     <string name="search_no_results">Nie znaleziono wyników</string>
-    <string name="feed_nav_drawer_open">Otwórz panel nawigacyjny</string>
     <string name="badge_style_count">Licznik</string>
     <string name="badge_style_dot">Kropka</string>
     <string name="badge_style_hide">Ukryj</string>

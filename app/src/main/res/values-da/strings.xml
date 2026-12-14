@@ -216,7 +216,6 @@
     <string name="article_list_sort_oldest_first">Ældste først</string>
     <string name="settings_gestures_list_back_navigation_action">Gå tilbage-handling</string>
     <string name="settings_gestures_list_back_navigation_system_back">Standard</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Vis navigation</string>
     <string name="settings_gestures_list_back_navigation_navigate_to_parent">Gå til overordnet</string>
     <string name="action_share">Del</string>
     <string name="crash_log_export_item_title">Del fejlrapport</string>
@@ -245,7 +244,6 @@
     <string name="end_of_feed_text">Du er ajour!</string>
     <string name="after_read_all_behavior_label">Efter alle læst</string>
     <string name="after_read_all_behavior_default">Standard</string>
-    <string name="after_read_all_behavior_open_drawer">Vis navigation</string>
     <string name="after_read_all_behavior_open_next_feed">Gå til næste feed</string>
     <string name="feed_nav_drawer_title">Feeds</string>
     <string name="search_bar_placeholder">Søg</string>

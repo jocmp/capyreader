@@ -180,7 +180,6 @@
     <string name="crash_log_export_item_title">Partager les rapports de plantage</string>
     <string name="crash_log_export_item_subtitle">Sauvegarder les rapports de plantage dans un fichier pour partager avec le développeur</string>
     <string name="article_list_row_swipe_open_externally">Ouvrir l’article dans le navigateur</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Ouvrir le menu de navigation</string>
     <string name="notifications_permissions_disabled_call_to_action">Paramètres</string>
     <string name="settings_enable_refresh_call_to_action">Le rafraîchissement périodique doit d’abord être activé</string>
     <string name="article_view_open_externally">Ouvrir en externe</string>
@@ -214,7 +213,6 @@
     <string name="end_of_feed_text">Tous les articles sont lus !</string>
     <string name="reader_image_visibility_label">Images</string>
     <string name="after_read_all_behavior_default">Par défaut</string>
-    <string name="after_read_all_behavior_open_drawer">Ouvrir le menu de navigation</string>
     <string name="after_read_all_behavior_open_next_feed">Ouvrir le flux suivant</string>
     <string name="full_content_error_generic">Impossible d\'analyser l\'article</string>
     <string name="full_content_error_forbidden">Récupération bloquée par le site</string>
@@ -368,7 +366,6 @@
     <string name="settings_search_placeholder">Paramètres de recherche</string>
     <string name="settings_search_no_results">Aucun résultat</string>
     <string name="search_no_results">Aucun résultat trouvé</string>
-    <string name="feed_nav_drawer_open">Ouvrir le tiroir de navigation</string>
     <string name="badge_style_count">Compter</string>
     <string name="badge_style_dot">Point</string>
     <string name="badge_style_hide">Masquer</string>

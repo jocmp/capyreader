@@ -175,7 +175,6 @@
     <string name="settings_gestures_list_back_navigation_system_back">Predefinito</string>
     <string name="action_share">Condividi</string>
     <string name="settings_gestures_list_back_navigation_action">Azione tasto indietro</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Torna all\'elenco dei Tag</string>
     <string name="crash_log_export_item_subtitle">Salva i log dei crash in un file da condividere con lo sviluppatore</string>
     <string name="crash_log_export_item_title">Condividi i log di arresti anomali</string>
     <string name="edit_feed_notifications_title">Abilita notifiche</string>
@@ -216,7 +215,6 @@
     <string name="settings_donate_button">Donare</string>
     <string name="full_content_error_generic">Impossibile analizzare l\'articolo</string>
     <string name="full_content_error_forbidden">Recupero bloccato dal sito</string>
-    <string name="after_read_all_behavior_open_drawer">Apri menù a scomparsa</string>
     <string name="after_read_all_behavior_default">Predefinito</string>
     <string name="after_read_all_behavior_label">Dopo aver letto tutto</string>
     <string name="full_content_error_missing_response">Impossibile recuperare l\'articolo</string>
@@ -371,7 +369,6 @@
     <string name="settings_search_placeholder">Cerca nelle impostazioni</string>
     <string name="settings_search_no_results">Nessun risultato</string>
     <string name="search_no_results">Nessun risultato trovato</string>
-    <string name="feed_nav_drawer_open">Apri il menu di navigazione a tendina</string>
     <string name="badge_style_count">Numero</string>
     <string name="badge_style_dot">Punto</string>
     <string name="badge_style_hide">Nascondi</string>

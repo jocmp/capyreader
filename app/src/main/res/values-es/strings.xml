@@ -176,7 +176,6 @@
     <string name="article_list_sort_newest_first">Los más nuevos primero</string>
     <string name="article_list_sort_title">Ordenar no leídos</string>
     <string name="settings_gestures_list_back_navigation_system_back">Por defecto</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Abrir cajón de navegación</string>
     <string name="settings_gestures_list_back_navigation_action">Volver hacia atrás</string>
     <string name="crash_log_export_item_subtitle">Guardar los registros de errores en un archivo para compartirlo con el desarrollador</string>
     <string name="action_share">Compartir</string>
@@ -243,7 +242,6 @@
     <string name="feed_nav_drawer_title">Feeds</string>
     <string name="search_bar_placeholder">Buscar</string>
     <string name="full_content_error_missing_response">Falló al obtener el artículo</string>
-    <string name="after_read_all_behavior_open_drawer">Abrir el cajón de navegación</string>
     <string name="full_content_error_generic">Falló al analizar el artículo</string>
     <string name="full_content_error_forbidden">Obtención bloqueada por el sitio</string>
     <string name="filters_supporting_text">Eliminar artículos con coincidencias de palabras clave en el título o el contenido</string>

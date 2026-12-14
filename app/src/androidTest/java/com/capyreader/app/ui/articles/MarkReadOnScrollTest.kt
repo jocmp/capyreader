@@ -11,6 +11,7 @@ import com.capyreader.app.MainActivity
 import com.capyreader.app.R
 import com.capyreader.app.testing.OfflineAccountRule
 import com.capyreader.app.testing.OfflineArticle
+import com.capyreader.app.ui.navigationTitle
 import com.jocmp.capy.ArticleFilter
 import com.jocmp.capy.ArticleStatus
 import kotlinx.coroutines.CompletableDeferred
@@ -70,9 +71,9 @@ class MarkReadOnScrollTest {
             val release = CompletableDeferred<Unit>()
             delegate.enqueueRefresh(fresh, release)
 
-            openDrawer()
+            openSources()
             device.findObject(By.desc(string(R.string.feed_nav_drawer_refresh_all))).click()
-            closeDrawer()
+            reopenUnreadList()
 
             repeat(2) { swipeUp() }
             SystemClock.sleep(SETTLE_MILLIS)
@@ -182,13 +183,13 @@ class MarkReadOnScrollTest {
         return articles.map { it.id }.filter(delegate::isRead)
     }
 
-    private fun openDrawer() {
-        device.findObject(By.desc(string(R.string.feed_nav_drawer_open))).click()
+    private fun openSources() {
+        device.findObject(By.desc(string(R.string.article_list_back_to_feeds))).click()
         waitForDescription(string(R.string.feed_nav_drawer_refresh_all))
     }
 
-    private fun closeDrawer() {
-        device.pressBack()
+    private fun reopenUnreadList() {
+        device.findObject(By.text(string(ArticleStatus.UNREAD.navigationTitle))).click()
         device.wait(Until.gone(By.desc(string(R.string.feed_nav_drawer_refresh_all))), TIMEOUT_MILLIS)
         SystemClock.sleep(SETTLE_MILLIS)
     }

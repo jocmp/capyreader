@@ -165,7 +165,6 @@
     <string name="article_list_sort_oldest_first">முதலில் பழமையானது</string>
     <string name="settings_gestures_list_back_navigation_action">பின் வழிசெலுத்தல் நடவடிக்கை</string>
     <string name="settings_gestures_list_back_navigation_system_back">இயல்புநிலை</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">திறந்த வழிசெலுத்தல் அலமாரியை</string>
     <string name="crash_log_export_item_title">செயலிழப்பு பதிவுகளைப் பகிரவும்</string>
     <string name="crash_log_export_item_subtitle">டெவலப்பருடன் பகிர்ந்து கொள்ள ஒரு கோப்பில் செயலிழப்பு பதிவுகளை சேமிக்கிறது</string>
     <string name="edit_feed_folders_section">குறிச்சொற்கள்</string>
@@ -219,7 +218,6 @@
     <string name="settings_options_reader_pin_top_toolbar">கருவிப்பட்டிகளை பின் செய்யவும்</string>
     <string name="settings_gestures_enable_horizontal_pagination_title">கிடைமட்ட சுருளை இயக்கவும்</string>
     <string name="after_read_all_behavior_default">இயல்புநிலை</string>
-    <string name="after_read_all_behavior_open_drawer">திறந்த வழிசெலுத்தல் அலமாரியை</string>
     <string name="after_read_all_behavior_open_next_feed">அடுத்த ஊட்டத்தைத் திறக்கவும்</string>
     <string name="full_content_error_missing_response">கட்டுரையைப் பெறுவதில் தோல்வி</string>
     <string name="search_bar_placeholder">தேடல்</string>

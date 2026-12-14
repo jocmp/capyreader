@@ -118,7 +118,6 @@
     <string name="notifications_channel_title_feed_update">訂閱源更新</string>
     <string name="settings_panel_notifications_title">通知</string>
     <string name="notifications_channel_title_opml_import">匯入訂閲</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">開啟導覽匣</string>
     <string name="edit_feed_folders_section">標籤</string>
     <string name="edit_feed_notifications_title">啟用通知</string>
     <string name="notifications_permissions_disabled_call_to_action">設定</string>
@@ -213,7 +212,6 @@
     <string name="end_of_feed_text">全部讀完了！</string>
     <string name="settings_donate_button">捐贈</string>
     <string name="after_read_all_behavior_default">預設</string>
-    <string name="after_read_all_behavior_open_drawer">開啟導覽匣</string>
     <string name="full_content_error_missing_response">取得文章失敗</string>
     <string name="full_content_error_generic">解析文章失敗</string>
     <string name="full_content_error_forbidden">擷取被網站封鎖</string>

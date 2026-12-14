@@ -136,12 +136,18 @@ fun ScrollToSelectedArticleEffect(
     listState: LazyListState,
 ) {
     val isSinglePane = isSinglePane()
+    var scrolledKey by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(selectedArticleKey, isSinglePane, articles.itemCount) {
         if (isSinglePane) return@LaunchedEffect
         val id = selectedArticleKey ?: return@LaunchedEffect
+        if (id == scrolledKey) return@LaunchedEffect
         val index = articles.itemSnapshotList.indexOfFirst { it?.id == id }
-        if (index > -1 && listState.layoutInfo.visibleItemsInfo.none { it.index == index }) {
+        if (index == -1) return@LaunchedEffect
+
+        scrolledKey = id
+
+        if (listState.layoutInfo.visibleItemsInfo.none { it.index == index }) {
             listState.animateScrollToItem(index)
         }
     }

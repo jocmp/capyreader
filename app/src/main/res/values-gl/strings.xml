@@ -163,7 +163,6 @@
     <string name="article_list_sort_newest_first">Novidades primeiro</string>
     <string name="article_list_sort_oldest_first">Antigos primeiro</string>
     <string name="settings_gestures_list_back_navigation_action">Acción de navegación atrás</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Abre a caixa de navegación</string>
     <string name="action_share">Compartir</string>
     <string name="crash_log_export_item_title">Compartir informe de fallos</string>
     <string name="crash_log_export_item_subtitle">Garda un informe do fallo nun ficheiro para compartilo coas desenvolvedoras</string>
@@ -204,7 +203,6 @@
     <string name="settings_section_privacy">Privacidade</string>
     <string name="end_of_feed_text">Estás ao día!</string>
     <string name="after_read_all_behavior_label">Após ler todo</string>
-    <string name="after_read_all_behavior_open_drawer">Abrir panel de navegación</string>
     <string name="after_read_all_behavior_open_next_feed">Abrir a seguinte canle</string>
     <string name="full_content_error_missing_response">Non se puido obter o artigo</string>
     <string name="full_content_error_generic">Non se puido procesar o artigo</string>
@@ -364,7 +362,6 @@
     <string name="settings_search_placeholder">Axustes para buscar</string>
     <string name="settings_search_no_results">Sen resultados</string>
     <string name="search_no_results">Non se atopan resultados</string>
-    <string name="feed_nav_drawer_open">Abrir panel de navegación</string>
     <string name="badge_style_count">Número</string>
     <string name="badge_style_dot">Punto</string>
     <string name="badge_style_hide">Ocultar</string>

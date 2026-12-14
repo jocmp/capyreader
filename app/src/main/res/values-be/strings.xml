@@ -354,6 +354,5 @@
     <string name="add_account_local_subtitle">На вашай прыладзе</string>
     <string name="account_source_local">Лакальна</string>
     <string name="settings_gestures_list_back_navigation_action">Дзеянне кнопкі «Назад»</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Адкрыць панэль навігацыі</string>
     <string name="settings_gestures_list_back_navigation_navigate_to_parent">Да бацькоўскага элемента</string>
 </resources>

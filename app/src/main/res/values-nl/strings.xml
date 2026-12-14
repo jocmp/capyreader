@@ -212,7 +212,6 @@
     <string name="article_list_sort_oldest_first">Oudste eerst</string>
     <string name="settings_gestures_list_back_navigation_action">Terug navigatie actie</string>
     <string name="settings_gestures_list_back_navigation_system_back">Standaard</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Navigatie drawer openen</string>
     <string name="settings_gestures_list_back_navigation_navigate_to_parent">Navigeer naar bovenliggend</string>
     <string name="action_share">Delen</string>
     <string name="crash_log_export_item_title">Crash logs delen</string>
@@ -240,7 +239,6 @@
     <string name="end_of_feed_text">Alles bijgewerkt!</string>
     <string name="after_read_all_behavior_label">Na alles gelezen</string>
     <string name="after_read_all_behavior_default">Standaard</string>
-    <string name="after_read_all_behavior_open_drawer">Navigatie drawer openen</string>
     <string name="after_read_all_behavior_open_next_feed">Volgende feed openen</string>
     <string name="full_content_error_missing_response">Ophalen artikel mislukt</string>
     <string name="full_content_error_generic">Ontleden artikel mislukt</string>

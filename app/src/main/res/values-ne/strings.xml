@@ -76,7 +76,6 @@
     <string name="edit_feed_folders_section">ट्यागहरू</string>
     <string name="notifications_permissions_disabled_call_to_action">सेटिङ्गहरु</string>
     <string name="settings_list_top_bar_title">सेटिङ्गहरु</string>
-    <string name="after_read_all_behavior_open_drawer">नेभिगेसन ड्रयर खोल्नुहोस्</string>
     <string name="opml_exporter_success">निर्यात पूरा भयो</string>
     <string name="image_preview_menu_option_large">ठुलो</string>
     <string name="auth_fields_email">इमेल</string>
@@ -162,7 +161,6 @@
     <string name="article_list_sort_newest_first">सबैभन्दा नयाँ पहिलो</string>
     <string name="article_list_sort_oldest_first">सबैभन्दा पुरानो पहिलो</string>
     <string name="settings_gestures_list_back_navigation_system_back">पूर्वनिर्धारित</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">नेभिगेसन ड्रयर खोल्नुहोस्</string>
     <string name="crash_log_export_item_title">क्र्यास लगहरू साझा गर्नुहोस्</string>
     <string name="notifications_permission_disabled_title">सूचना अनुमति असक्षम गरिएको छ</string>
     <string name="settings_enable_refresh_call_to_action">आवधिक रिफ्रेस पहिले सक्षम हुनुपर्छ</string>

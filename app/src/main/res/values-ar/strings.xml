@@ -175,7 +175,6 @@
     <string name="opml_exporter_success">إكتمل التصدير</string>
     <string name="settings_gestures_list_back_navigation_action">إجراء زر العودة للخلف</string>
     <string name="settings_gestures_list_back_navigation_system_back">الأفتراضي</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">إفتح القائمة الجانبية</string>
     <string name="action_share">مشاركة</string>
     <string name="crash_log_export_item_title">مشاركة سجلات الأعطال</string>
     <string name="crash_log_export_item_subtitle">يحفظ سجلات الأعطال في ملف لمشاركتها مع المطور</string>
@@ -215,7 +214,6 @@
     <string name="settings_donate_button">تبرع</string>
     <string name="after_read_all_behavior_label">بعد قراءة الكل</string>
     <string name="after_read_all_behavior_default">إفتراضي</string>
-    <string name="after_read_all_behavior_open_drawer">إفتح درج التنقل</string>
     <string name="after_read_all_behavior_open_next_feed">إفتح المقالة التالية</string>
     <string name="full_content_error_missing_response">فشل في جلب المقالة</string>
     <string name="full_content_error_generic">فشل تحليل المقالة</string>

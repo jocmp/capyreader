@@ -98,7 +98,7 @@ class MainActivity : BaseActivity() {
      * neighbor query (both read [AppPreferences.filter]) agree on which articles are siblings.
      */
     private fun applyListFilter(backStack: List<NavKey>) {
-        (backStack.firstOrNull() as? Route.ArticleList)?.let {
+        backStack.filterIsInstance<Route.ArticleList>().firstOrNull()?.let {
             appPreferences.filter.set(it.filter)
         }
     }
@@ -113,7 +113,7 @@ class MainActivity : BaseActivity() {
         }
 
         return DeepLink.parse(intent.data, currentStatus)
-            ?: listOf(Route.ArticleList(appPreferences.filter.get()))
+            ?: Route.articles(appPreferences.filter.get())
     }
 
     private val hasAccount: Boolean

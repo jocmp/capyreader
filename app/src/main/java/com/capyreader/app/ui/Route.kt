@@ -16,11 +16,15 @@ sealed class Route : NavKey {
     @Serializable
     data object Settings : Route()
 
+    /** The account's feeds, folders and saved searches: the list pane, always under the article list. */
+    @Serializable
+    data object Sources : Route()
+
     /**
-     * The article list. [filter] isn't read by the list entry itself — it's a one-way seed that
-     * [com.capyreader.app.MainActivity.applyListFilter] copies into
-     * [com.capyreader.app.preferences.AppPreferences.filter] at launch/deep-link time, which is
-     * the value the list and reader actually read reactively.
+     * One source's article list, the detail pane beside [Sources]. [filter] is the list's source and
+     * status; another source or status is another entry. The list copies it into
+     * [com.capyreader.app.preferences.AppPreferences.filter], which the reader's neighbors, widgets
+     * and the next launch read.
      */
     @Serializable
     data class ArticleList(val filter: ArticleFilter) : Route()
@@ -43,4 +47,9 @@ sealed class Route : NavKey {
 
     @Serializable
     data class VideoViewer(val uri: String) : Route()
+
+    companion object {
+        /** The back stack for [filter]'s list: the list over the sources. */
+        fun articles(filter: ArticleFilter): List<NavKey> = listOf(Sources, ArticleList(filter))
+    }
 }

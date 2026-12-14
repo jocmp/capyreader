@@ -208,7 +208,6 @@
     <string name="article_list_sort_oldest_first">Спершу старіші</string>
     <string name="settings_gestures_list_back_navigation_action">Дія при переході назад</string>
     <string name="settings_gestures_list_back_navigation_system_back">Типова</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Відкрити меню</string>
     <string name="settings_gestures_list_back_navigation_navigate_to_parent">На рівень вище</string>
     <string name="action_share">Поширити</string>
     <string name="crash_log_export_item_title">Експорт журналів збоїв</string>
@@ -234,7 +233,6 @@
     <string name="end_of_feed_text">На цьому все!</string>
     <string name="after_read_all_behavior_label">Після прочитання всіх</string>
     <string name="after_read_all_behavior_default">Типово</string>
-    <string name="after_read_all_behavior_open_drawer">Відкрити меню</string>
     <string name="after_read_all_behavior_open_next_feed">Наступна стрічка</string>
     <string name="full_content_error_missing_response">Не вдалося завантажити статтю</string>
     <string name="full_content_error_generic">Не вдалося розпізнати статтю</string>
@@ -366,7 +364,6 @@
     <string name="settings_search_placeholder">Пошук у параметрах</string>
     <string name="settings_search_no_results">Результатів не знайдено</string>
     <string name="search_no_results">Результатів не знайдено</string>
-    <string name="feed_nav_drawer_open">Відкрити меню</string>
     <string name="badge_style_count">Кількість</string>
     <string name="badge_style_dot">Крапка</string>
     <string name="badge_style_hide">Сховати</string>

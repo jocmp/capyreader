@@ -185,7 +185,6 @@
     <string name="settings_gestures_list_back_navigation_action">Akcija Navigacije Nazad</string>
     <string name="action_share">Podeli</string>
     <string name="notifications_channel_title_feed_update">Ažuriranja Izvora</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Otvorite Fioku Za Navigaciju</string>
     <string name="notifications_permission_disabled_title">Dozvola za obaveštenja je onemogućena</string>
     <string name="settings_confirm_mark_all_read">Potvrdite označavanje svega kao pročitano</string>
     <string name="account_source_freshrss">FreshRSS</string>
@@ -227,5 +226,4 @@
     <string name="end_of_feed_text">Sve pregledano!</string>
     <string name="full_content_error_generic">Raščlanjivanje članka nije uspelo</string>
     <string name="full_content_error_forbidden">Preuzimanje blokirano od strane sajta</string>
-    <string name="after_read_all_behavior_open_drawer">Otvorite fioku za navigaciju</string>
 </resources>

@@ -12,12 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.ui.isSinglePane
 import kotlinx.coroutines.CoroutineScope
@@ -25,9 +21,8 @@ import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
 /**
- * Bridges the list-detail [PaneExpansionState] (owned by the Scene at the [App] level) down into the
- * reader entry, so the reader's top-bar toggle can expand/collapse the detail pane. `null` when no
- * expandable pane is present (compact / single-pane).
+ * The split between the sources and the article list, owned by the Scene at the [App] level and
+ * dragged with its handle. `null` when there is one pane (compact).
  */
 val LocalArticlePaneExpansion = compositionLocalOf<ArticlePaneExpansion?> { null }
 
@@ -47,40 +42,22 @@ private fun articlePaneAnchors(directive: PaneScaffoldDirective): List<PaneExpan
     add(PaneExpansionAnchor.Proportion(1f))
 }
 
+/**
+ * [isDetailHidden]: the sources fill the window, the article list is dragged away.
+ * [isListHidden]: the article list fills the window, the sources are dragged away.
+ */
 @Stable
 class ArticlePaneExpansion(
     val state: PaneExpansionState,
-    val isFullscreen: Boolean,
     val isDetailHidden: Boolean,
-    private val anchors: List<PaneExpansionAnchor>,
-    private val lastAnchorIndex: Int,
+    val isListHidden: Boolean,
+    private val defaultAnchor: PaneExpansionAnchor,
     private val scope: CoroutineScope,
 ) {
-    private val isListFullscreen get() = lastAnchorIndex == anchors.lastIndex
-
-    fun toggleFullscreen() {
-        scope.launch {
-            if (isFullscreen) {
-                state.animateTo(anchors[lastAnchorIndex])
-            } else {
-                state.animateTo(DetailFullscreenAnchor)
-            }
-        }
-    }
-
-    suspend fun restore() {
-        if (isListFullscreen) {
-            state.animateTo(DetailFullscreenAnchor)
-        } else {
-            state.animateTo(anchors[lastAnchorIndex])
-        }
-    }
-
-    fun reset() {
-        scope.launch {
-            if (isFullscreen) {
-                state.animateTo(anchors[lastAnchorIndex])
-            }
+    /** Brings the article list back when it was dragged away, so an opened list is seen. */
+    fun showList() {
+        if (isDetailHidden) {
+            scope.launch { state.animateTo(defaultAnchor) }
         }
     }
 }
@@ -93,48 +70,48 @@ fun rememberArticlePaneExpansion(
 ): ArticlePaneExpansion {
     val anchors = remember(directive) { articlePaneAnchors(directive) }
 
+    // The last anchor hides the article list, so start from the default instead.
     val savedIndex = appPreferences.paneExpansionAnchor.get()
-        .coerceIn(0, anchors.lastIndex)
+        .takeIf { it in 1 until anchors.lastIndex }
+        ?: DefaultPaneExpansionIndex
 
     val paneExpansionState = rememberPaneExpansionState(
         anchors = anchors,
         initialAnchoredIndex = savedIndex,
     )
     val compact = isSinglePane()
-    val scope = rememberCoroutineScope()
-    var lastAnchorIndex by rememberSaveable { mutableIntStateOf(savedIndex) }
-    val listFullscreenIndex = anchors.lastIndex
 
     LaunchedEffect(paneExpansionState.currentAnchor) {
         val anchor = paneExpansionState.currentAnchor ?: return@LaunchedEffect
         val index = anchors.indexOf(anchor)
 
-        if (index in 1..listFullscreenIndex) {
-            lastAnchorIndex = index
+        if (index in 1..anchors.lastIndex) {
             appPreferences.paneExpansionAnchor.set(index)
         }
     }
 
-    val isFullscreen = !compact &&
-            paneExpansionState.currentAnchor == DetailFullscreenAnchor
-
     val isDetailHidden = !compact &&
             paneExpansionState.currentAnchor == ListFullscreenAnchor
 
-    return remember(paneExpansionState, isFullscreen, isDetailHidden, lastAnchorIndex, anchors, scope) {
+    val isListHidden = !compact &&
+            paneExpansionState.currentAnchor == DetailFullscreenAnchor
+
+    val scope = rememberCoroutineScope()
+
+    return remember(paneExpansionState, isDetailHidden, isListHidden, anchors, scope) {
         ArticlePaneExpansion(
             state = paneExpansionState,
-            isFullscreen = isFullscreen,
             isDetailHidden = isDetailHidden,
-            anchors = anchors,
-            lastAnchorIndex = lastAnchorIndex,
+            isListHidden = isListHidden,
+            defaultAnchor = anchors[DefaultPaneExpansionIndex],
             scope = scope,
         )
     }
 }
 
+/** Insets for the sources, the start pane. The article list beside it takes the end edge. */
 @Composable
-fun WindowInsets.listPaneInsets(): WindowInsets {
+fun WindowInsets.sourcesPaneInsets(): WindowInsets {
     val paneExpansion = LocalArticlePaneExpansion.current
 
     if (isSinglePane() || paneExpansion == null || paneExpansion.isDetailHidden) {
@@ -142,4 +119,16 @@ fun WindowInsets.listPaneInsets(): WindowInsets {
     }
 
     return only(WindowInsetsSides.Start + WindowInsetsSides.Vertical)
+}
+
+/** Insets for the article list, the end pane. The sources beside it take the start edge. */
+@Composable
+fun WindowInsets.articleListPaneInsets(): WindowInsets {
+    val paneExpansion = LocalArticlePaneExpansion.current
+
+    if (isSinglePane() || paneExpansion == null || paneExpansion.isListHidden) {
+        return this
+    }
+
+    return only(WindowInsetsSides.End + WindowInsetsSides.Vertical)
 }

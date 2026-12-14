@@ -6,6 +6,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 
 data class RefreshButtonState(
@@ -20,12 +21,16 @@ fun rememberRefreshButtonState(
         Animatable(0f)
     }
 
+    val isComplete = remember { mutableStateOf(true) }
+
     val startRunning = refreshState == AngleRefreshState.RUNNING
 
     LaunchedEffect(startRunning) {
         if (!startRunning) {
             return@LaunchedEffect
         }
+
+        isComplete.value = false
 
         angle.animateTo(
             targetValue = 360f,
@@ -41,9 +46,11 @@ fun rememberRefreshButtonState(
     val isSettling = refreshState == AngleRefreshState.SETTLING
 
     LaunchedEffect(isSettling) {
-        if (!isSettling) {
+        if (!isSettling || isComplete.value) {
             return@LaunchedEffect
         }
+
+        isComplete.value = true
 
         angle.animateTo(
             360f,

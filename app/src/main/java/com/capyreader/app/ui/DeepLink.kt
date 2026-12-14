@@ -11,7 +11,7 @@ import com.jocmp.capy.ArticleStatus
  * The article id is the resource, so it's a path segment (percent-encoded by the caller, since
  * article ids are URLs; [Uri] decodes it back). The feed is optional context as a query param.
  *
- * - `capy://article/<articleID>` (optionally `?feedID=<feedID>`) → list + the article reader.
+ * - `capy://article/<articleID>` (optionally `?feedID=<feedID>`) -> sources, list and the article reader.
  *   With `feedID` the list is that feed; without it, the All list.
  * - `capy://articles` → the All list.
  * - `capy://articles/unread` → the Unread list.
@@ -52,18 +52,16 @@ object DeepLink {
             "article" -> {
                 val articleID = uri.pathSegments.firstOrNull() ?: return null
                 val feedID = uri.getQueryParameter("feedID")
-                val list = if (!feedID.isNullOrBlank()) {
-                    Route.ArticleList(
-                        ArticleFilter.Feeds(
-                            feedID = feedID,
-                            folderTitle = null,
-                            feedStatus = currentStatus,
-                        )
+                val filter = if (!feedID.isNullOrBlank()) {
+                    ArticleFilter.Feeds(
+                        feedID = feedID,
+                        folderTitle = null,
+                        feedStatus = currentStatus,
                     )
                 } else {
-                    Route.ArticleList(ArticleFilter.default())
+                    ArticleFilter.default()
                 }
-                listOf(list, Route.ArticleDetail(articleID))
+                Route.articles(filter) + Route.ArticleDetail(articleID)
             }
 
             "articles" -> {
@@ -71,7 +69,7 @@ object DeepLink {
                     "unread" -> ArticleStatus.UNREAD
                     else -> ArticleStatus.ALL
                 }
-                listOf(Route.ArticleList(ArticleFilter.Articles(status)))
+                Route.articles(ArticleFilter.Articles(status))
             }
 
             else -> null

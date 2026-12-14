@@ -182,7 +182,6 @@
     <string name="crash_log_export_item_title">Dela kraschloggar</string>
     <string name="edit_feed_folders_section">Etiketter</string>
     <string name="settings_enable_refresh_call_to_action">Periodisk uppdatering måste vara aktiverad först</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Öppna navigationsfält</string>
     <string name="notifications_permission_disabled_title">Behörighet till aviseringar avaktiverad</string>
     <string name="settings_select_all">Välj alla</string>
     <string name="article_list_row_swipe_open_externally">Öppna artikel i webbläsare</string>
@@ -197,7 +196,6 @@
     <string name="settings_confirm_mark_all_read">Bekräfta markering av alla som läst</string>
     <string name="settings_mark_read_on_scroll">Markera som läst vid skrollning</string>
     <string name="reader_image_visibility_show_on_wifi">Visa bara bilder på wifi</string>
-    <string name="after_read_all_behavior_open_drawer">Öppna navigationsfält</string>
     <string name="after_read_all_behavior_label">Efter att markerat allt som läst</string>
     <string name="full_content_error_missing_response">Artikeluppladdning misslyckad</string>
     <string name="end_of_feed_text">Du har kommit ikapp!</string>

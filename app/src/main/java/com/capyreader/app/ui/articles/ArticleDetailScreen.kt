@@ -20,8 +20,6 @@ import com.capyreader.app.ui.LocalConnectivity
 import com.capyreader.app.ui.LocalLinkOpener
 import com.capyreader.app.ui.articles.audio.AudioPlayerController
 import com.capyreader.app.ui.articles.detail.ArticleView
-import com.capyreader.app.ui.articles.detail.CapyPlaceholder
-import com.capyreader.app.ui.isSinglePane
 import com.capyreader.app.ui.articles.list.LabelBottomSheet
 import com.capyreader.app.ui.provideLinkOpener
 import com.capyreader.app.ui.rememberLocalConnectivity
@@ -89,8 +87,6 @@ fun ArticleDetailScreen(
     val isAudioBuffering by audioController.isBuffering.collectAsState()
     val currentAudio by audioController.currentAudio.collectAsState()
 
-    val paneExpansion = LocalArticlePaneExpansion.current
-
     CompositionLocalProvider(
         LocalFullContent provides fullContent,
         LocalArticleActions provides articleActions,
@@ -101,14 +97,7 @@ fun ArticleDetailScreen(
         val current = article
 
         if (current == null) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (!isSinglePane()) {
-                    CapyPlaceholder()
-                }
-            }
+            Box(modifier = Modifier.fillMaxSize())
         } else {
             ArticleView(
                 article = current,
@@ -132,8 +121,6 @@ fun ArticleDetailScreen(
                 currentAudioUrl = currentAudio?.url,
                 isAudioPlaying = isAudioPlaying,
                 isAudioBuffering = isAudioBuffering,
-                isFullscreen = paneExpansion?.isFullscreen ?: false,
-                onToggleFullscreen = { paneExpansion?.toggleFullscreen() },
             )
 
             labelSheetArticleID?.let { id ->

@@ -38,6 +38,7 @@ class DeepLinkTest {
 
         assertEquals(
             listOf(
+                Route.Sources,
                 Route.ArticleList(ArticleFilter.default()),
                 Route.ArticleDetail("https://example.com/post"),
             ),
@@ -53,6 +54,7 @@ class DeepLinkTest {
 
         assertEquals(
             listOf(
+                Route.Sources,
                 Route.ArticleList(
                     ArticleFilter.Feeds(
                         feedID = "feed-1",
@@ -71,7 +73,7 @@ class DeepLinkTest {
         val result = DeepLink.parse(DeepLink.articlesUri(ArticleStatus.ALL))
 
         assertEquals(
-            listOf(Route.ArticleList(ArticleFilter.Articles(ArticleStatus.ALL))),
+            listOf(Route.Sources, Route.ArticleList(ArticleFilter.Articles(ArticleStatus.ALL))),
             result,
         )
     }
@@ -81,7 +83,7 @@ class DeepLinkTest {
         val result = DeepLink.parse(DeepLink.articlesUri(ArticleStatus.UNREAD))
 
         assertEquals(
-            listOf(Route.ArticleList(ArticleFilter.Articles(ArticleStatus.UNREAD))),
+            listOf(Route.Sources, Route.ArticleList(ArticleFilter.Articles(ArticleStatus.UNREAD))),
             result,
         )
     }

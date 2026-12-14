@@ -169,7 +169,6 @@
     <string name="article_list_sort_title">Makale Sıralaması</string>
     <string name="article_list_sort_newest_first">Önce En Yeni</string>
     <string name="article_list_sort_oldest_first">Önce En Eski</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Gezinme Çekmecesini Aç</string>
     <string name="settings_gestures_list_back_navigation_action">Geri Gezinme Eylemi</string>
     <string name="settings_gestures_list_back_navigation_system_back">Öntanımlı</string>
     <string name="action_share">Paylaş</string>
@@ -257,7 +256,6 @@
     <string name="reader_image_visibility_show_on_wifi">Sadece Wi-Fi üzerinde görselleri göster</string>
     <string name="notification_mark_as_read_action">Okundu olarak işaretle</string>
     <string name="account_source_reader">Reader</string>
-    <string name="after_read_all_behavior_open_drawer">Gezinme Çekmecesini Aç</string>
     <string name="add_account_reader_subtitle">Kendi kendine barındırılan Google Reader API</string>
     <string name="settings_options_reader_pin_top_toolbar">Araç Çubuklarını Sabitle</string>
     <string name="add_account_miniflux_signup_prompt">Miniflux örneğiniz yok mu?</string>

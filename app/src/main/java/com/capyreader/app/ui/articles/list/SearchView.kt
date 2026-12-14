@@ -36,7 +36,7 @@ import androidx.paging.compose.LazyPagingItems
 import com.capyreader.app.R
 import com.capyreader.app.ui.articles.ArticleList
 import com.capyreader.app.ui.articles.ScrollToSelectedArticleEffect
-import com.capyreader.app.ui.articles.listPaneInsets
+import com.capyreader.app.ui.articles.articleListPaneInsets
 import com.capyreader.app.ui.components.ArticleSearch
 import com.capyreader.app.ui.components.SearchTextField
 import com.jocmp.capy.Article
@@ -76,10 +76,10 @@ fun SearchView(
             .pointerInput(Unit) { detectTapGestures { } }
     ) {
         Scaffold(
-            contentWindowInsets = ScaffoldDefaults.contentWindowInsets.listPaneInsets(),
+            contentWindowInsets = ScaffoldDefaults.contentWindowInsets.articleListPaneInsets(),
             topBar = {
                 TopAppBar(
-                    windowInsets = TopAppBarDefaults.windowInsets.listPaneInsets(),
+                    windowInsets = TopAppBarDefaults.windowInsets.articleListPaneInsets(),
                     navigationIcon = {
                         IconButton(onClick = search.clear) {
                             Icon(

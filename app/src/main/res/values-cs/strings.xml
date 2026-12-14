@@ -161,7 +161,6 @@
     <string name="opml_exporter_success">Export dokončen</string>
     <string name="opml_exporter_failure">Export selhal</string>
     <string name="settings_gestures_list_back_navigation_system_back">Výchozí</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Otevřít navigační šuplík</string>
     <string name="action_share">Sdílet</string>
     <string name="crash_log_export_item_title">Sdílet záznamy chyb</string>
     <string name="crash_log_export_item_subtitle">Uložit záznamy chyb do souboru který lze sdílet s vývojářem</string>
@@ -210,7 +209,6 @@
     <string name="settings_mark_read_on_scroll">Označit jako přečtené při posunutí</string>
     <string name="settings_donate_button">Přispět</string>
     <string name="after_read_all_behavior_default">Výchozí</string>
-    <string name="after_read_all_behavior_open_drawer">Otevřít navigační šuplík</string>
     <string name="after_read_all_behavior_open_next_feed">Otevřít další kanál</string>
     <string name="full_content_error_missing_response">Chyba při načítání článku</string>
     <string name="full_content_error_generic">Chyba při zpracování článku</string>

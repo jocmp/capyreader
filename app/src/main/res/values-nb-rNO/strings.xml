@@ -125,7 +125,6 @@
     <string name="settings_gestures_list_row_swipe_end">Sveip til venstre</string>
     <string name="article_vertical_swipe_previous_article">Forrige artikkel</string>
     <string name="article_vertical_swipe_disabled">Deaktivert</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Åpne navigasjonsskuff</string>
     <string name="action_share">Del</string>
     <string name="crash_log_export_item_subtitle">Lagrer kræsjlogger til en fil som deles med utvikleren</string>
     <string name="add_feed_url_title">Kanal- eller nettside-URL</string>

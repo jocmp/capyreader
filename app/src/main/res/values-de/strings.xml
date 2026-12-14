@@ -191,7 +191,6 @@
     <string name="edit_feed_folders_section">Schlagwörter</string>
     <string name="settings_select_none">Nichts ausgewählt</string>
     <string name="settings_select_all">Alles auswählen</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Navigationsübersicht öffnen</string>
     <string name="add_account_local_subtitle">Auf deinem Gerät</string>
     <string name="auth_fields_api_url">Server</string>
     <string name="settings_section_account_server">Server</string>
@@ -215,7 +214,6 @@
     <string name="settings_donate_button">Spenden</string>
     <string name="after_read_all_behavior_open_next_feed">Nächsten Feed öffnen</string>
     <string name="full_content_error_missing_response">Artikel laden fehlgeschlagen</string>
-    <string name="after_read_all_behavior_open_drawer">Navigationsleiste anzeigen</string>
     <string name="after_read_all_behavior_label">Wenn Alles Gelesen</string>
     <string name="full_content_error_generic">Artikel verarbeiten fehlgeschlagen</string>
     <string name="full_content_error_forbidden">Abruf von Website blockiert</string>
@@ -365,7 +363,6 @@
     <string name="settings_search_placeholder">Einstellungen durchsuchen</string>
     <string name="settings_search_no_results">Keine Ergebnisse</string>
     <string name="search_no_results">Keine Ergebnisse gefunden</string>
-    <string name="feed_nav_drawer_open">Navigationsleiste öffnen</string>
     <string name="badge_style_count">Anzahl</string>
     <string name="badge_style_dot">Punkt</string>
     <string name="badge_style_hide">Verbergen</string>

@@ -219,9 +219,11 @@ class AppPreferences(context: Context) {
             get() = preferenceStore.getBoolean("article_list_confirm_mark_all_read", true)
 
         val afterReadAllBehavior: Preference<AfterReadAllBehavior>
-            get() = preferenceStore.getEnum(
-                "after_read_all_behavior",
-                AfterReadAllBehavior.default
+            get() = preferenceStore.getObject(
+                key = "after_read_all_behavior",
+                defaultValue = AfterReadAllBehavior.default,
+                serializer = { it.name },
+                deserializer = AfterReadAllBehavior::fromName,
             )
 
         val markReadOnScroll: Preference<Boolean>

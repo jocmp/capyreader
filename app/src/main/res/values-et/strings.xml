@@ -169,7 +169,6 @@
     <string name="article_list_sort_oldest_first">Esmalt vanemad</string>
     <string name="article_list_sort_newest_first">Esmalt uuemad</string>
     <string name="settings_gestures_list_back_navigation_action">Tegevus tagasiliikumisel</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Ava menüü</string>
     <string name="action_share">Jaga</string>
     <string name="crash_log_export_item_title">Jaga krahhilogisid</string>
     <string name="crash_log_export_item_subtitle">Jagamiseks arendajaga salvesta rakenduse kokkujooksmise andmed tekstifaili</string>
@@ -211,7 +210,6 @@
     <string name="end_of_feed_text">Eks kõik olegi nüüd loetud!</string>
     <string name="full_content_error_missing_response">Artikli laadimine ei õnnestunud</string>
     <string name="after_read_all_behavior_label">Peale kõikide lugemist</string>
-    <string name="after_read_all_behavior_open_drawer">Ava menüü</string>
     <string name="full_content_error_generic">Artikli töötlemine ei õnnestunud</string>
     <string name="full_content_error_forbidden">Saidi poolt blokeeritud</string>
     <string name="after_read_all_behavior_open_next_feed">Ava järgmine uudisvoog</string>
@@ -369,7 +367,6 @@
     <string name="settings_search_placeholder">Otsi seadistustest</string>
     <string name="settings_search_no_results">Tulemusi pole</string>
     <string name="search_no_results">Tulemusi ei leidu</string>
-    <string name="feed_nav_drawer_open">Ava menüü</string>
     <string name="badge_style_count">Arv</string>
     <string name="badge_style_dot">Punkt</string>
     <string name="badge_style_hide">Peida</string>

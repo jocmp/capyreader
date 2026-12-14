@@ -202,7 +202,6 @@
     <string name="article_list_sort_oldest_first">Legrégebbiek elöl</string>
     <string name="settings_gestures_list_back_navigation_action">Visszalépési művelet</string>
     <string name="settings_gestures_list_back_navigation_system_back">Alapértelmezett</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Navigációs fiók megnyitása</string>
     <string name="settings_gestures_list_back_navigation_navigate_to_parent">Ugrás a szülőre</string>
     <string name="action_share">Megosztás</string>
     <string name="crash_log_export_item_title">Összeomlási naplók megosztása</string>
@@ -231,7 +230,6 @@
     <string name="end_of_feed_text">Nincs több olvasatlan cikk!</string>
     <string name="after_read_all_behavior_label">Az Összes Elolvasása után</string>
     <string name="after_read_all_behavior_default">Alapértelmezett</string>
-    <string name="after_read_all_behavior_open_drawer">Navigációs fiók megnyitása</string>
     <string name="after_read_all_behavior_open_next_feed">Következő hírfolyam megnyitása</string>
     <string name="full_content_error_missing_response">Nem sikerült lekérni a cikket</string>
     <string name="full_content_error_generic">Nem sikerült elemezni a cikket</string>
@@ -362,7 +360,6 @@
     <string name="settings_search_placeholder">Beállítások keresése</string>
     <string name="settings_search_no_results">Nincs találat</string>
     <string name="search_no_results">Nem található találat</string>
-    <string name="feed_nav_drawer_open">Navigációs fiók megnyitása</string>
     <string name="badge_style_count">Szám</string>
     <string name="badge_style_dot">Pont</string>
     <string name="badge_style_hide">Elrejtés</string>

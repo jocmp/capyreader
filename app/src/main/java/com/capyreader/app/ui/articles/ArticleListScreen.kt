@@ -7,9 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Scaffold
@@ -18,12 +16,9 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBarDefaults.pinnedScrollBehavior
-import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
@@ -44,20 +39,15 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.capyreader.app.R
-import com.capyreader.app.common.Saver
 import com.capyreader.app.common.asState
-import com.capyreader.app.preferences.AfterReadAllBehavior
 import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.preferences.ArticleListVerticalSwipe
-import com.capyreader.app.ui.LocalAppDrawer
 import com.capyreader.app.ui.LocalBadgeStyle
 import com.capyreader.app.ui.LocalConnectivity
 import com.capyreader.app.ui.LocalLinkOpener
@@ -66,14 +56,8 @@ import com.capyreader.app.ui.LocalTimeFormats
 import com.capyreader.app.ui.LocalUnreadCount
 import com.capyreader.app.ui.articles.audio.AudioMiniPlayer
 import com.capyreader.app.ui.articles.audio.AudioPlayerController
-import com.capyreader.app.ui.articles.feeds.AngleRefreshState
-import com.capyreader.app.ui.articles.feeds.FeedActions
-import com.capyreader.app.ui.articles.feeds.FeedList
-import com.capyreader.app.ui.articles.feeds.FolderActions
 import com.capyreader.app.ui.articles.feeds.LocalFeedActions
 import com.capyreader.app.ui.articles.feeds.LocalFolderActions
-import com.capyreader.app.ui.articles.feeds.LocalSavedSearchActions
-import com.capyreader.app.ui.articles.feeds.SavedSearchActions
 import com.capyreader.app.ui.articles.list.ArticleListTopBar
 import com.capyreader.app.ui.articles.list.EmptyOnboardingView
 import com.capyreader.app.ui.articles.list.LabelBottomSheet
@@ -94,15 +78,10 @@ import com.capyreader.app.ui.rememberLocalConnectivity
 import com.jocmp.capy.Article
 import com.jocmp.capy.ArticleFilter
 import com.jocmp.capy.ArticleStatus
-import com.jocmp.capy.Feed
-import com.jocmp.capy.Folder
 import com.jocmp.capy.MarkRead
 import com.jocmp.capy.SavedSearch
-import com.jocmp.capy.common.launchIO
-import com.jocmp.capy.common.launchUI
 import com.jocmp.capy.logging.CapyLog
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -110,35 +89,40 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
+import org.koin.core.parameter.parametersOf
 
-@OptIn(ExperimentalMaterial3AdaptiveApi::class, ExperimentalMaterial3Api::class, FlowPreview::class)
+/**
+ * One source's articles, for a [Route.ArticleList][com.capyreader.app.ui.Route.ArticleList] entry.
+ * Opening another source or status, or going back to the sources, goes through [onOpenList] and
+ * [onNavigateBack].
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ArticleScreen(
+fun ArticleListScreen(
+    filter: ArticleFilter,
     onSelectArticle: (articleID: String, searchQuery: String?) -> Unit,
-    onNavigateToSettings: () -> Unit,
-    onCloseArticle: () -> Unit = {},
-    viewModel: ArticleScreenViewModel = koinViewModel(),
-    appPreferences: AppPreferences = koinInject(),
+    onOpenList: (filter: ArticleFilter) -> Unit,
+    onNavigateBack: (() -> Unit)?,
     selectedArticleID: String? = null,
+    viewModel: ArticleListViewModel = koinViewModel { parametersOf(filter) },
+    sourceActions: SourceActions = koinInject(),
+    appPreferences: AppPreferences = koinInject(),
 ) {
     val currentFeed by viewModel.currentFeed.collectAsStateWithLifecycle(initialValue = null)
-    val feeds by viewModel.topLevelFeeds.collectAsStateWithLifecycle(initialValue = emptyList())
-    val readLaterFeed by viewModel.readLaterFeed.collectAsStateWithLifecycle(initialValue = null)
     val allFeeds by viewModel.allFeeds.collectAsStateWithLifecycle(initialValue = emptyList())
     val allFolders by viewModel.allFolders.collectAsStateWithLifecycle(initialValue = emptyList())
-    val folders by viewModel.folders.collectAsStateWithLifecycle(initialValue = emptyList())
     val savedSearches by viewModel.savedSearches.collectAsStateWithLifecycle(initialValue = emptyList())
     val allSavedSearches by viewModel.allSavedSearches.collectAsStateWithLifecycle(initialValue = emptyList())
-    val statusCount by viewModel.statusCount.collectAsStateWithLifecycle(initialValue = 0)
-    val todayCount by viewModel.todayCount.collectAsStateWithLifecycle(initialValue = 0)
     val unreadCount by viewModel.unreadCount.collectAsStateWithLifecycle(initialValue = 0L)
-    val filter by viewModel.filter.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle("")
     val searchState by viewModel.searchState.collectAsStateWithLifecycle(SearchState.INACTIVE)
     val nextFilter by viewModel.nextFilter.collectAsStateWithLifecycle(initialValue = null)
     val swipeBottom by viewModel.listSwipeBottom.collectAsStateWithLifecycle()
-    val afterReadAll by viewModel.afterReadAll.collectAsStateWithLifecycle()
-    val scope = rememberCoroutineScope()
+    val isRefreshInitialized by viewModel.refreshInitialized.collectAsStateWithLifecycle()
+    val refreshSkipReason by viewModel.refreshSkipReason.collectAsStateWithLifecycle()
+    val showUnauthorizedMessage by viewModel.showUnauthorizedMessage.collectAsStateWithLifecycle(false)
+    val showOnboarding by viewModel.showOnboarding.collectAsState(false)
+    val badgeStyle by appPreferences.badgeStyle.collectChangesWithDefault()
 
     val canSwipeBottom = when (swipeBottom) {
         ArticleListVerticalSwipe.DISABLED -> false
@@ -148,33 +132,24 @@ fun ArticleScreen(
     val context = LocalContext.current
 
     val articleActions = rememberArticleActions(viewModel)
-    val folderActions = rememberFolderActions(viewModel)
-    val feedActions = rememberFeedActions(viewModel)
-    val savedSearchActions = rememberSavedSearchActions(viewModel)
     val labelsActions = rememberLabelsActions(viewModel, allSavedSearches)
     val connectivity = rememberLocalConnectivity()
-    // The drawer is hosted at the window level (see App / LocalAppDrawer) so its scrim covers both
-    // panes; this entry only publishes its content and drives open/close. Fall back to a local
-    // state when there's no host (previews).
-    val appDrawer = LocalAppDrawer.current
-    val drawerState = appDrawer?.state ?: rememberDrawerState(DrawerValue.Closed)
-    val showOnboarding by viewModel.showOnboarding.collectAsState(false)
-    val badgeStyle by appPreferences.badgeStyle.collectChangesWithDefault()
 
     val articleList by viewModel.articleList.collectAsStateWithLifecycle()
     val presentedArticles = rememberPresentedArticles(articleList)
     val articles = presentedArticles.items
     val searchResults = viewModel.searchResults.collectAsLazyPagingItems()
 
-    val onMarkAllRead = { range: MarkRead ->
-        viewModel.markAllRead(
-            onArticlesCleared = {
-                scope.launchUI {
-                    drawerState.open()
-                }
-            },
-            range = range,
-        )
+    val currentOnOpenList by rememberUpdatedState(onOpenList)
+    val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
+
+    LaunchedEffect(viewModel) {
+        viewModel.navigation.collect { request ->
+            when (request) {
+                is ListNavigation.Open -> currentOnOpenList(request.filter)
+                ListNavigation.Sources -> currentOnNavigateBack?.invoke()
+            }
+        }
     }
 
     val search = ArticleSearch(
@@ -193,9 +168,8 @@ fun ArticleScreen(
 
     CompositionLocalProvider(
         LocalArticleActions provides articleActions,
-        LocalFolderActions provides folderActions,
-        LocalFeedActions provides feedActions,
-        LocalSavedSearchActions provides savedSearchActions,
+        LocalFeedActions provides sourceActions.feedActions,
+        LocalFolderActions provides sourceActions.folderActions,
         LocalLabelsActions provides labelsActions,
         LocalConnectivity provides connectivity,
         LocalLinkOpener provides provideLinkOpener(context),
@@ -205,19 +179,10 @@ fun ArticleScreen(
         LocalSnackbarHost provides snackbarHostState,
         LocalTimeFormats provides rememberDisplayTimeFormats(),
     ) {
-        val openNextFeedOnReadAll = afterReadAll == AfterReadAllBehavior.OPEN_NEXT_FEED
-
-        val refreshAllState by viewModel.refreshAllState.collectAsStateWithLifecycle(
-            initialValue = AngleRefreshState.STOPPED
-        )
-        val isRefreshInitialized = viewModel.refreshInitialized
-
         val (isUpdatePasswordDialogOpen, setUpdatePasswordDialogOpen) = rememberSaveable {
             mutableStateOf(false)
         }
         val coroutineScope = rememberCoroutineScope()
-        val isPullToRefreshing = viewModel.isPullToRefreshing
-        val addFeedSuccessMessage = stringResource(R.string.add_feed_success)
         val scrollBehavior = pinnedScrollBehavior()
         val audioController: AudioPlayerController = koinInject()
         val audioEnclosure by audioController.currentAudio.collectAsState()
@@ -252,21 +217,8 @@ fun ArticleScreen(
             enabled = !viewModel.markReadOnScrollEnabled,
         )
 
-        val (scrolledFilter, setScrolledFilter) = rememberSaveable(
-            saver = ArticleFilter.Saver
-        ) { mutableStateOf(null) }
-
-        val presentedFilter = presentedArticles.filter
-
-        if (presentedFilter != scrolledFilter) {
-            SideEffect {
-                listState.requestScrollToItem(0)
-                setScrolledFilter(presentedFilter)
-            }
-        }
-
-        LaunchedEffect(viewModel.refreshSkipReason) {
-            val reason = viewModel.refreshSkipReason ?: return@LaunchedEffect
+        LaunchedEffect(refreshSkipReason) {
+            val reason = refreshSkipReason ?: return@LaunchedEffect
             val message = when (reason) {
                 RefreshSkipReason.Mobile -> context.getString(R.string.refresh_skipped_mobile)
             }
@@ -288,83 +240,19 @@ fun ArticleScreen(
             markReadOnScroll = viewModel::markReadOnScroll,
         )
 
-        suspend fun openNextStatus(action: suspend () -> Unit) {
-            scope.launchIO { action() }
-        }
-
         fun markAllRead(range: MarkRead) {
             if (range == MarkRead.All && confirmMarkAllReadEnabled) {
                 isMarkAllReadDialogOpen = true
-                return
-            }
-
-            val animateMarkRead = openNextFeedOnReadAll &&
-                    nextFilter != null &&
-                    canOpenNextFeed(filter, range)
-
-            if (animateMarkRead) {
-                coroutineScope.launchUI {
-                    openNextStatus {
-                        onMarkAllRead(range)
-                    }
-                }
             } else {
-                onMarkAllRead(range)
+                viewModel.markAllRead(range)
             }
         }
 
         fun onSwipeUp() {
             when (swipeBottom) {
-                ArticleListVerticalSwipe.NEXT_FEED -> {
-                    coroutineScope.launchUI {
-                        openNextStatus {
-                            viewModel.requestNextFeed()
-                        }
-                    }
-                }
-
-                ArticleListVerticalSwipe.MARK_ALL_READ -> {
-                    markAllRead(MarkRead.All)
-                }
-
+                ArticleListVerticalSwipe.NEXT_FEED -> viewModel.requestNextFeed()
+                ArticleListVerticalSwipe.MARK_ALL_READ -> markAllRead(MarkRead.All)
                 ArticleListVerticalSwipe.DISABLED -> {}
-            }
-        }
-
-        fun refreshAll() {
-            viewModel.refreshAll()
-        }
-
-        fun refreshFeeds() {
-            viewModel.refresh(filter)
-        }
-
-        fun openNextList(action: suspend () -> Unit) {
-            coroutineScope.launchUI {
-                drawerState.close()
-                openNextStatus(action)
-            }
-        }
-
-        val toggleDrawer = {
-            coroutineScope.launch {
-                if (drawerState.isOpen) {
-                    drawerState.close()
-                } else {
-                    drawerState.open()
-                }
-            }
-        }
-
-        fun closeDrawer() {
-            coroutineScope.launchUI {
-                drawerState.close()
-            }
-        }
-
-        fun openDrawer() {
-            coroutineScope.launchUI {
-                drawerState.open()
             }
         }
 
@@ -378,29 +266,12 @@ fun ArticleScreen(
             }
         }
 
-        val onFeedAdded = { feedID: String ->
-            coroutineScope.launch {
-                openNextList { viewModel.selectFeed(feedID) }
-
-                showSnackbar(addFeedSuccessMessage)
-            }
-        }
-
-        fun openDrawerSelection(action: suspend () -> Unit) {
-            onCloseArticle()
-            openNextList(action)
-        }
-
         val linkOpener = LocalLinkOpener.current
 
         fun selectArticle(article: Article) {
             if (search.isActive) {
                 focusManager.clearFocus()
             }
-
-            // The scrim only intercepts taps once the drawer settles open, so a tap mid-animation
-            // reaches the list and must close the drawer itself.
-            closeDrawer()
 
             // Feeds flagged "open in browser" skip the in-app reader, matching the widget behavior.
             val url = article.url
@@ -413,231 +284,124 @@ fun ArticleScreen(
             }
         }
 
-        val selectFilter = {
-            if (!filter.hasArticlesSelected()) {
-                openDrawerSelection { viewModel.selectArticleFilter() }
-            } else {
-                closeDrawer()
-            }
-        }
-
-        val selectStatus = { status: ArticleStatus ->
-            if (status == filter.status) {
-                scrollToTop()
-            } else {
-                viewModel.selectStatus(status)
-            }
-        }
-
-        val selectFeed = { feed: Feed, folderTitle: String? ->
-            if (!filter.isFeedSelected(feed)) {
-                openDrawerSelection { viewModel.selectFeed(feed.id, folderTitle) }
-            } else {
-                closeDrawer()
-            }
-        }
-
-        val selectFolder = { folder: Folder ->
-            if (!filter.isFolderSelected(folder)) {
-                openDrawerSelection { viewModel.selectFolder(folder.title) }
-            } else {
-                closeDrawer()
-            }
-        }
-
-        val selectSavedSearch = { savedSearch: SavedSearch ->
-            if (!filter.isSavedSearchSelected(savedSearch)) {
-                openDrawerSelection { viewModel.selectSavedSearch(savedSearch.id) }
-            } else {
-                closeDrawer()
-            }
-        }
-
-        val selectToday = {
-            if (!filter.hasTodaySelected()) {
-                openDrawerSelection { viewModel.selectToday() }
-            } else {
-                closeDrawer()
-            }
-        }
-
-        // Publish the drawer pane up to the window-level host. Keyed on the data so the lambda is
-        // recreated (and the drawer recomposes) only when its contents change; the callbacks it
-        // captures are behaviorally stable.
-        val drawerContent: @Composable () -> Unit = remember(
-            folders, feeds, readLaterFeed, savedSearches, filter,
-            statusCount, todayCount, refreshAllState,
-            badgeStyle, feedActions, folderActions, savedSearchActions,
-        ) {
-            {
-                CompositionLocalProvider(
-                    LocalBadgeStyle provides badgeStyle,
-                    LocalFeedActions provides feedActions,
-                    LocalFolderActions provides folderActions,
-                    LocalSavedSearchActions provides savedSearchActions,
-                ) {
-                    FeedList(
-                        source = viewModel.source,
-                        folders = folders,
-                        feeds = feeds,
-                        readLaterFeed = readLaterFeed,
-                        onSelectFolder = selectFolder,
-                        onSelectFeed = selectFeed,
-                        onMarkAllRead = { viewModel.markAllRead(filter = it) },
-                        onFeedAdded = { onFeedAdded(it) },
-                        savedSearches = savedSearches,
-                        onSelectSavedSearch = selectSavedSearch,
-                        onNavigateToSettings = {
-                            onNavigateToSettings()
-                            coroutineScope.launchUI {
-                                drawerState.close()
-                            }
-                        },
-                        onFilterSelect = selectFilter,
-                        onSelectToday = { selectToday() },
-                        refreshState = refreshAllState,
-                        onRefresh = {
-                            refreshAll()
-                        },
-                        filter = filter,
-                        statusCount = statusCount,
-                        todayCount = todayCount,
-                    )
-                }
-            }
-        }
-
-        LaunchedEffect(appDrawer, drawerContent) {
-            appDrawer?.setContent(drawerContent)
-        }
-        DisposableEffect(appDrawer) {
-            onDispose { appDrawer?.setContent(null) }
-        }
-
         Box(modifier = Modifier.fillMaxSize()) {
-                val keyboardManager = LocalSoftwareKeyboardController.current
+            val keyboardManager = LocalSoftwareKeyboardController.current
 
-                CompositionLocalProvider(
-                    LocalMarkAllRead provides { markAllRead(MarkRead.All) },
-                ) {
-                    Scaffold(
-                        contentWindowInsets = ScaffoldDefaults.contentWindowInsets.listPaneInsets(),
-                        modifier = Modifier
-                            .nestedScroll(scrollBehavior.nestedScrollConnection)
-                            .nestedScroll(object : NestedScrollConnection {
-                                override fun onPostScroll(
-                                    consumed: Offset,
-                                    available: Offset,
-                                    source: NestedScrollSource
-                                ): Offset {
-                                    if (search.isActive) {
-                                        keyboardManager?.hide()
-                                    }
-
-                                    return Offset.Zero
+            CompositionLocalProvider(
+                LocalMarkAllRead provides { markAllRead(MarkRead.All) },
+            ) {
+                Scaffold(
+                    contentWindowInsets = ScaffoldDefaults.contentWindowInsets.articleListPaneInsets(),
+                    modifier = Modifier
+                        .nestedScroll(scrollBehavior.nestedScrollConnection)
+                        .nestedScroll(object : NestedScrollConnection {
+                            override fun onPostScroll(
+                                consumed: Offset,
+                                available: Offset,
+                                source: NestedScrollSource
+                            ): Offset {
+                                if (search.isActive) {
+                                    keyboardManager?.hide()
                                 }
-                            }),
-                        topBar = {
-                            ArticleListTopBar(
-                                onRequestJumpToTop = { scrollToTop() },
-                                onNavigateToDrawer = { openDrawer() },
-                                onRemoveFolder = { folderTitle, completion ->
-                                    viewModel.removeFolder(
-                                        folderTitle,
-                                        completion
-                                    )
-                                },
-                                scrollBehavior = scrollBehavior,
-                                search = search,
-                                filter = filter,
-                                currentFeed = currentFeed,
-                                feeds = allFeeds,
-                                savedSearches = savedSearches,
-                                folders = allFolders,
-                                source = viewModel.source,
+
+                                return Offset.Zero
+                            }
+                        }),
+                    topBar = {
+                        ArticleListTopBar(
+                            onRequestJumpToTop = { scrollToTop() },
+                            onNavigateBack = onNavigateBack,
+                            onRemoveFolder = sourceActions.folderActions.removeFolder,
+                            scrollBehavior = scrollBehavior,
+                            search = search,
+                            filter = filter,
+                            currentFeed = currentFeed,
+                            feeds = allFeeds,
+                            savedSearches = savedSearches,
+                            folders = allFolders,
+                            source = viewModel.source,
+                        )
+                    },
+                    snackbarHost = {
+                        SnackbarHost(hostState = snackbarHostState)
+                    },
+                    floatingActionButtonPosition = FabPosition.Center,
+                    floatingActionButton = {
+                        val audio = audioEnclosure
+                        val player = audioPlayer
+                        if (audio != null && player != null) {
+                            AudioMiniPlayer(
+                                player = player,
+                                onClick = { onSelectArticle(audio.articleID, null) },
+                                onDismiss = { audioController.dismiss() },
                             )
-                        },
-                        snackbarHost = {
-                            SnackbarHost(hostState = snackbarHostState)
-                        },
-                        floatingActionButtonPosition = FabPosition.Center,
-                        floatingActionButton = {
-                            val audio = audioEnclosure
-                            val player = audioPlayer
-                            if (audio != null && player != null) {
-                                AudioMiniPlayer(
-                                    player = player,
-                                    onClick = {
-                                        closeDrawer()
-                                        onSelectArticle(audio.articleID, null)
-                                    },
-                                    onDismiss = {
-                                        audioController.dismiss()
+                        }
+                    },
+                    bottomBar = {
+                        ArticleStatusBottomBar(
+                            status = filter.status,
+                            onSelectStatus = { status ->
+                                if (status == filter.status) {
+                                    scrollToTop()
+                                } else {
+                                    viewModel.selectStatus(status)
+                                }
+                            },
+                        )
+                    }
+                ) { innerPadding ->
+                    ArticleListScaffold(
+                        padding = innerPadding,
+                        showOnboarding = showOnboarding,
+                        onboarding = {
+                            EmptyOnboardingView {
+                                AddFeedButton(
+                                    onComplete = { feedID ->
+                                        onOpenList(
+                                            ArticleFilter.Feeds(
+                                                feedID = feedID,
+                                                folderTitle = null,
+                                                feedStatus = filter.status,
+                                            )
+                                        )
                                     },
                                 )
                             }
                         },
-                        bottomBar = {
-                            ArticleStatusBottomBar(
-                                status = filter.status,
-                                onSelectStatus = { selectStatus(it) },
-                            )
-                        }
-                    ) { innerPadding ->
-                        ArticleListScaffold(
-                            padding = innerPadding,
-                            showOnboarding = showOnboarding,
-                            onboarding = {
-                                EmptyOnboardingView {
-                                    AddFeedButton(
-                                        onComplete = {
-                                            onFeedAdded(it)
-                                        },
-                                    )
-                                }
-                            },
+                    ) {
+                        PullToRefreshBox(
+                            isRefreshing = viewModel.isPullToRefreshing,
+                            onRefresh = { viewModel.refresh() },
+                            modifier = Modifier.fillMaxSize()
                         ) {
-                            PullToRefreshBox(
-                                isRefreshing = isPullToRefreshing,
-                                onRefresh = {
-                                    refreshFeeds()
-                                },
-                                modifier = Modifier.fillMaxSize()
+                            SwipeUpActionBox(
+                                modifier = Modifier.fillMaxSize(),
+                                enabled = canSwipeBottom,
+                                onRequestNext = { onSwipeUp() },
                             ) {
-                                SwipeUpActionBox(
-                                    modifier = Modifier.fillMaxSize(),
-                                    enabled = canSwipeBottom,
-                                    onRequestNext = {
-                                        onSwipeUp()
-                                    },
-                                ) {
-                                    val listLoaded = rememberInitialLoad(articles)
+                                val listLoaded = rememberInitialLoad(articles)
 
-                                    if (isRefreshInitialized && listLoaded && articles.itemCount == 0) {
-                                        ArticleListEmptyView()
-                                    } else {
-                                        ArticleList(
-                                            articles = articles,
-                                            contentPadding = PaddingValues(bottom = innerPadding.calculateBottomPadding()),
-                                            selectedArticleKey = selectedArticleID,
-                                            listState = listState,
-                                            enableMarkReadOnScroll = viewModel.markReadOnScrollEnabled,
-                                            dimReadArticles = presentedArticles.filter.status != ArticleStatus.STARRED,
-                                            showNewArticles = newArticles.isVisible,
-                                            scrollToTop = { scrollToTop() },
-                                            onMarkAllRead = { range ->
-                                                onMarkAllRead(range)
-                                            },
-                                            onSelect = { article ->
-                                                selectArticle(article)
-                                            },
-                                        )
-                                    }
+                                if (isRefreshInitialized && listLoaded && articles.itemCount == 0) {
+                                    ArticleListEmptyView()
+                                } else {
+                                    ArticleList(
+                                        articles = articles,
+                                        contentPadding = PaddingValues(bottom = innerPadding.calculateBottomPadding()),
+                                        selectedArticleKey = selectedArticleID,
+                                        listState = listState,
+                                        enableMarkReadOnScroll = viewModel.markReadOnScrollEnabled,
+                                        dimReadArticles = presentedArticles.filter.status != ArticleStatus.STARRED,
+                                        showNewArticles = newArticles.isVisible,
+                                        scrollToTop = { scrollToTop() },
+                                        onMarkAllRead = { range -> viewModel.markAllRead(range) },
+                                        onSelect = { article -> selectArticle(article) },
+                                    )
                                 }
                             }
                         }
                     }
                 }
+            }
 
             AnimatedVisibility(
                 visible = search.isActive,
@@ -677,7 +441,7 @@ fun ArticleScreen(
                     selectedArticleID = selectedArticleID,
                     dimReadArticles = filter.status != ArticleStatus.STARRED,
                     enableMarkReadOnScroll = viewModel.markReadOnScrollEnabled,
-                    onMarkAllRead = onMarkAllRead,
+                    onMarkAllRead = { range -> viewModel.markAllRead(range) },
                     onSelect = { article -> selectArticle(article) },
                 )
             }
@@ -687,7 +451,7 @@ fun ArticleScreen(
             MarkAllReadDialog(
                 onConfirm = {
                     isMarkAllReadDialogOpen = false
-                    onMarkAllRead(MarkRead.All)
+                    viewModel.markAllRead(MarkRead.All)
                 },
                 onDismissRequest = {
                     isMarkAllReadDialogOpen = false
@@ -695,7 +459,7 @@ fun ArticleScreen(
             )
         }
 
-        if (viewModel.showUnauthorizedMessage) {
+        if (showUnauthorizedMessage) {
             UnauthorizedAlertDialog(
                 onConfirm = openUpdatePasswordDialog,
                 onDismissRequest = viewModel::dismissUnauthorizedMessage,
@@ -734,26 +498,17 @@ fun ArticleScreen(
             search.clear()
         }
 
-        // When a detail is open the list yields back to NavDisplay so it can pop the detail entry.
         ArticleListBackHandler(
-            filter,
-            onRequestFilter = selectFilter,
-            onRequestFolder = selectFolder,
-            enabled = selectedArticleID == null && !search.isActive,
-            isDrawerOpen = drawerState.isOpen,
-            toggleDrawer = {
-                toggleDrawer()
-            },
-            closeDrawer = {
-                closeDrawer()
-            }
+            filter = filter,
+            onOpenList = onOpenList,
+            enabled = !search.isActive,
         )
     }
 }
 
 @Composable
-fun rememberArticleActions(viewModel: ArticleScreenViewModel): ArticleActions {
-    return remember {
+private fun rememberArticleActions(viewModel: ArticleListViewModel): ArticleActions {
+    return remember(viewModel) {
         ArticleActions(
             markRead = viewModel::markReadAsync,
             markUnread = viewModel::markUnreadAsync,
@@ -761,47 +516,14 @@ fun rememberArticleActions(viewModel: ArticleScreenViewModel): ArticleActions {
             unstar = viewModel::removeStarAsync,
             saveExternally = viewModel::saveArticleExternallyAsync,
             saveForLater = viewModel::saveForLater,
-
             showSaveForLater = viewModel.source.supportsReadLater,
         )
     }
 }
 
 @Composable
-fun rememberFolderActions(viewModel: ArticleScreenViewModel): FolderActions {
-    return remember {
-        FolderActions(
-            updateExpanded = viewModel::expandFolder,
-            removeFolder = { folderTitle, completion ->
-                viewModel.removeFolder(folderTitle, completion)
-            },
-        )
-    }
-}
-
-@Composable
-fun rememberFeedActions(viewModel: ArticleScreenViewModel): FeedActions {
-    return remember {
-        FeedActions(
-            updateOpenInBrowser = { feedID, openInBrowser ->
-                viewModel.updateOpenInBrowser(feedID, openInBrowser)
-            },
-            removeFeed = { feedID, completion ->
-                viewModel.removeFeed(feedID, completion)
-            },
-            toggleUnreadBadge = { feedID, show ->
-                viewModel.toggleFeedUnreadBadge(feedID, show)
-            },
-            reloadIcon = { feedID ->
-                viewModel.reloadFavicon(feedID)
-            }
-        )
-    }
-}
-
-@Composable
-fun rememberLabelsActions(
-    viewModel: ArticleScreenViewModel,
+private fun rememberLabelsActions(
+    viewModel: ArticleListViewModel,
     savedSearches: List<SavedSearch>,
 ): LabelsActions {
     var selectedArticleID by remember { mutableStateOf<String?>(null) }
@@ -826,25 +548,6 @@ fun rememberLabelsActions(
 }
 
 @Composable
-fun rememberSavedSearchActions(viewModel: ArticleScreenViewModel): SavedSearchActions {
-    return remember {
-        SavedSearchActions(
-            toggleUnreadBadge = { id, show ->
-                viewModel.toggleSavedSearchUnreadBadge(id, show)
-            },
-        )
-    }
-}
-
-fun canOpenNextFeed(
-    filter: ArticleFilter,
-    range: MarkRead,
-): Boolean {
-    return range is MarkRead.All && filter !is ArticleFilter.Articles
-}
-
-@OptIn(FlowPreview::class)
-@Composable
 private fun rememberInitialLoad(items: LazyPagingItems<*>): Boolean {
     var loaded by remember(items) {
         mutableStateOf(items.loadState.refresh is LoadState.NotLoading)
@@ -858,6 +561,7 @@ private fun rememberInitialLoad(items: LazyPagingItems<*>): Boolean {
     return loaded
 }
 
+@OptIn(FlowPreview::class)
 @Composable
 private fun MarkReadOnScrollEffect(
     listState: LazyListState,

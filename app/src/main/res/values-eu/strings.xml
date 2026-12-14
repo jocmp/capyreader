@@ -329,8 +329,6 @@
     <string name="article_actions_delete_page_title">Ezabatu</string>
     <string name="article_actions_delete_page_message">Ziur zaude orrialde hau ezabatu nahi duzula?</string>
     <string name="article_actions_delete_page_confirm">Ezabatu</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Ireki nabigazio-tiradera</string>
-    <string name="after_read_all_behavior_open_drawer">Ireki nabigazio-tiradera</string>
     <string name="auth_fields_miniflux_use_password">Erabili pasahitza haren ordez</string>
     <string name="settings_account_refresh_value">%1$s %2$s(e)tan</string>
     <string name="article_byline_date_only">%1$s %2$s(e)tan</string>

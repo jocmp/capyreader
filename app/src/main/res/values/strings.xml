@@ -267,7 +267,6 @@
     <string name="article_list_sort_oldest">Oldest</string>
     <string name="settings_gestures_list_back_navigation_action">Back Navigation Action</string>
     <string name="settings_gestures_list_back_navigation_system_back">Default</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Open Navigation Drawer</string>
     <string name="settings_gestures_list_back_navigation_navigate_to_parent">Navigate to Parent</string>
     <string name="action_share">Share</string>
     <string name="crash_log_export_item_title">Share crash logs</string>
@@ -315,8 +314,9 @@
     <string name="end_of_feed_text">All caught up!</string>
     <string name="after_read_all_behavior_label">After Read All</string>
     <string name="after_read_all_behavior_default">Default</string>
-    <string name="after_read_all_behavior_open_drawer">Open Navigation Drawer</string>
+    <string name="after_read_all_behavior_open_sources">Go Back to Feeds</string>
     <string name="after_read_all_behavior_open_next_feed">Open Next Feed</string>
+    <string name="article_list_back_to_feeds">Back to feeds</string>
     <string name="full_content_error_missing_response">Failed to fetch article</string>
     <string name="full_content_error_generic">Failed to parse article</string>
     <string name="full_content_error_forbidden">Fetch blocked by site</string>
@@ -329,7 +329,6 @@
     <string name="media_share_failure">Failed to share image</string>
     <string name="media_share">Share</string>
     <string name="feed_nav_drawer_refresh_all">Refresh all</string>
-    <string name="feed_nav_drawer_open">Open navigation drawer</string>
     <string name="filters_title">Filters</string>
     <string name="filters_supporting_text">Remove articles with title or content keyword matches</string>
     <string name="filters_remove_keyword">Remove keyword</string>

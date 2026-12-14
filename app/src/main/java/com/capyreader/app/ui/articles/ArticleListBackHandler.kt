@@ -7,45 +7,32 @@ import com.capyreader.app.common.asState
 import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.preferences.BackAction
 import com.jocmp.capy.ArticleFilter
-import com.jocmp.capy.Folder
 import org.koin.compose.koinInject
 
+/**
+ * Back from the article list goes to the sources, unless "Navigate to Parent" is set: then a feed
+ * goes to its folder, and a folder or other source to all articles, before the sources.
+ */
 @Composable
 fun ArticleListBackHandler(
     filter: ArticleFilter,
-    onRequestFilter: () -> Unit,
-    onRequestFolder: (folder: Folder) -> Unit,
-    appPreferences: AppPreferences = koinInject(),
-    closeDrawer: () -> Unit,
-    toggleDrawer: () -> Unit,
+    onOpenList: (filter: ArticleFilter) -> Unit,
     enabled: Boolean,
-    isDrawerOpen: Boolean,
+    appPreferences: AppPreferences = koinInject(),
 ) {
     val backAction by appPreferences.articleListOptions.backAction.asState()
 
-    if (!enabled) {
-        return
+    BackHandler(enabled && backAction == BackAction.NAVIGATE_TO_PARENT && filter !is ArticleFilter.Articles) {
+        onOpenList(parentFilter(filter))
     }
+}
 
-    BackHandler(backAction == BackAction.OPEN_DRAWER) {
-        toggleDrawer()
-    }
+private fun parentFilter(filter: ArticleFilter): ArticleFilter {
+    val folderTitle = (filter as? ArticleFilter.Feeds)?.folderTitle
 
-    BackHandler(backAction != BackAction.OPEN_DRAWER && isDrawerOpen) {
-        closeDrawer()
-    }
-
-    BackHandler(backAction == BackAction.NAVIGATE_TO_PARENT && filter !is ArticleFilter.Articles) {
-        when(filter) {
-            is ArticleFilter.Feeds -> {
-                val folderTitle = filter.folderTitle
-                if (folderTitle != null) {
-                    onRequestFolder(Folder(folderTitle))
-                } else {
-                    onRequestFilter()
-                }
-            }
-            else -> onRequestFilter()
-        }
+    return if (folderTitle != null) {
+        ArticleFilter.Folders(folderTitle = folderTitle, folderStatus = filter.status)
+    } else {
+        ArticleFilter.Articles(articleStatus = filter.status)
     }
 }

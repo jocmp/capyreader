@@ -5,14 +5,10 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Surface
 import androidx.compose.material3.VerticalDragHandle
-import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
@@ -24,6 +20,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,8 +36,9 @@ import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.ui.accounts.AddAccountScreen
 import com.capyreader.app.ui.accounts.LoginScreen
 import com.capyreader.app.ui.articles.ArticleDetailScreen
-import com.capyreader.app.ui.articles.ArticleScreen
+import com.capyreader.app.ui.articles.ArticleListScreen
 import com.capyreader.app.ui.articles.LocalArticlePaneExpansion
+import com.capyreader.app.ui.articles.SourcesScreen
 import com.capyreader.app.ui.articles.detail.CapyPlaceholder
 import com.capyreader.app.ui.articles.media.MediaSceneStrategy
 import com.capyreader.app.ui.articles.media.MediaScreen
@@ -51,6 +49,7 @@ import com.capyreader.app.ui.shared.materialSharedAxisXOut
 import com.capyreader.app.ui.settings.SettingsScreen
 import com.capyreader.app.ui.theme.CapyTheme
 import com.capyreader.app.unloadAccountModules
+import com.jocmp.capy.ArticleFilter
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -96,20 +95,22 @@ fun App(
         },
     )
 
-    // Window-level drawer: hosting it above NavDisplay lets its scrim cover both panes (the list
-    // entry publishes the content + drives open/close through LocalAppDrawer).
-    val drawerState = rememberDrawerState(DrawerValue.Closed)
-    var drawerContent by remember { mutableStateOf<(@Composable () -> Unit)?>(null) }
-    val drawerController = remember(drawerState) {
-        AppDrawerController(state = drawerState, setContent = { drawerContent = it })
-    }
-    // Closes from this scope since a close launched by the list entry is cancelled when the
-    // entry leaves composition, which would strand an empty drawer open.
-    val hasDrawerContent = drawerContent != null
-    LaunchedEffect(hasDrawerContent) {
-        if (!hasDrawerContent && !drawerState.isClosed) {
-            drawerState.close()
+    // Sources and the list sit side by side from medium widths up, so the list needs no way back.
+    val isSourcesBesideList = directive.maxHorizontalPartitions > 1
+
+    // The article last opened in the reader, so the list scrolls to and marks it on return.
+    var lastArticleID by rememberSaveable { mutableStateOf<String?>(null) }
+    val openArticleID = (backStack.lastOrNull() as? Route.ArticleDetail)?.articleID
+    LaunchedEffect(openArticleID) {
+        if (openArticleID != null) {
+            lastArticleID = openArticleID
         }
+    }
+
+    fun openList(filter: ArticleFilter) {
+        lastArticleID = null
+        paneExpansion.showList()
+        backStack.openList(filter)
     }
 
     CapyTheme(appPreferences) {
@@ -117,16 +118,8 @@ fun App(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background
         ) {
-          ModalNavigationDrawer(
-              drawerState = drawerState,
-              gesturesEnabled = drawerState.isOpen,
-              drawerContent = {
-                  ModalDrawerSheet { drawerContent?.invoke() }
-              },
-          ) {
           CompositionLocalProvider(
               LocalArticlePaneExpansion provides paneExpansion,
-              LocalAppDrawer provides drawerController,
           ) {
             NavDisplay(
                 backStack = backStack,
@@ -161,7 +154,7 @@ fun App(
                             onNavigateBack = { backStack.pop(key) }
                         )
                     }
-                    entry<Route.ArticleList>(
+                    entry<Route.Sources>(
                         metadata = ListDetailSceneStrategy.listPane(
                             detailPlaceholder = {
                                 Box(
@@ -173,36 +166,41 @@ fun App(
                             }
                         )
                     ) {
-                        ArticleScreen(
+                        SourcesScreen(
+                            onOpenList = { filter -> openList(filter) },
+                            onNavigateToSettings = { backStack.add(Route.Settings) },
+                            selectedFilter = if (isSourcesBesideList) {
+                                backStack.filterIsInstance<Route.ArticleList>().lastOrNull()?.filter
+                            } else {
+                                null
+                            },
+                        )
+                    }
+                    entry<Route.ArticleList>(
+                        // On phone (single pane) sources <-> list is a scene change; animate it with
+                        // shared axis X like the reader. Side by side, both panes share one scene.
+                        metadata = ListDetailSceneStrategy.detailPane() + sharedAxisXTransitions(),
+                    ) { key ->
+                        ArticleListScreen(
+                            filter = key.filter,
                             onSelectArticle = { id, searchQuery ->
                                 backStack.openArticle(id, searchQuery)
                             },
-                            onNavigateToSettings = { backStack.add(Route.Settings) },
-                            onCloseArticle = { backStack.closeArticle() },
-                            selectedArticleID = (backStack.lastOrNull() as? Route.ArticleDetail)?.articleID,
+                            onOpenList = { filter -> openList(filter) },
+                            onNavigateBack = if (isSourcesBesideList) {
+                                null
+                            } else {
+                                { backStack.popIf { it is Route.ArticleList } }
+                            },
+                            selectedArticleID = lastArticleID,
                         )
                     }
                     entry<Route.ArticleDetail>(
                         // Stable contentKey: next/previous swaps the article id without remounting
                         // the reader, so the chrome persists and content transitions animate.
                         clazzContentKey = { ARTICLE_DETAIL_CONTENT_KEY },
-                        // On phone (single pane) the list <-> detail navigation is a scene change;
-                        // animate it with the shared-axis-X motion the pane scaffold used originally
-                        // instead of the default cross-fade. On tablet both panes share one scene,
-                        // so this never fires there.
-                        metadata = ListDetailSceneStrategy.detailPane() +
-                            NavDisplay.transitionSpec {
-                                sharedAxisXEnter(forward = true) togetherWith
-                                    sharedAxisXExit(forward = true)
-                            } +
-                            NavDisplay.popTransitionSpec {
-                                sharedAxisXEnter(forward = false) togetherWith
-                                    sharedAxisXExit(forward = false)
-                            } +
-                            NavDisplay.predictivePopTransitionSpec {
-                                sharedAxisXEnter(forward = false) togetherWith
-                                    sharedAxisXExit(forward = false)
-                            },
+                        // A screen of its own at every width, pushed over sources and the list.
+                        metadata = sharedAxisXTransitions(),
                     ) { key ->
                         ArticleDetailScreen(
                             articleID = key.articleID,
@@ -230,7 +228,6 @@ fun App(
                 }
             )
           }
-          }
         }
     }
 }
@@ -239,6 +236,17 @@ private const val ARTICLE_DETAIL_CONTENT_KEY = "article_detail"
 
 /** Matches the pane scaffold's original shared-axis offset (10% of the pane width). */
 private const val PANE_OFFSET_FACTOR = 0.10f
+
+private fun sharedAxisXTransitions() =
+    NavDisplay.transitionSpec {
+        sharedAxisXEnter(forward = true) togetherWith sharedAxisXExit(forward = true)
+    } +
+        NavDisplay.popTransitionSpec {
+            sharedAxisXEnter(forward = false) togetherWith sharedAxisXExit(forward = false)
+        } +
+        NavDisplay.predictivePopTransitionSpec {
+            sharedAxisXEnter(forward = false) togetherWith sharedAxisXExit(forward = false)
+        }
 
 private fun sharedAxisXEnter(forward: Boolean) =
     materialSharedAxisXIn(initialOffsetX = { width ->
@@ -255,8 +263,8 @@ private fun sharedAxisXExit(forward: Boolean) =
 private val HandleEdgeInset = 16.dp
 
 /**
- * Opens an article in the detail pane. If a detail is already on top (reader next/previous), the
- * top entry is replaced so the back stack stays [list, detail] rather than growing per article.
+ * Opens an article in the reader. If the reader is already on top (next/previous), the top entry is
+ * replaced so the back stack stays [sources, list, reader] rather than growing per article.
  */
 private fun NavBackStack<NavKey>.openArticle(articleID: String, searchQuery: String? = null) {
     if (lastOrNull() is Route.ArticleDetail) {
@@ -266,8 +274,17 @@ private fun NavBackStack<NavKey>.openArticle(articleID: String, searchQuery: Str
     }
 }
 
-private fun NavBackStack<NavKey>.closeArticle() {
-    removeAll { it is Route.ArticleDetail }
+/**
+ * Shows [filter]'s list over the sources, replacing whatever list and reader were there, so the
+ * back stack stays [sources, list]. A no-op when that list is already open, even under a reader.
+ */
+private fun NavBackStack<NavKey>.openList(filter: ArticleFilter) {
+    if (contains(Route.ArticleList(filter))) {
+        return
+    }
+
+    removeAll { it is Route.ArticleList || it is Route.ArticleDetail }
+    add(Route.ArticleList(filter))
 }
 
 /** Replaces the entire back stack with [key] (account add/remove transitions). */
@@ -277,5 +294,6 @@ private fun NavBackStack<NavKey>.resetTo(key: NavKey) {
 }
 
 private fun NavBackStack<NavKey>.resetToArticles(appPreferences: AppPreferences) {
-    resetTo(Route.ArticleList(appPreferences.filter.get()))
+    clear()
+    addAll(Route.articles(appPreferences.filter.get()))
 }

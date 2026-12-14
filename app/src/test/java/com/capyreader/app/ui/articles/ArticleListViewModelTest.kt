@@ -3,10 +3,10 @@ package com.capyreader.app.ui.articles
 import android.app.Application
 import app.cash.turbine.test
 import com.capyreader.app.notifications.NotificationHelper
+import com.capyreader.app.preferences.AfterReadAllBehavior
 import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.preferences.ArticleListVerticalSwipe
 import com.capyreader.app.refresher.RefreshInterval
-import com.capyreader.app.ui.articles.feeds.AngleRefreshState
 import com.jocmp.capy.Account
 import com.jocmp.capy.ArticleFilter
 import com.jocmp.capy.ArticleStatus
@@ -49,12 +49,13 @@ import org.robolectric.RuntimeEnvironment
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
-class ArticleScreenViewModelTest {
+class ArticleListViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
 
     private lateinit var account: Account
     private lateinit var appPreferences: AppPreferences
     private lateinit var notificationHelper: NotificationHelper
+    private lateinit var refresher: ArticleRefresh
     private val articleCutoff = ArticleSessionCutoff()
 
     @Before
@@ -77,7 +78,7 @@ class ArticleScreenViewModelTest {
             coEvery { refresh(any()) } returns Result.success(Unit)
             every { preferences } returns mockk(relaxed = true) {
                 every { lastRefreshedAt } returns mockk(relaxed = true) {
-                    every { get() } returns 0L
+                    every { get() } returns ZonedDateTime.parse("2023-11-14T22:13:20Z").toEpochSecond()
                 }
             }
         }
@@ -92,30 +93,18 @@ class ArticleScreenViewModelTest {
 
     @After
     fun tearDown() {
+        refresher.close()
         Dispatchers.resetMain()
         stopKoin()
     }
 
     @Test
-    fun `refreshAll triggers initial refresh`() = runTest {
-        val viewModel = buildViewModel()
+    fun `copies its filter into the persisted filter`() = runTest {
+        val feed = ArticleFilter.Feeds(feedID = "1", folderTitle = null, feedStatus = ArticleStatus.UNREAD)
 
-        assertFalse(viewModel.refreshInitialized)
+        buildViewModel(filter = feed)
 
-        advanceUntilIdle()
-
-        assertTrue(viewModel.refreshInitialized)
-    }
-
-    @Test
-    fun `skips initial refresh when account has already synced before`() = runTest {
-        every { account.preferences.lastRefreshedAt.get() } returns
-            ZonedDateTime.parse("2023-11-14T22:13:20Z").toEpochSecond()
-
-        val viewModel = buildViewModel()
-
-        assertTrue(viewModel.refreshInitialized)
-        assertFalse(viewModel.refreshingAll)
+        assertEquals(feed, appPreferences.filter.get())
     }
 
     @Test
@@ -141,53 +130,12 @@ class ArticleScreenViewModelTest {
     }
 
     @Test
-    fun `refreshAll transitions from stopped, running, to settling`() = runTest {
-        every { account.preferences.lastRefreshedAt.get() } returns
-            ZonedDateTime.parse("2023-11-14T22:13:20Z").toEpochSecond()
-
-        val viewModel = buildViewModel()
-
-        viewModel.refreshAllState.test {
-            assertEquals(AngleRefreshState.STOPPED, awaitItem())
-
-            viewModel.refreshAll()
-            assertEquals(AngleRefreshState.RUNNING, awaitItem())
-
-            advanceUntilIdle()
-
-            assertEquals(AngleRefreshState.SETTLING, awaitItem())
-        }
-    }
-
-    @Test
-    fun `refreshAll guards against double calls while running`() = runTest {
-        every { account.preferences.lastRefreshedAt.get() } returns
-            ZonedDateTime.parse("2023-11-14T22:13:20Z").toEpochSecond()
-
-        val viewModel = buildViewModel()
-
-        viewModel.refreshAllState.test {
-            assertEquals(AngleRefreshState.STOPPED, awaitItem())
-
-            viewModel.refreshAll()
-            assertEquals(AngleRefreshState.RUNNING, awaitItem())
-
-            viewModel.refreshAll()
-
-            advanceUntilIdle()
-
-            assertEquals(AngleRefreshState.SETTLING, awaitItem())
-        }
-    }
-
-    @Test
     fun `requestNextFeed opens next feed after current feed's unread count drops to zero`() = runTest {
         val initialFilter = ArticleFilter.Feeds(
             feedID = "1",
             folderTitle = null,
             feedStatus = ArticleStatus.UNREAD
         )
-        appPreferences.filter.set(initialFilter)
         appPreferences.articleListOptions.swipeBottom.set(ArticleListVerticalSwipe.NEXT_FEED)
 
         val feedA = Feed(id = "1", subscriptionID = "1", title = "A", feedURL = "a", count = 3)
@@ -199,21 +147,23 @@ class ArticleScreenViewModelTest {
         every { account.feeds } returns feeds
         every { account.countAll(any()) } returns counts
 
-        val viewModel = buildViewModel()
+        val viewModel = buildViewModel(filter = initialFilter)
         advanceUntilIdle()
 
         counts.value = mapOf("1" to 0, "2" to 3)
         advanceUntilIdle()
 
-        viewModel.requestNextFeed()
-        advanceUntilIdle()
+        viewModel.navigation.test {
+            viewModel.requestNextFeed()
+            advanceUntilIdle()
 
-        val expectedNext = ArticleFilter.Feeds(
-            feedID = "2",
-            folderTitle = null,
-            feedStatus = ArticleStatus.UNREAD
-        )
-        assertEquals(expectedNext, appPreferences.filter.get())
+            val expectedNext = ArticleFilter.Feeds(
+                feedID = "2",
+                folderTitle = null,
+                feedStatus = ArticleStatus.UNREAD
+            )
+            assertEquals(ListNavigation.Open(expectedNext), awaitItem())
+        }
     }
 
     @Test
@@ -222,7 +172,6 @@ class ArticleScreenViewModelTest {
             folderTitle = "X",
             folderStatus = ArticleStatus.UNREAD,
         )
-        appPreferences.filter.set(initialFilter)
         appPreferences.articleListOptions.swipeBottom.set(ArticleListVerticalSwipe.NEXT_FEED)
 
         val x1 = Feed(id = "x1", subscriptionID = "x1", title = "X1", feedURL = "x1", folderName = "X")
@@ -241,68 +190,122 @@ class ArticleScreenViewModelTest {
         every { account.feeds } returns flowOf(emptyList())
         every { account.countAll(any()) } returns counts
 
-        val viewModel = buildViewModel()
+        val viewModel = buildViewModel(filter = initialFilter)
         advanceUntilIdle()
 
         counts.value = mapOf("x1" to 0L, "x2" to 0L, "y1" to 3L)
         advanceUntilIdle()
 
-        viewModel.requestNextFeed()
-        advanceUntilIdle()
+        viewModel.navigation.test {
+            viewModel.requestNextFeed()
+            advanceUntilIdle()
 
-        assertEquals(
-            ArticleFilter.Folders(folderTitle = "Y", folderStatus = ArticleStatus.UNREAD),
-            appPreferences.filter.get()
-        )
+            assertEquals(
+                ListNavigation.Open(ArticleFilter.Folders(folderTitle = "Y", folderStatus = ArticleStatus.UNREAD)),
+                awaitItem()
+            )
+        }
     }
 
     @Test
-    fun `selectStatus updates the filter without waiting on preferences`() = runTest {
-        appPreferences.filter.set(ArticleFilter.Articles(articleStatus = ArticleStatus.STARRED))
-
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
-
-        val starredList = viewModel.articleList.value
-
-        viewModel.selectStatus(ArticleStatus.UNREAD)
-
-        val expected = ArticleFilter.Articles(articleStatus = ArticleStatus.UNREAD)
-        assertEquals(expected, viewModel.filter.value)
-        assertEquals(expected, appPreferences.filter.get())
-
-        advanceUntilIdle()
-
-        assertEquals(expected, viewModel.articleList.value.filter)
-        assertTrue(starredList !== viewModel.articleList.value)
-    }
-
-    @Test
-    fun `applies filters persisted outside the view model`() = runTest {
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
-
-        val deepLinked = ArticleFilter.Feeds(
+    fun `after read all opens the next feed even with the swipe gesture off`() = runTest {
+        val initialFilter = ArticleFilter.Feeds(
             feedID = "1",
             folderTitle = null,
             feedStatus = ArticleStatus.UNREAD
         )
-        appPreferences.filter.set(deepLinked)
+        appPreferences.articleListOptions.swipeBottom.set(ArticleListVerticalSwipe.DISABLED)
+        appPreferences.articleListOptions.afterReadAllBehavior.set(AfterReadAllBehavior.OPEN_NEXT_FEED)
+
+        val feedA = Feed(id = "1", subscriptionID = "1", title = "A", feedURL = "a", count = 3)
+        val feedB = Feed(id = "2", subscriptionID = "2", title = "B", feedURL = "b", count = 3)
+        val counts = MutableStateFlow<Map<String, Long>>(mapOf("1" to 3, "2" to 3))
+
+        every { account.feeds } returns MutableStateFlow(listOf(feedA, feedB))
+        every { account.countAll(any()) } returns counts
+        coEvery { account.markAllRead(any(), any(), any()) } coAnswers {
+            counts.value = mapOf("1" to 0, "2" to 3)
+            Result.success(Unit)
+        }
+
+        val viewModel = buildViewModel(filter = initialFilter)
         advanceUntilIdle()
 
-        assertEquals(deepLinked, viewModel.filter.value)
+        viewModel.navigation.test {
+            viewModel.markAllRead()
+
+            assertEquals(
+                ListNavigation.Open(initialFilter.copy(feedID = "2")),
+                awaitItem()
+            )
+        }
     }
 
     @Test
-    fun `mark all read on the shown list starts a new list session`() = runTest {
-        val unread = ArticleFilter.Articles(articleStatus = ArticleStatus.UNREAD)
-        appPreferences.filter.set(unread)
+    fun `after read all goes back to the sources`() = runTest {
+        appPreferences.articleListOptions.afterReadAllBehavior.set(AfterReadAllBehavior.OPEN_SOURCES)
+
         val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.navigation.test {
+            viewModel.markAllRead()
+
+            assertEquals(ListNavigation.Sources, awaitItem())
+        }
+    }
+
+    @Test
+    fun `selectStatus opens the list for that status`() = runTest {
+        val viewModel = buildViewModel(filter = ArticleFilter.Articles(articleStatus = ArticleStatus.STARRED))
+        advanceUntilIdle()
+
+        viewModel.navigation.test {
+            viewModel.selectStatus(ArticleStatus.UNREAD)
+            advanceUntilIdle()
+
+            assertEquals(
+                ListNavigation.Open(ArticleFilter.Articles(articleStatus = ArticleStatus.UNREAD)),
+                awaitItem()
+            )
+        }
+    }
+
+    @Test
+    fun `follows filters persisted outside the view model`() = runTest {
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        val renamed = ArticleFilter.Folders(folderTitle = "Renamed", folderStatus = ArticleStatus.UNREAD)
+
+        viewModel.navigation.test {
+            appPreferences.filter.set(renamed)
+            advanceUntilIdle()
+
+            assertEquals(ListNavigation.Open(renamed), awaitItem())
+        }
+    }
+
+    @Test
+    fun `a refresh from another pane starts a new list session`() = runTest {
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+        val listBefore = viewModel.articleList.value
+
+        refresher.refreshAll()
+        advanceUntilIdle()
+
+        assertNotSame(listBefore, viewModel.articleList.value)
+    }
+
+    @Test
+    fun `mark all read starts a new list session`() = runTest {
+        val viewModel = buildViewModel(filter = ArticleFilter.Articles(articleStatus = ArticleStatus.UNREAD))
         advanceUntilIdle()
         val listBefore = viewModel.articleList.value
         val cutoffBefore = articleCutoff.value
 
-        viewModel.markAllRead(filter = unread)
+        viewModel.markAllRead()
         waitFor { articleCutoff.value != cutoffBefore }
         advanceUntilIdle()
 
@@ -311,15 +314,13 @@ class ArticleScreenViewModelTest {
 
     @Test
     fun `mark above keeps the list session so read rows stay`() = runTest {
-        val unread = ArticleFilter.Articles(articleStatus = ArticleStatus.UNREAD)
-        appPreferences.filter.set(unread)
-        val viewModel = buildViewModel()
+        val viewModel = buildViewModel(filter = ArticleFilter.Articles(articleStatus = ArticleStatus.UNREAD))
         advanceUntilIdle()
         val listBefore = viewModel.articleList.value
 
         val lastReadAt = slot<ZonedDateTime>()
 
-        viewModel.markAllRead(filter = unread, range = MarkRead.After("article"))
+        viewModel.markAllRead(range = MarkRead.After("article"))
         coVerify(timeout = 5_000) { account.markAllRead(any(), capture(lastReadAt), any()) }
         advanceUntilIdle()
 
@@ -332,29 +333,17 @@ class ArticleScreenViewModelTest {
     fun `markAllRead uses the sort order for the filter status`() = runTest {
         appPreferences.articleListOptions.getSortOrder(ArticleStatus.UNREAD).set(SortOrder.OLDEST_FIRST)
         val unread = ArticleFilter.Articles(articleStatus = ArticleStatus.UNREAD)
-        val starred = ArticleFilter.Articles(articleStatus = ArticleStatus.STARRED)
-        appPreferences.filter.set(unread)
 
-        val viewModel = buildViewModel()
+        val viewModel = buildViewModel(filter = unread)
 
-        viewModel.markAllRead(filter = unread)
-        viewModel.markAllRead(filter = starred)
+        viewModel.markAllRead()
         advanceUntilIdle()
 
-        verify {
+        verify(timeout = 5_000) {
             account.unreadArticleIDs(
                 filter = unread,
                 range = any(),
                 sortOrder = SortOrder.OLDEST_FIRST,
-                query = any(),
-                since = any(),
-            )
-        }
-        verify {
-            account.unreadArticleIDs(
-                filter = starred,
-                range = any(),
-                sortOrder = SortOrder.NEWEST_FIRST,
                 query = any(),
                 since = any(),
             )
@@ -370,20 +359,27 @@ class ArticleScreenViewModelTest {
         }
     }
 
-    private fun buildViewModel(
-        syncFlushInterval: kotlin.time.Duration? = null,
-    ): ArticleScreenViewModel {
+    private fun buildViewModel(filter: ArticleFilter = ArticleFilter.default()): ArticleListViewModel {
         val application = RuntimeEnvironment.getApplication() as Application
 
-        return ArticleScreenViewModel(
+        refresher = ArticleRefresh(
+            account = account,
+            appPreferences = appPreferences,
+            application = application,
+            ioDispatcher = testDispatcher,
+        )
+        refresher.start(syncFlushInterval = null)
+
+        return ArticleListViewModel(
+            filter = filter,
             account = account,
             appPreferences = appPreferences,
             application = application,
             notificationHelper = notificationHelper,
+            articleCutoff = articleCutoff,
+            refresher = refresher,
             ioDispatcher = testDispatcher,
             computeDispatcher = testDispatcher,
-            syncFlushInterval = syncFlushInterval,
-            articleCutoff = articleCutoff,
         )
     }
 }

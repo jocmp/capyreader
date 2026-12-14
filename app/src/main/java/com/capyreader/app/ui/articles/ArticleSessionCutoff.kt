@@ -16,14 +16,19 @@ class ArticleSessionCutoff {
     var value: OffsetDateTime? = null
         private set
 
+    /** When the open list's session started. Unlike [value], the reader's [reset] keeps it. */
+    var listSince: OffsetDateTime? = null
+        private set
+
     /** Written by the list when its session snapshot starts, so the reader's neighbors match it exactly. */
     fun set(value: OffsetDateTime) {
         this.value = value
+        listSince = value
     }
 
     /**
      * Begins a reading session. Sets the cutoff when none is active, and also pulls a *future*
-     * cutoff back to now: the list stamps its snapshot slightly ahead ([ArticleScreenViewModel]
+     * cutoff back to now: the list stamps its snapshot slightly ahead ([ArticleListViewModel]
      * uses now + 1s), and the reader marks the opened article read at now — without this, that
      * article would fall before the cutoff and drop out of its own neighbor set (you couldn't swipe
      * back to it). Otherwise idempotent, so repeated reader opens (next/previous) keep the same

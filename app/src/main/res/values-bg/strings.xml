@@ -23,7 +23,6 @@
     <string name="article_vertical_swipe_previous_article">Предишна статия</string>
     <string name="settings_gestures_reader_swipe_up">Плъзнете нагоре</string>
     <string name="article_list_sort_newest_first">Първо най-новите</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Отвори чекмеджето за навигация</string>
     <string name="crash_log_export_item_subtitle">Запазва дневници за срив във файл, за споделяне с разработчика</string>
     <string name="settings_option_auto_delete_articles_title">Автоматично изтриване на статии</string>
     <string name="image_preview_menu_option_large">Голямо</string>
@@ -212,7 +211,6 @@
     <string name="auth_fields_username">Потребителско име</string>
     <string name="end_of_feed_text">Всички статии са прочетени!</string>
     <string name="after_read_all_behavior_label">След прочитане на всички</string>
-    <string name="after_read_all_behavior_open_drawer">Отвори чекмеджето за навигация</string>
     <string name="after_read_all_behavior_open_next_feed">Отвори следваща емисия</string>
     <string name="full_content_error_missing_response">Неуспешно извличане на статия</string>
     <string name="full_content_error_generic">Неуспешно анализиране на статия</string>
@@ -371,7 +369,6 @@
     <string name="settings_search_placeholder">Търсене в настройките</string>
     <string name="settings_search_no_results">Няма резултати</string>
     <string name="search_no_results">Няма намерени резултати</string>
-    <string name="feed_nav_drawer_open">Отваряне на навигационното меню</string>
     <string name="badge_style_count">Брой</string>
     <string name="badge_style_dot">Точка</string>
     <string name="badge_style_hide">Скриване</string>

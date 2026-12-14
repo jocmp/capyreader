@@ -187,7 +187,6 @@
     <string name="article_list_row_swipe_toggle_read">Перейти к чтению</string>
     <string name="article_list_row_swipe_toggle_starred">Перейти на избранное</string>
     <string name="settings_gestures_list_back_navigation_action">Действие возврата назад</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Открыть навигационную панель</string>
     <string name="settings_enable_refresh_call_to_action">Сначала включите периодическое обновление</string>
     <string name="settings_select_none">Не выбрано</string>
     <string name="settings_confirm_mark_all_read">Запрашивать подтверждение</string>
@@ -221,7 +220,6 @@
     <string name="full_content_error_forbidden">Получение заблокировано сайтом</string>
     <string name="end_of_feed_text">Все статьи прочитаны!</string>
     <string name="after_read_all_behavior_label">После прочтения всего</string>
-    <string name="after_read_all_behavior_open_drawer">Открыть боковое меню</string>
     <string name="article_actions_copy_link">Копировать ссылку</string>
     <string name="freshrss_article_actions_label">Метка</string>
     <string name="freshrss_labels_sheet_title">Метки</string>

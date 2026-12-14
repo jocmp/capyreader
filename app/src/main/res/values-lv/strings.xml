@@ -172,7 +172,6 @@
     <string name="article_list_sort_title">Rakstu kārtošanas secība</string>
     <string name="article_list_sort_newest_first">Jaunākos augšgalā</string>
     <string name="article_list_sort_oldest_first">Vecākos augšgalā</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Atvērt sānu navigācijas paneli</string>
     <string name="action_share">Dalīties</string>
     <string name="crash_log_export_item_title">Dalīties ar lietotnes nobrukšanas pierakstiem</string>
     <string name="crash_log_export_item_subtitle">Saglabā lietotnes nobrukšanas pierakstus datnē, lai nosūtītu to izstrādātājam</string>
@@ -193,7 +192,6 @@
     <string name="reader_image_visibility_always_show">Rādīt attēlus</string>
     <string name="reader_image_visibility_label">Attēli</string>
     <string name="after_read_all_behavior_label">Kad viss izlasīts</string>
-    <string name="after_read_all_behavior_open_drawer">Atvērt sānu navigācijas paneli</string>
     <string name="article_actions_mark_after_as_read">Atzīmēt visus augšējos rakstus kā lasītus</string>
     <string name="settings_remove_account_button_service">Iziet</string>
     <string name="settings_remove_account_title_service">Iziet</string>
@@ -361,7 +359,6 @@
     <string name="settings_search_no_results">Nav atbilstošu iestatījumu</string>
     <string name="reader_open_in_browser">Atvērt pārlūkā</string>
     <string name="search_no_results">Nav atrasts neviens atbilstošs raksts</string>
-    <string name="feed_nav_drawer_open">Atvērt sānu navigācijas paneli</string>
     <string name="reader_article_truncated">Šis raksts ir pārāk garš, tāpēc tiek parādīta tikai daļa no tā.</string>
     <string name="badge_style_hide">Nerādīt</string>
     <string name="settings_e_ink_page_turn_keys_title">Lappušu pāršķiršanas pogas</string>
