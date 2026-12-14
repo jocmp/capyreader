@@ -61,7 +61,7 @@ class GeneralSettingsViewModel(
         private set
 
     fun updateRefreshOnWiFiOnly(enabled: Boolean) {
-        appPreferences.refreshOnWiFiOnly.set(enabled)
+        refreshScheduler.updateWiFiOnly(enabled)
         refreshOnWiFiOnly = enabled
     }
 

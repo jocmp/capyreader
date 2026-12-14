@@ -66,6 +66,10 @@ class RefreshScheduler(
         )
     }
 
+    fun updateWiFiOnly(enabled: Boolean) {
+        appPreferences.refreshOnWiFiOnly.set(enabled)
+    }
+
     private val constraints
         get() = Constraints.Builder()
             .setRequiredNetworkType(NetworkType.CONNECTED)
