@@ -1,5 +1,6 @@
 package com.capyreader.app.refresher
 
+import android.net.NetworkCapabilities
 import androidx.work.NetworkType
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
@@ -9,6 +10,7 @@ import com.jocmp.capy.preferences.Preference
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -92,13 +94,13 @@ class RefreshSchedulerTest {
     }
 
     @Test
-    fun initialize_wifiOnly_requiresUnmeteredNetwork() {
+    fun initialize_wifiOnly_requiresWiFiNetwork() {
         wifiOnly = true
         val scheduler = RefreshScheduler(context, appPreferences())
 
         scheduler.initialize()
 
-        assertEquals(NetworkType.UNMETERED, workInfo().constraints.requiredNetworkType)
+        assertRequiresWiFi(workInfo())
     }
 
     @Test
@@ -110,7 +112,7 @@ class RefreshSchedulerTest {
         scheduler.updateWiFiOnly(true)
 
         assertTrue(wifiOnly)
-        assertEquals(NetworkType.UNMETERED, workInfo().constraints.requiredNetworkType)
+        assertRequiresWiFi(workInfo())
     }
 
     @Test
@@ -121,6 +123,14 @@ class RefreshSchedulerTest {
         scheduler.updateWiFiOnly(true)
 
         assertTrue(workInfos().isEmpty())
+    }
+
+    private fun assertRequiresWiFi(info: WorkInfo) {
+        val request = info.constraints.requiredNetworkRequest!!
+
+        assertTrue(request.hasTransport(NetworkCapabilities.TRANSPORT_WIFI))
+        assertTrue(request.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET))
+        assertFalse(request.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR))
     }
 
     private fun workInfo(): WorkInfo = workInfos().single()
