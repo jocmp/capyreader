@@ -346,7 +346,7 @@ class ReaderAccountDelegateTest {
     }
 
     @Test
-    fun refresh_skipsArticlesPastAutoDeleteCutoff() = runTest {
+    fun refresh_keepsOldArticlesThatJustArrived() = runTest {
         delegate = ReaderAccountDelegate(source = Source.READER, database, googleReader, preferences)
 
         val id = "feed/2"
@@ -372,14 +372,14 @@ class ReaderAccountDelegateTest {
                 feedStatus = ArticleStatus.ALL,
                 folderTitle = ""
             ),
-            cutoffDate = nowUTC(),
+            cutoffDate = nowUTC().minusDays(7),
         )
 
         val articleRecords = ArticleRecords(database)
 
         assertNotNull(articleRecords.find(unreadStarredItem.hexID))
         assertNotNull(articleRecords.find(readItem.hexID))
-        assertNull(articleRecords.find(oldReadItem.hexID))
+        assertNotNull(articleRecords.find(oldReadItem.hexID))
     }
 
     @Test
@@ -1099,6 +1099,50 @@ class ReaderAccountDelegateTest {
 
     private fun status(articleID: String) =
         database.articlesQueries.findStatus(articleID).executeAsOne()
+
+    @Test
+    fun refresh_fetchesOldReadArticlesOnce() = runTest {
+        val feedID = "feed/3"
+        val filter = ArticleFilter.Feeds(
+            feedID = feedID,
+            feedStatus = ArticleStatus.ALL,
+            folderTitle = "",
+        )
+        val oldReadItem = readItem.copy(categories = listOf("user/-/state/com.google/read"))
+        val cutoffDate = nowUTC().minusDays(7)
+
+        feedFixture.create(feedID = feedID)
+        stubStarred()
+        stubUnread()
+        stubStreamItemsIDs(listOf(ItemRef("2")), responseItems = listOf(oldReadItem), stream = Stream.Feed(feedID))
+
+        delegate.refresh(filter, cutoffDate = cutoffDate)
+        delegate.refresh(filter, cutoffDate = cutoffDate)
+
+        coVerify(exactly = 1) {
+            googleReader.streamItemsContents(listOf(oldReadItem.hexID.taggedItemID), postToken = postToken)
+        }
+    }
+
+    @Test
+    fun refresh_listsFeedItemsSinceCutoff() = runTest {
+        val feedID = "feed/3"
+        val cutoffDate = nowUTC().minusDays(7)
+
+        feedFixture.create(feedID = feedID)
+        stubStarred()
+        stubUnread()
+        stubStreamItemsIDs(stream = Stream.Feed(feedID))
+
+        delegate.refresh(
+            ArticleFilter.Feeds(feedID = feedID, feedStatus = ArticleStatus.ALL, folderTitle = ""),
+            cutoffDate = cutoffDate,
+        )
+
+        coVerify(exactly = 1) {
+            googleReader.streamItemsIDs(streamID = feedID, since = cutoffDate.toEpochSecond(), count = 10_000)
+        }
+    }
 
     private fun stubSubscriptions(subscriptions: List<Subscription> = this.subscriptions) {
         coEvery { googleReader.subscriptionList() }.returns(

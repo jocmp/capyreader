@@ -39,6 +39,16 @@ class AccountTest {
     private lateinit var account: Account
     private lateinit var syncRecords: SyncStatusRecords
 
+    private fun createOldArticleArrivingNow(account: Account): Article {
+        val id = "old-article"
+        account.articleRecords.createStatus(id, updatedAt = nowUTC(), read = true)
+
+        return ArticleFixture(account.database).create(
+            id = id,
+            publishedAt = nowUTC().minusMonths(4).toEpochSecond(),
+        )
+    }
+
     @BeforeTest
     fun setup() {
         mockkObject(CapyLog)
@@ -62,6 +72,29 @@ class AccountTest {
         assertEquals(account.refresh(), Result.success(Unit))
 
         assertNull(account.database.reload(oldArticle))
+    }
+
+    @Test
+    fun refresh_syncedAccount_autoDeletesByArrival() = runTest {
+        val article = createOldArticleArrivingNow(account)
+
+        account.refresh()
+
+        assertNotNull(account.findArticle(article.id))
+    }
+
+    @Test
+    fun refresh_localAccount_autoDeletesByPublishedDate() = runTest {
+        val localAccount = AccountFixture.create(
+            parentFolder = folder,
+            source = com.jocmp.capy.accounts.Source.LOCAL,
+        )
+        coEvery { localAccount.delegate.refresh(any(), any()) }.returns(Result.success(Unit))
+        val article = createOldArticleArrivingNow(localAccount)
+
+        localAccount.refresh()
+
+        assertNull(localAccount.findArticle(article.id))
     }
 
     @Test
