@@ -67,7 +67,7 @@ LEFT OUTER JOIN articles ON article_statuses.article_id = articles.id
 WHERE articles.id IS NULL;
 
 findStatus:
-SELECT read, starred
+SELECT read, starred, updated_at
 FROM article_statuses
 WHERE article_id = :articleID;
 
@@ -287,20 +287,38 @@ deleteAllArticles {
   );
 }
 
-deleteArticles {
-  DELETE FROM articles
-  WHERE published_at < :publishedBefore
-  AND EXISTS (
-    SELECT 1 FROM article_statuses
-    WHERE article_statuses.article_id = articles.id
-    AND starred = 0 AND read = 1
-  )
-  AND NOT EXISTS (
-    SELECT 1 FROM feeds
-    WHERE feeds.id = articles.feed_id
-    AND feeds.feed_url LIKE 'http://pages.feedbinusercontent.com/%'
-  );
+deleteArticlesPublishedBefore:
+DELETE FROM articles
+WHERE published_at < :publishedBefore
+AND EXISTS (
+  SELECT 1 FROM article_statuses
+  WHERE article_statuses.article_id = articles.id
+  AND starred = 0 AND read = 1
+)
+AND NOT EXISTS (
+  SELECT 1 FROM feeds
+  WHERE feeds.id = articles.feed_id
+  AND feeds.feed_url LIKE 'http://pages.feedbinusercontent.com/%'
+);
 
+-- updated_at is set when the status is created and never changes, so it is the arrival date.
+-- Articles dated after they arrived are kept, otherwise they could be saved again as new.
+deleteArticlesArrivedBefore:
+DELETE FROM articles
+WHERE published_at < :arrivedBefore
+AND EXISTS (
+  SELECT 1 FROM article_statuses
+  WHERE article_statuses.article_id = articles.id
+  AND starred = 0 AND read = 1
+  AND updated_at < :arrivedBefore
+)
+AND NOT EXISTS (
+  SELECT 1 FROM feeds
+  WHERE feeds.id = articles.feed_id
+  AND feeds.feed_url LIKE 'http://pages.feedbinusercontent.com/%'
+);
+
+deleteDetachedRecords {
   DELETE FROM article_notifications
   WHERE NOT EXISTS (
     SELECT 1 FROM articles WHERE articles.id = article_notifications.article_id

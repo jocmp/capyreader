@@ -84,6 +84,17 @@ class AccountTest {
     }
 
     @Test
+    fun refresh_syncedAccount_keepsArticlesPublishedAfterArrival() = runTest {
+        val id = "future-article"
+        account.articleRecords.createStatus(id, updatedAt = nowUTC().minusMonths(4), read = true)
+        ArticleFixture(account.database).create(id = id, publishedAt = nowUTC().toEpochSecond())
+
+        account.refresh()
+
+        assertNotNull(account.findArticle(id))
+    }
+
+    @Test
     fun refresh_localAccount_autoDeletesByPublishedDate() = runTest {
         val localAccount = AccountFixture.create(
             parentFolder = folder,
