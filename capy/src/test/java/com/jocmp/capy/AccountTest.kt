@@ -12,7 +12,13 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockkObject
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 import java.io.IOException
@@ -271,6 +277,31 @@ class AccountTest {
         account.markAllRead(articleIDs)
 
         assertEquals(articleIDs.toSet(), syncRecords.pendingArticleIDs(SyncStatus.Key.READ).toSet())
+    }
+
+    @Test
+    fun `refresh holds sends until server state is applied`() = runTest {
+        val article = ArticleFixture(account.database).create(read = false)
+        val fetched = CompletableDeferred<Unit>()
+        val apply = CompletableDeferred<Unit>()
+        coEvery { account.delegate.markRead(any()) }.returns(Result.success(Unit))
+        coEvery { account.delegate.refresh(any(), any()) }.coAnswers {
+            fetched.complete(Unit)
+            apply.await()
+            account.articleRecords.markAllUnread(listOf(article.id))
+            Result.success(Unit)
+        }
+
+        val refresh = launch { account.refresh() }
+        fetched.await()
+        account.markRead(article.id)
+        val send = launch { account.sendArticleStatus() }
+        withContext(Dispatchers.Default) { withTimeoutOrNull(250) { send.join() } }
+        apply.complete(Unit)
+        joinAll(refresh, send)
+
+        assertTrue(account.findArticle(article.id)!!.read)
+        assertEquals(0, account.pendingStatusCount())
     }
 
     @Test
