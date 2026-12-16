@@ -226,10 +226,14 @@ data class Account(
 
             val cutoffDate = preferences.autoDelete.get().cutoffDate()
 
-            val result = delegate.refresh(filter, cutoffDate = cutoffDate)
+            val result = holdingSends { delegate.refresh(filter, cutoffDate = cutoffDate) }
 
             if (cutoffDate != null) {
-                articleRecords.deleteOldArticles(before = cutoffDate)
+                if (source == Source.LOCAL) {
+                    articleRecords.deleteOldArticles(before = cutoffDate)
+                } else {
+                    articleRecords.deleteArticlesArrivedBefore(cutoffDate)
+                }
 
                 articleRecords.deleteOrphanedStatuses(before = cutoffDate)
             }
@@ -263,6 +267,20 @@ data class Account(
 
             errors.firstOrNull()?.let { Result.failure(it) } ?: Result.success(Unit)
         }
+    }
+
+    suspend fun pendingStatusCount(): Long = withIOContext {
+        syncStatusRecords.pendingCount()
+    }
+
+    /**
+     * A send that finishes between fetching the server's state and applying it would clear its
+     * pending rows, letting the older server state overwrite the change.
+     */
+    private suspend fun <T> holdingSends(block: suspend () -> T): T {
+        if (source == Source.LOCAL) return block()
+
+        return sendArticleStatusMutex.withLock { block() }
     }
 
     private suspend fun dispatch(

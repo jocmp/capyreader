@@ -67,7 +67,7 @@ LEFT OUTER JOIN articles ON article_statuses.article_id = articles.id
 WHERE articles.id IS NULL;
 
 findStatus:
-SELECT read, starred
+SELECT read, starred, updated_at
 FROM article_statuses
 WHERE article_id = :articleID;
 
@@ -131,6 +131,8 @@ VALUES (
 )
 ON CONFLICT(article_id) DO NOTHING;
 
+-- Merging server state skips articles with a row in article_sync_statuses, selected or not:
+-- until the send is confirmed, the local change is newer than what the server returned.
 updateStatus:
 INSERT INTO article_statuses(
   article_id,
@@ -150,8 +152,22 @@ ON CONFLICT(article_id) DO UPDATE
 SET
 updated_at = updated_at,
 last_read_at = last_read_at,
-read = excluded.read,
-starred = excluded.starred;
+read = CASE
+  WHEN EXISTS (
+    SELECT 1 FROM article_sync_statuses
+    WHERE article_sync_statuses.article_id = :article_id
+    AND article_sync_statuses."key" = 'read'
+  ) THEN article_statuses.read
+  ELSE excluded.read
+END,
+starred = CASE
+  WHEN EXISTS (
+    SELECT 1 FROM article_sync_statuses
+    WHERE article_sync_statuses.article_id = :article_id
+    AND article_sync_statuses."key" = 'starred'
+  ) THEN article_statuses.starred
+  ELSE excluded.starred
+END;
 
 upsertUnread {
     INSERT INTO article_statuses(
@@ -169,7 +185,12 @@ upsertUnread {
     ON CONFLICT(article_id) DO UPDATE
     SET
     last_read_at = excluded.last_read_at,
-    read = excluded.read;
+    read = excluded.read
+    WHERE NOT EXISTS (
+      SELECT 1 FROM article_sync_statuses
+      WHERE article_sync_statuses.article_id = :articleID
+      AND article_sync_statuses."key" = 'read'
+    );
 
     INSERT OR IGNORE INTO excluded_statuses(
         article_id,
@@ -183,14 +204,16 @@ upsertUnread {
 
 updateStaleUnreads {
     UPDATE article_statuses SET read = 1
-    WHERE article_id NOT IN (SELECT article_id FROM excluded_statuses WHERE type = 'unread');
+    WHERE article_id NOT IN (SELECT article_id FROM excluded_statuses WHERE type = 'unread')
+    AND article_id NOT IN (SELECT article_id FROM article_sync_statuses WHERE "key" = 'read');
 
     DELETE FROM excluded_statuses WHERE type = 'unread';
 }
 
 updateStaleStars {
     UPDATE article_statuses SET starred = 0
-    WHERE article_id NOT IN (SELECT article_id FROM excluded_statuses WHERE type = 'starred');
+    WHERE article_id NOT IN (SELECT article_id FROM excluded_statuses WHERE type = 'starred')
+    AND article_id NOT IN (SELECT article_id FROM article_sync_statuses WHERE "key" = 'starred');
 
     DELETE FROM excluded_statuses WHERE type = 'starred';
 }
@@ -209,7 +232,12 @@ upsertStarred {
     ON CONFLICT(article_id) DO UPDATE
     SET
     starred = excluded.starred,
-    last_unstarred_at = NULL;
+    last_unstarred_at = NULL
+    WHERE NOT EXISTS (
+      SELECT 1 FROM article_sync_statuses
+      WHERE article_sync_statuses.article_id = :articleID
+      AND article_sync_statuses."key" = 'starred'
+    );
 
     INSERT OR IGNORE INTO excluded_statuses(
         article_id,
@@ -259,20 +287,38 @@ deleteAllArticles {
   );
 }
 
-deleteArticles {
-  DELETE FROM articles
-  WHERE published_at < :publishedBefore
-  AND EXISTS (
-    SELECT 1 FROM article_statuses
-    WHERE article_statuses.article_id = articles.id
-    AND starred = 0 AND read = 1
-  )
-  AND NOT EXISTS (
-    SELECT 1 FROM feeds
-    WHERE feeds.id = articles.feed_id
-    AND feeds.feed_url LIKE 'http://pages.feedbinusercontent.com/%'
-  );
+deleteArticlesPublishedBefore:
+DELETE FROM articles
+WHERE published_at < :publishedBefore
+AND EXISTS (
+  SELECT 1 FROM article_statuses
+  WHERE article_statuses.article_id = articles.id
+  AND starred = 0 AND read = 1
+)
+AND NOT EXISTS (
+  SELECT 1 FROM feeds
+  WHERE feeds.id = articles.feed_id
+  AND feeds.feed_url LIKE 'http://pages.feedbinusercontent.com/%'
+);
 
+-- updated_at is set when the status is created and never changes, so it is the arrival date.
+-- Articles dated after they arrived are kept, otherwise they could be saved again as new.
+deleteArticlesArrivedBefore:
+DELETE FROM articles
+WHERE published_at < :arrivedBefore
+AND EXISTS (
+  SELECT 1 FROM article_statuses
+  WHERE article_statuses.article_id = articles.id
+  AND starred = 0 AND read = 1
+  AND updated_at < :arrivedBefore
+)
+AND NOT EXISTS (
+  SELECT 1 FROM feeds
+  WHERE feeds.id = articles.feed_id
+  AND feeds.feed_url LIKE 'http://pages.feedbinusercontent.com/%'
+);
+
+deleteDetachedRecords {
   DELETE FROM article_notifications
   WHERE NOT EXISTS (
     SELECT 1 FROM articles WHERE articles.id = article_notifications.article_id

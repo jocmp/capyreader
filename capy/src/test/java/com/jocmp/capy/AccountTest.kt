@@ -12,7 +12,13 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockkObject
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 import java.io.IOException
@@ -32,6 +38,16 @@ class AccountTest {
 
     private lateinit var account: Account
     private lateinit var syncRecords: SyncStatusRecords
+
+    private fun createOldArticleArrivingNow(account: Account): Article {
+        val id = "old-article"
+        account.articleRecords.createStatus(id, updatedAt = nowUTC(), read = true)
+
+        return ArticleFixture(account.database).create(
+            id = id,
+            publishedAt = nowUTC().minusMonths(4).toEpochSecond(),
+        )
+    }
 
     @BeforeTest
     fun setup() {
@@ -56,6 +72,40 @@ class AccountTest {
         assertEquals(account.refresh(), Result.success(Unit))
 
         assertNull(account.database.reload(oldArticle))
+    }
+
+    @Test
+    fun refresh_syncedAccount_autoDeletesByArrival() = runTest {
+        val article = createOldArticleArrivingNow(account)
+
+        account.refresh()
+
+        assertNotNull(account.findArticle(article.id))
+    }
+
+    @Test
+    fun refresh_syncedAccount_keepsArticlesPublishedAfterArrival() = runTest {
+        val id = "future-article"
+        account.articleRecords.createStatus(id, updatedAt = nowUTC().minusMonths(4), read = true)
+        ArticleFixture(account.database).create(id = id, publishedAt = nowUTC().toEpochSecond())
+
+        account.refresh()
+
+        assertNotNull(account.findArticle(id))
+    }
+
+    @Test
+    fun refresh_localAccount_autoDeletesByPublishedDate() = runTest {
+        val localAccount = AccountFixture.create(
+            parentFolder = folder,
+            source = com.jocmp.capy.accounts.Source.LOCAL,
+        )
+        coEvery { localAccount.delegate.refresh(any(), any()) }.returns(Result.success(Unit))
+        val article = createOldArticleArrivingNow(localAccount)
+
+        localAccount.refresh()
+
+        assertNull(localAccount.findArticle(article.id))
     }
 
     @Test
@@ -271,6 +321,31 @@ class AccountTest {
         account.markAllRead(articleIDs)
 
         assertEquals(articleIDs.toSet(), syncRecords.pendingArticleIDs(SyncStatus.Key.READ).toSet())
+    }
+
+    @Test
+    fun `refresh holds sends until server state is applied`() = runTest {
+        val article = ArticleFixture(account.database).create(read = false)
+        val fetched = CompletableDeferred<Unit>()
+        val apply = CompletableDeferred<Unit>()
+        coEvery { account.delegate.markRead(any()) }.returns(Result.success(Unit))
+        coEvery { account.delegate.refresh(any(), any()) }.coAnswers {
+            fetched.complete(Unit)
+            apply.await()
+            account.articleRecords.markAllUnread(listOf(article.id))
+            Result.success(Unit)
+        }
+
+        val refresh = launch { account.refresh() }
+        fetched.await()
+        account.markRead(article.id)
+        val send = launch { account.sendArticleStatus() }
+        withContext(Dispatchers.Default) { withTimeoutOrNull(250) { send.join() } }
+        apply.complete(Unit)
+        joinAll(refresh, send)
+
+        assertTrue(account.findArticle(article.id)!!.read)
+        assertEquals(0, account.pendingStatusCount())
     }
 
     @Test
