@@ -470,7 +470,8 @@ internal class FeedbinAccountDelegate(
                 val publishedAt = entry.published.toDateTime?.toEpochSecond() ?: updated.toEpochSecond()
                 val status = database.articlesQueries.findStatus(articleID).executeAsOneOrNull()
 
-                val skip = willAutoDelete(
+                val skip = database.willAutoDelete(
+                    articleID = articleID,
                     publishedAt = publishedAt,
                     read = status?.read ?: read,
                     starred = status?.starred ?: false,

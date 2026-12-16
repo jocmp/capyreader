@@ -1,6 +1,8 @@
 package com.capyreader.app.refresher
 
 import android.content.Context
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
@@ -17,60 +19,65 @@ class RefreshScheduler(
         get() = appPreferences.refreshInterval.get()
 
     fun initialize() {
-        val time = refreshInterval.toTime ?: return
-
-        val (repeatInterval, timeUnit) = time
-
-        val request = PeriodicWorkRequestBuilder<RefreshFeedsWorker>(repeatInterval, timeUnit)
-            .setConstraints(constraints)
-            .build()
-
         CapyLog.info("init_refresh", mapOf("interval" to refreshInterval))
 
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-            WORK_NAME,
-            ExistingPeriodicWorkPolicy.KEEP,
-            request
-        )
+        enqueue()
     }
 
     fun update(interval: RefreshInterval) {
-        if (interval == refreshInterval) {
-            return
-        }
-
         appPreferences.refreshInterval.set(interval)
 
-        val workManager = WorkManager.getInstance(context)
-
-        val time = interval.toTime
-
-        if (time == null) {
-            CapyLog.info("cancel_refresh", mapOf("interval" to refreshInterval))
-            workManager.cancelUniqueWork(WORK_NAME)
+        if (!interval.isPeriodic) {
+            CapyLog.info("cancel_refresh", mapOf("interval" to interval))
+            WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
             return
         }
 
-        CapyLog.info("enable_refresh", mapOf("interval" to refreshInterval))
+        CapyLog.info("enable_refresh", mapOf("interval" to interval))
 
-        val (repeatInterval, timeUnit) = time
+        enqueue()
+    }
+
+    fun updateWiFiOnly(enabled: Boolean) {
+        appPreferences.refreshOnWiFiOnly.set(enabled)
+
+        enqueue()
+    }
+
+    private fun enqueue() {
+        val (repeatInterval, timeUnit) = refreshInterval.toTime ?: return
 
         val request = PeriodicWorkRequestBuilder<RefreshFeedsWorker>(repeatInterval, timeUnit)
             .setConstraints(constraints)
             .build()
 
-        workManager.enqueueUniquePeriodicWork(
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
             WORK_NAME,
             ExistingPeriodicWorkPolicy.UPDATE,
             request
         )
     }
 
-    private val constraints
-        get() = Constraints.Builder()
-            .setRequiredNetworkType(NetworkType.CONNECTED)
-            .build()
+    private val constraints: Constraints
+        get() {
+            val builder = Constraints.Builder()
 
+            if (appPreferences.refreshOnWiFiOnly.get()) {
+                builder.setRequiredNetworkRequest(wifiNetworkRequest, NetworkType.CONNECTED)
+            } else {
+                builder.setRequiredNetworkType(NetworkType.CONNECTED)
+            }
+
+            return builder.build()
+        }
+
+    /** Matches [com.capyreader.app.common.isOnWifi] */
+    private val wifiNetworkRequest
+        get() = NetworkRequest.Builder()
+            .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+            .addTransportType(NetworkCapabilities.TRANSPORT_ETHERNET)
+            .build()
 
     companion object {
         const val WORK_NAME = "refresher"

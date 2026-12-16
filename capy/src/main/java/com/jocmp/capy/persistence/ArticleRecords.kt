@@ -141,9 +141,15 @@ class ArticleRecords(
 
     fun deleteOldArticles(before: ZonedDateTime) {
         database.transactionWithErrorHandling {
-            val maxDate = before.toEpochSecond()
+            database.articlesQueries.deleteArticlesPublishedBefore(before.toEpochSecond())
+            database.articlesQueries.deleteDetachedRecords()
+        }
+    }
 
-            database.articlesQueries.deleteArticles(publishedBefore = maxDate)
+    fun deleteArticlesArrivedBefore(before: ZonedDateTime) {
+        database.transactionWithErrorHandling {
+            database.articlesQueries.deleteArticlesArrivedBefore(before.toEpochSecond())
+            database.articlesQueries.deleteDetachedRecords()
         }
     }
 
