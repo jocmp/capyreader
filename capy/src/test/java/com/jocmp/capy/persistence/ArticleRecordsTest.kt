@@ -468,6 +468,26 @@ class ArticleRecordsTest {
     }
 
     @Test
+    fun `status changes keep the arrival date`() = runTest {
+        val arrivedAt = nowUTC().minusDays(30).toEpochSecond()
+        val articleRecords = ArticleRecords(database)
+        val id = articleFixture.create(publishedAt = arrivedAt, read = false).id
+
+        articleRecords.createStatus(id, updatedAt = nowUTC(), read = true)
+        articleRecords.updateStatus(id, updatedAt = nowUTC(), read = true, starred = true)
+        articleRecords.markAllUnread(listOf(id))
+        articleRecords.markAllStarred(listOf(id))
+        articleRecords.markAllUnread(emptyList())
+        articleRecords.markAllStarred(emptyList())
+        articleRecords.markUnread(id)
+        articleRecords.markAllRead(listOf(id))
+        articleRecords.addStar(id)
+        articleRecords.removeStar(id)
+
+        assertEquals(expected = arrivedAt, actual = articleRecords.find(id)!!.updatedAt.toEpochSecond())
+    }
+
+    @Test
     fun deleteOrphanedStatuses() = runTest {
         val articleRecords = ArticleRecords(database)
         val oldPublishedAt = nowUTC().minusDays(200).toEpochSecond()

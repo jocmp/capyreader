@@ -229,7 +229,11 @@ data class Account(
             val result = holdingSends { delegate.refresh(filter, cutoffDate = cutoffDate) }
 
             if (cutoffDate != null) {
-                articleRecords.deleteOldArticles(before = cutoffDate)
+                if (source == Source.LOCAL) {
+                    articleRecords.deleteOldArticles(before = cutoffDate)
+                } else {
+                    articleRecords.deleteArticlesArrivedBefore(cutoffDate)
+                }
 
                 articleRecords.deleteOrphanedStatuses(before = cutoffDate)
             }
