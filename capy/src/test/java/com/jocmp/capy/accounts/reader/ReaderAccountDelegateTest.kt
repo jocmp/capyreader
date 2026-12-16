@@ -2,10 +2,12 @@ package com.jocmp.capy.accounts.reader
 
 import com.jocmp.capy.AccountDelegate
 import com.jocmp.capy.AccountPreferences
+import com.jocmp.capy.Article
 import com.jocmp.capy.ArticleFilter
 import com.jocmp.capy.ArticleStatus
 import com.jocmp.capy.InMemoryDataStore
 import com.jocmp.capy.InMemoryDatabaseProvider
+import com.jocmp.capy.SyncStatus
 import com.jocmp.capy.accounts.AddFeedResult
 import com.jocmp.capy.accounts.Source
 import com.jocmp.capy.articles.SortOrder
@@ -17,6 +19,7 @@ import com.jocmp.capy.fixtures.FolderFixture
 import com.jocmp.capy.logging.CapyLog
 import com.jocmp.capy.persistence.ArticleRecords
 import com.jocmp.capy.persistence.EnclosureRecords
+import com.jocmp.capy.persistence.SyncStatusRecords
 import com.jocmp.readerclient.Category
 import com.jocmp.readerclient.GoogleReader
 import com.jocmp.readerclient.Item
@@ -954,6 +957,148 @@ class ReaderAccountDelegateTest {
 
         assertTrue(result.isFailure)
     }
+
+    @Test
+    fun refresh_keepsPendingLocalRead() = runTest {
+        val article = createPendingArticle(read = false)
+        ArticleRecords(database).markAllRead(listOf(article.id))
+        SyncStatusRecords(database).insertStatus(article.id, SyncStatus.Key.READ, flag = true)
+
+        stubSubscriptions()
+        stubTags()
+        stubStarred()
+        stubUnread(listOf(article.itemRef))
+        stubStreamItemsIDs()
+
+        delegate.refresh(ArticleFilter.default())
+
+        assertTrue(status(article.id).read)
+    }
+
+    @Test
+    fun refresh_keepsPendingLocalUnread() = runTest {
+        val article = createPendingArticle(read = true)
+        ArticleRecords(database).markUnread(article.id)
+        SyncStatusRecords(database).insertStatus(article.id, SyncStatus.Key.READ, flag = false)
+
+        stubSubscriptions()
+        stubTags()
+        stubStarred()
+        stubUnread()
+        stubStreamItemsIDs()
+
+        delegate.refresh(ArticleFilter.default())
+
+        assertFalse(status(article.id).read)
+    }
+
+    @Test
+    fun refresh_keepsPendingLocalUnstar() = runTest {
+        val article = createPendingArticle(starred = true)
+        ArticleRecords(database).removeStar(article.id)
+        SyncStatusRecords(database).insertStatus(article.id, SyncStatus.Key.STARRED, flag = false)
+
+        stubSubscriptions()
+        stubTags()
+        stubStarred(listOf(article.itemRef))
+        stubUnread()
+        stubStreamItemsIDs()
+
+        delegate.refresh(ArticleFilter.default())
+
+        assertFalse(status(article.id).starred)
+    }
+
+    @Test
+    fun refresh_keepsPendingLocalStar() = runTest {
+        val article = createPendingArticle(starred = false)
+        ArticleRecords(database).addStar(article.id)
+        SyncStatusRecords(database).insertStatus(article.id, SyncStatus.Key.STARRED, flag = true)
+
+        stubSubscriptions()
+        stubTags()
+        stubStarred()
+        stubUnread()
+        stubStreamItemsIDs()
+
+        delegate.refresh(ArticleFilter.default())
+
+        assertTrue(status(article.id).starred)
+    }
+
+    @Test
+    fun refresh_keepsLocalReadWhileSendIsInFlight() = runTest {
+        val article = createPendingArticle(read = false)
+        ArticleRecords(database).markAllRead(listOf(article.id))
+        SyncStatusRecords(database).insertStatus(article.id, SyncStatus.Key.READ, flag = true)
+        SyncStatusRecords(database).selectForSync()
+
+        stubSubscriptions()
+        stubTags()
+        stubStarred()
+        stubUnread(listOf(article.itemRef))
+        stubStreamItemsIDs()
+
+        delegate.refresh(ArticleFilter.default())
+
+        assertTrue(status(article.id).read)
+    }
+
+    @Test
+    fun refresh_pendingStarDoesNotBlockServerRead() = runTest {
+        val article = createPendingArticle(read = false)
+        ArticleRecords(database).addStar(article.id)
+        SyncStatusRecords(database).insertStatus(article.id, SyncStatus.Key.STARRED, flag = true)
+
+        stubSubscriptions()
+        stubTags()
+        stubStarred()
+        stubUnread()
+        stubStreamItemsIDs()
+
+        delegate.refresh(ArticleFilter.default())
+
+        assertTrue(status(article.id).read)
+        assertTrue(status(article.id).starred)
+    }
+
+    @Test
+    fun refresh_keepsPendingLocalChangesWhenContentIsRefetched() = runTest {
+        val label = Stream.UserLabel(chicagoTag.id)
+        val article = createPendingArticle(id = unreadItem.hexID, read = false)
+        ArticleRecords(database).markAllRead(listOf(article.id))
+        ArticleRecords(database).addStar(article.id)
+        SyncStatusRecords(database).insertStatus(article.id, SyncStatus.Key.READ, flag = true)
+        SyncStatusRecords(database).insertStatus(article.id, SyncStatus.Key.STARRED, flag = true)
+
+        stubSubscriptions()
+        stubStreamItemsIDs(listOf(article.itemRef), stream = label)
+
+        delegate.refresh(
+            ArticleFilter.SavedSearches(chicagoTag.id, savedSearchStatus = ArticleStatus.ALL)
+        )
+
+        assertEquals(expected = unreadItem.title, actual = ArticleRecords(database).find(article.id)?.title)
+        assertTrue(status(article.id).read)
+        assertTrue(status(article.id).starred)
+    }
+
+    private val Article.itemRef
+        get() = ItemRef(id.toLong(16).toString())
+
+    private fun createPendingArticle(
+        id: String = "00000000000000aa",
+        read: Boolean = true,
+        starred: Boolean = false,
+    ) = ArticleFixture(database).create(
+        id = id,
+        feed = feedFixture.create(feedID = arsTechnica.id),
+        read = read,
+        starred = starred,
+    )
+
+    private fun status(articleID: String) =
+        database.articlesQueries.findStatus(articleID).executeAsOne()
 
     private fun stubSubscriptions(subscriptions: List<Subscription> = this.subscriptions) {
         coEvery { googleReader.subscriptionList() }.returns(

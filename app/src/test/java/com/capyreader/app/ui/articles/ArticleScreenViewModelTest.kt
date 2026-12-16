@@ -1,11 +1,14 @@
 package com.capyreader.app.ui.articles
 
 import android.app.Application
+import androidx.work.WorkManager
+import androidx.work.testing.WorkManagerTestInitHelper
 import app.cash.turbine.test
 import com.capyreader.app.notifications.NotificationHelper
 import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.preferences.ArticleListVerticalSwipe
 import com.capyreader.app.refresher.RefreshInterval
+import com.capyreader.app.sync.SendArticleStatusWorker
 import com.capyreader.app.ui.articles.feeds.AngleRefreshState
 import com.jocmp.capy.Account
 import com.jocmp.capy.ArticleFilter
@@ -21,7 +24,6 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
-import java.time.ZonedDateTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -46,6 +48,7 @@ import org.junit.runner.RunWith
 import org.koin.core.context.stopKoin
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import java.time.ZonedDateTime
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -329,6 +332,27 @@ class ArticleScreenViewModelTest {
     }
 
     @Test
+    fun `markAllRead sends a status backlog`() = runTest {
+        WorkManagerTestInitHelper.initializeTestWorkManager(RuntimeEnvironment.getApplication())
+        coEvery { account.pendingStatusCount() } returns 101
+
+        buildViewModel().markAllRead()
+
+        waitFor { sendStatusWork().isNotEmpty() }
+    }
+
+    @Test
+    fun `markReadOnScroll sends a status backlog`() = runTest {
+        WorkManagerTestInitHelper.initializeTestWorkManager(RuntimeEnvironment.getApplication())
+        every { account.preferences.lastRefreshedAt.get() } returns 1L
+        coEvery { account.pendingStatusCount() } returns 101
+
+        buildViewModel().markReadOnScroll("article")
+
+        waitFor { sendStatusWork().isNotEmpty() }
+    }
+
+    @Test
     fun `markAllRead uses the sort order for the filter status`() = runTest {
         appPreferences.articleListOptions.getSortOrder(ArticleStatus.UNREAD).set(SortOrder.OLDEST_FIRST)
         val unread = ArticleFilter.Articles(articleStatus = ArticleStatus.UNREAD)
@@ -362,6 +386,10 @@ class ArticleScreenViewModelTest {
     }
 
     // launchIO runs on the real IO dispatcher, outside the test scheduler.
+    private fun sendStatusWork() = WorkManager.getInstance(RuntimeEnvironment.getApplication())
+        .getWorkInfosForUniqueWork(SendArticleStatusWorker.WORK_NAME)
+        .get()
+
     private suspend fun waitFor(condition: () -> Boolean) {
         withContext(Dispatchers.Default) {
             withTimeout(5_000) {
