@@ -405,7 +405,8 @@ internal class ReaderAccountDelegate(
         } else {
             refreshArticleState()
 
-            val ids = fetchAllItemIDs(stream = stream)
+            // Without the cutoff, auto-deleted articles would be listed again as new arrivals.
+            val ids = fetchAllItemIDs(stream = stream, since = cutoffDate?.toEpochSecond())
 
             if (ids != null) {
                 articleRecords.createStatuses(articleIDs = ids)
@@ -418,6 +419,7 @@ internal class ReaderAccountDelegate(
     private suspend fun fetchAllItemIDs(
         stream: Stream,
         excludedStream: Stream? = null,
+        since: Long? = null,
     ): List<String>? {
         val allIDs = mutableListOf<String>()
         var continuation: String? = null
@@ -426,6 +428,7 @@ internal class ReaderAccountDelegate(
             val response = googleReader.streamItemsIDs(
                 stream = stream,
                 excludedStream = excludedStream,
+                since = since,
                 count = STREAM_ITEMS_PAGE_SIZE,
                 continuation = continuation,
             )
@@ -525,7 +528,8 @@ internal class ReaderAccountDelegate(
 
     private fun saveArticles(items: List<Item>, cutoffDate: ZonedDateTime?) {
         val articles = items.filterNot { item ->
-            willAutoDelete(
+            database.willAutoDelete(
+                articleID = item.hexID,
                 publishedAt = item.published,
                 read = item.read,
                 starred = item.starred,

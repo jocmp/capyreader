@@ -1,8 +1,14 @@
 package com.jocmp.capy.accounts
 
+import com.jocmp.capy.db.Database
 import java.time.ZonedDateTime
 
-internal fun willAutoDelete(
+/**
+ * Matches deleteArticlesArrivedBefore: both the arrival and published dates must be past the
+ * cutoff. Articles without a status row haven't arrived yet, so only the published date counts.
+ */
+internal fun Database.willAutoDelete(
+    articleID: String,
     publishedAt: Long,
     read: Boolean,
     starred: Boolean,
@@ -12,5 +18,7 @@ internal fun willAutoDelete(
         return false
     }
 
-    return publishedAt < cutoffDate.toEpochSecond()
+    val arrivedAt = articlesQueries.findStatus(articleID).executeAsOneOrNull()?.updated_at
+
+    return maxOf(arrivedAt ?: publishedAt, publishedAt) < cutoffDate.toEpochSecond()
 }

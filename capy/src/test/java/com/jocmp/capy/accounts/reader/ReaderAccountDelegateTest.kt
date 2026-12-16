@@ -2,10 +2,12 @@ package com.jocmp.capy.accounts.reader
 
 import com.jocmp.capy.AccountDelegate
 import com.jocmp.capy.AccountPreferences
+import com.jocmp.capy.Article
 import com.jocmp.capy.ArticleFilter
 import com.jocmp.capy.ArticleStatus
 import com.jocmp.capy.InMemoryDataStore
 import com.jocmp.capy.InMemoryDatabaseProvider
+import com.jocmp.capy.SyncStatus
 import com.jocmp.capy.accounts.AddFeedResult
 import com.jocmp.capy.accounts.Source
 import com.jocmp.capy.articles.SortOrder
@@ -17,6 +19,7 @@ import com.jocmp.capy.fixtures.FolderFixture
 import com.jocmp.capy.logging.CapyLog
 import com.jocmp.capy.persistence.ArticleRecords
 import com.jocmp.capy.persistence.EnclosureRecords
+import com.jocmp.capy.persistence.SyncStatusRecords
 import com.jocmp.readerclient.Category
 import com.jocmp.readerclient.GoogleReader
 import com.jocmp.readerclient.Item
@@ -343,7 +346,7 @@ class ReaderAccountDelegateTest {
     }
 
     @Test
-    fun refresh_skipsArticlesPastAutoDeleteCutoff() = runTest {
+    fun refresh_keepsOldArticlesThatJustArrived() = runTest {
         delegate = ReaderAccountDelegate(source = Source.READER, database, googleReader, preferences)
 
         val id = "feed/2"
@@ -369,14 +372,14 @@ class ReaderAccountDelegateTest {
                 feedStatus = ArticleStatus.ALL,
                 folderTitle = ""
             ),
-            cutoffDate = nowUTC(),
+            cutoffDate = nowUTC().minusDays(7),
         )
 
         val articleRecords = ArticleRecords(database)
 
         assertNotNull(articleRecords.find(unreadStarredItem.hexID))
         assertNotNull(articleRecords.find(readItem.hexID))
-        assertNull(articleRecords.find(oldReadItem.hexID))
+        assertNotNull(articleRecords.find(oldReadItem.hexID))
     }
 
     @Test
@@ -953,6 +956,192 @@ class ReaderAccountDelegateTest {
         val result = delegate.removeFeed(feed = feed)
 
         assertTrue(result.isFailure)
+    }
+
+    @Test
+    fun refresh_keepsPendingLocalRead() = runTest {
+        val article = createPendingArticle(read = false)
+        ArticleRecords(database).markAllRead(listOf(article.id))
+        SyncStatusRecords(database).insertStatus(article.id, SyncStatus.Key.READ, flag = true)
+
+        stubSubscriptions()
+        stubTags()
+        stubStarred()
+        stubUnread(listOf(article.itemRef))
+        stubStreamItemsIDs()
+
+        delegate.refresh(ArticleFilter.default())
+
+        assertTrue(status(article.id).read)
+    }
+
+    @Test
+    fun refresh_keepsPendingLocalUnread() = runTest {
+        val article = createPendingArticle(read = true)
+        ArticleRecords(database).markUnread(article.id)
+        SyncStatusRecords(database).insertStatus(article.id, SyncStatus.Key.READ, flag = false)
+
+        stubSubscriptions()
+        stubTags()
+        stubStarred()
+        stubUnread()
+        stubStreamItemsIDs()
+
+        delegate.refresh(ArticleFilter.default())
+
+        assertFalse(status(article.id).read)
+    }
+
+    @Test
+    fun refresh_keepsPendingLocalUnstar() = runTest {
+        val article = createPendingArticle(starred = true)
+        ArticleRecords(database).removeStar(article.id)
+        SyncStatusRecords(database).insertStatus(article.id, SyncStatus.Key.STARRED, flag = false)
+
+        stubSubscriptions()
+        stubTags()
+        stubStarred(listOf(article.itemRef))
+        stubUnread()
+        stubStreamItemsIDs()
+
+        delegate.refresh(ArticleFilter.default())
+
+        assertFalse(status(article.id).starred)
+    }
+
+    @Test
+    fun refresh_keepsPendingLocalStar() = runTest {
+        val article = createPendingArticle(starred = false)
+        ArticleRecords(database).addStar(article.id)
+        SyncStatusRecords(database).insertStatus(article.id, SyncStatus.Key.STARRED, flag = true)
+
+        stubSubscriptions()
+        stubTags()
+        stubStarred()
+        stubUnread()
+        stubStreamItemsIDs()
+
+        delegate.refresh(ArticleFilter.default())
+
+        assertTrue(status(article.id).starred)
+    }
+
+    @Test
+    fun refresh_keepsLocalReadWhileSendIsInFlight() = runTest {
+        val article = createPendingArticle(read = false)
+        ArticleRecords(database).markAllRead(listOf(article.id))
+        SyncStatusRecords(database).insertStatus(article.id, SyncStatus.Key.READ, flag = true)
+        SyncStatusRecords(database).selectForSync()
+
+        stubSubscriptions()
+        stubTags()
+        stubStarred()
+        stubUnread(listOf(article.itemRef))
+        stubStreamItemsIDs()
+
+        delegate.refresh(ArticleFilter.default())
+
+        assertTrue(status(article.id).read)
+    }
+
+    @Test
+    fun refresh_pendingStarDoesNotBlockServerRead() = runTest {
+        val article = createPendingArticle(read = false)
+        ArticleRecords(database).addStar(article.id)
+        SyncStatusRecords(database).insertStatus(article.id, SyncStatus.Key.STARRED, flag = true)
+
+        stubSubscriptions()
+        stubTags()
+        stubStarred()
+        stubUnread()
+        stubStreamItemsIDs()
+
+        delegate.refresh(ArticleFilter.default())
+
+        assertTrue(status(article.id).read)
+        assertTrue(status(article.id).starred)
+    }
+
+    @Test
+    fun refresh_keepsPendingLocalChangesWhenContentIsRefetched() = runTest {
+        val label = Stream.UserLabel(chicagoTag.id)
+        val article = createPendingArticle(id = unreadItem.hexID, read = false)
+        ArticleRecords(database).markAllRead(listOf(article.id))
+        ArticleRecords(database).addStar(article.id)
+        SyncStatusRecords(database).insertStatus(article.id, SyncStatus.Key.READ, flag = true)
+        SyncStatusRecords(database).insertStatus(article.id, SyncStatus.Key.STARRED, flag = true)
+
+        stubSubscriptions()
+        stubStreamItemsIDs(listOf(article.itemRef), stream = label)
+
+        delegate.refresh(
+            ArticleFilter.SavedSearches(chicagoTag.id, savedSearchStatus = ArticleStatus.ALL)
+        )
+
+        assertEquals(expected = unreadItem.title, actual = ArticleRecords(database).find(article.id)?.title)
+        assertTrue(status(article.id).read)
+        assertTrue(status(article.id).starred)
+    }
+
+    private val Article.itemRef
+        get() = ItemRef(id.toLong(16).toString())
+
+    private fun createPendingArticle(
+        id: String = "00000000000000aa",
+        read: Boolean = true,
+        starred: Boolean = false,
+    ) = ArticleFixture(database).create(
+        id = id,
+        feed = feedFixture.create(feedID = arsTechnica.id),
+        read = read,
+        starred = starred,
+    )
+
+    private fun status(articleID: String) =
+        database.articlesQueries.findStatus(articleID).executeAsOne()
+
+    @Test
+    fun refresh_fetchesOldReadArticlesOnce() = runTest {
+        val feedID = "feed/3"
+        val filter = ArticleFilter.Feeds(
+            feedID = feedID,
+            feedStatus = ArticleStatus.ALL,
+            folderTitle = "",
+        )
+        val oldReadItem = readItem.copy(categories = listOf("user/-/state/com.google/read"))
+        val cutoffDate = nowUTC().minusDays(7)
+
+        feedFixture.create(feedID = feedID)
+        stubStarred()
+        stubUnread()
+        stubStreamItemsIDs(listOf(ItemRef("2")), responseItems = listOf(oldReadItem), stream = Stream.Feed(feedID))
+
+        delegate.refresh(filter, cutoffDate = cutoffDate)
+        delegate.refresh(filter, cutoffDate = cutoffDate)
+
+        coVerify(exactly = 1) {
+            googleReader.streamItemsContents(listOf(oldReadItem.hexID.taggedItemID), postToken = postToken)
+        }
+    }
+
+    @Test
+    fun refresh_listsFeedItemsSinceCutoff() = runTest {
+        val feedID = "feed/3"
+        val cutoffDate = nowUTC().minusDays(7)
+
+        feedFixture.create(feedID = feedID)
+        stubStarred()
+        stubUnread()
+        stubStreamItemsIDs(stream = Stream.Feed(feedID))
+
+        delegate.refresh(
+            ArticleFilter.Feeds(feedID = feedID, feedStatus = ArticleStatus.ALL, folderTitle = ""),
+            cutoffDate = cutoffDate,
+        )
+
+        coVerify(exactly = 1) {
+            googleReader.streamItemsIDs(streamID = feedID, since = cutoffDate.toEpochSecond(), count = 10_000)
+        }
     }
 
     private fun stubSubscriptions(subscriptions: List<Subscription> = this.subscriptions) {
