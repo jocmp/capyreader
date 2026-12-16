@@ -4,6 +4,7 @@ import androidx.activity.compose.LocalActivity
 import androidx.annotation.OptIn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -98,6 +99,7 @@ fun InlineVideoPlayer(
 }
 
 @OptIn(UnstableApi::class, ExperimentalApi::class)
+@kotlin.OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun VideoPlayer(
     player: ExoPlayer,
