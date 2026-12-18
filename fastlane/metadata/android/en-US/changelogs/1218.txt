@@ -1,0 +1,13 @@
+Added
+
+• Math formulas (experimental, opt-in in settings)
+
+Fixed
+
+• Read and star changes no longer are lost during a refresh
+• Background refresh follows interval and Wi-Fi settings
+• Auto-deleted articles no longer download again on every refresh
+• Mark all as read clears the list right away
+• Screen stays on while a video plays
+• More feed date formats thanks to a volunteer!
+• Translations for Belarusian, Chinese, Galician, German, Greek, Latvian and Spanish thanks to volunteers!
