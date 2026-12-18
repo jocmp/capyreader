@@ -415,6 +415,55 @@ class ReaderAccountDelegateTest {
     }
 
     @Test
+    fun refresh_decodesFreshRSSFullwidthEscapes() = runTest {
+        val id = "feed/3"
+        val escapedItem = readItem.copy(
+            title = "Pixel Watch 5, 4, ＆ 3",
+            author = "Jay ＆ Peters",
+        )
+        val itemRefs = listOf(ItemRef("2"))
+
+        feedFixture.create(feedID = id)
+        stubStarred()
+        stubUnread()
+        stubStreamItemsIDs(
+            itemRefs,
+            responseItems = listOf(escapedItem),
+            stream = Stream.Feed(id),
+        )
+
+        delegate.refresh(
+            ArticleFilter.Feeds(
+                feedID = id,
+                feedStatus = ArticleStatus.ALL,
+                folderTitle = ""
+            ),
+        )
+
+        val article = ArticleRecords(database).find(escapedItem.hexID)
+
+        assertEquals(expected = "Pixel Watch 5, 4, & 3", actual = article?.title)
+        assertEquals(expected = "Jay & Peters", actual = article?.author)
+    }
+
+    @Test
+    fun refresh_decodesFreshRSSFeedNameEscapes() = runTest {
+        val itemRefs = listOf(ItemRef("16"))
+
+        stubSubscriptions(listOf(arsTechnica.copy(title = "Ars Technica， Science ＆ Tech")))
+        stubTags()
+        stubStarred()
+        stubUnread(itemRefs)
+        stubStreamItemsIDs(itemRefs)
+
+        delegate.refresh(ArticleFilter.default())
+
+        val feed = database.feedsQueries.all().executeAsList().first()
+
+        assertEquals(expected = "Ars Technica, Science & Tech", actual = feed.title)
+    }
+
+    @Test
     fun refresh_folderOnly() = runTest {
         delegate = ReaderAccountDelegate(source = Source.READER, database, googleReader, preferences)
 
