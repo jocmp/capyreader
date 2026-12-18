@@ -365,4 +365,7 @@
     <string name="reader_play_audio">播放音訊</string>
     <string name="reader_video_enter_fullscreen">進入全螢幕</string>
     <string name="reader_open_in_browser">在瀏覽器中開啟</string>
+    <string name="article_list_row_swipe_share">分享文章</string>
+    <string name="settings_reduce_motion_subtitle">略過轉場與動作效果</string>
+    <string name="settings_e_ink_keep_screen_on_title">保持螢幕開啟</string>
 </resources>

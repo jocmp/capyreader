@@ -382,4 +382,5 @@
     <string name="settings_e_ink_keep_screen_on_title">保持亮屏</string>
     <string name="settings_e_ink_keep_screen_on_subtitle">防止屏幕在阅读文章时关闭</string>
     <string name="article_list_row_swipe_share">分享文章</string>
+    <string name="settings_reader_render_math_title">渲染数学公式（实验性）</string>
 </resources>
