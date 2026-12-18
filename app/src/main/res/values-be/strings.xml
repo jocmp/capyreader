@@ -377,4 +377,5 @@
     <string name="article_list_row_swipe_toggle_starred">Дадаць/выдаліць з абранага</string>
     <string name="settings_option_full_content_subtitle">Запомніць выбар загрузкі поўнага змесціва артыкула</string>
     <string name="settings_option_full_content_title">Заўсёды ўсё змесціва</string>
+    <string name="settings_reader_render_math_title">Апрацоўка матэматычных формул (эксперыментальнае)</string>
 </resources>
