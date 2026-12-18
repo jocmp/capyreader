@@ -523,7 +523,6 @@ fun ArticleScreen(
                     Scaffold(
                         contentWindowInsets = ScaffoldDefaults.contentWindowInsets.listPaneInsets(),
                         modifier = Modifier
-                            .nestedScroll(scrollBehavior.nestedScrollConnection)
                             .nestedScroll(object : NestedScrollConnection {
                                 override fun onPostScroll(
                                     consumed: Offset,
@@ -631,6 +630,8 @@ fun ArticleScreen(
                                             onSelect = { article ->
                                                 selectArticle(article)
                                             },
+                                            // Inside the refresh boxes so their pull isn't counted as content scroll
+                                            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
                                         )
                                     }
                                 }
