@@ -372,4 +372,8 @@
     <string name="reader_play_audio">Hang lejátszása</string>
     <string name="reader_article_truncated">Ez a cikk túl hosszú ahhoz, hogy teljes egészében megjelenjen.</string>
     <string name="reader_open_in_browser">Megnyitás böngészőben</string>
+    <string name="settings_reader_render_math_title">Matematikai képletek megjelenítése (Kísérleti)</string>
+    <string name="article_list_row_swipe_share">Cikk megosztása</string>
+    <string name="settings_e_ink_keep_screen_on_title">Képernyő bekapcsolva tartása</string>
+    <string name="settings_e_ink_keep_screen_on_subtitle">Akadályozza meg a képernyő kikapcsolását cikk olvasása közben</string>
 </resources>
