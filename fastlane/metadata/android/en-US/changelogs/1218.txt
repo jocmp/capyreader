@@ -5,7 +5,7 @@ Added
 Fixed
 
 • Read and star changes no longer are lost during a refresh
-• Background refresh follows interval and Wi-Fi settings. Reselect these settings to apply the fix!
+• Background refresh follows interval and Wi-Fi settings
 • Auto-deleted articles no longer download again on every refresh
 • Mark all as read clears the list right away
 • Screen stays on while a video plays
