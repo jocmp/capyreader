@@ -1,0 +1,1 @@
+Hotfix: ensure fonts change automatically when selecting new settings
