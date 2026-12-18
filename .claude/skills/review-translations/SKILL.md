@@ -17,7 +17,7 @@ Weblate PRs come from `weblate/weblate-capy-reader-strings` (app strings) and `w
 ```
 gh pr view $ARGUMENTS --json title,author,commits,files
 gh pr diff $ARGUMENTS > "${TMPDIR:-/tmp}/translations-$ARGUMENTS.diff"
-python3 -I .claude/skills/review-translations/check.py < "${TMPDIR:-/tmp}/translations-$ARGUMENTS.diff"
+ruby .claude/skills/review-translations/check.rb < "${TMPDIR:-/tmp}/translations-$ARGUMENTS.diff"
 ```
 
 Run the script from the repo root on an up-to-date `main` so the English source matches what translators saw.
