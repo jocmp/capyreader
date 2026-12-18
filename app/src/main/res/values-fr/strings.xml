@@ -381,4 +381,5 @@
     <string name="settings_e_ink_keep_screen_on_title">Garder l\'écran allumé</string>
     <string name="settings_e_ink_keep_screen_on_subtitle">Empêcher l\'écran de s\'éteindre lors de la lecture d\'un article</string>
     <string name="article_list_row_swipe_share">Partager l\'article</string>
+    <string name="settings_reader_render_math_title">Rendre les formules mathématiques (Expérimental)</string>
 </resources>
