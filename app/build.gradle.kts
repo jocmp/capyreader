@@ -5,6 +5,7 @@ plugins {
     id("kotlin-parcelize")
     kotlin("plugin.serialization") version libs.versions.kotlin
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.ksp)
 }
 
 kotlin {
@@ -137,6 +138,7 @@ dependencies {
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material3.window.size)
     implementation(libs.androidx.media3.datasource.okhttp)
+    implementation(libs.androidx.appfunctions)
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.exoplayer.hls)
     implementation(libs.androidx.media3.inspector)
@@ -159,6 +161,7 @@ dependencies {
     implementation(libs.coil.svg)
     implementation(libs.coil.video)
     implementation(libs.lazycolumnscrollbar)
+    implementation(libs.jsoup)
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)
     implementation(libs.koin.androidx.workmanager)
@@ -193,6 +196,7 @@ dependencies {
     androidTestImplementation(libs.tests.androidx.uiautomator)
     androidTestImplementation(libs.mockwebserver3)
     debugImplementation(libs.androidx.ui.tooling)
+    ksp(libs.androidx.appfunctions.compiler)
     debugImplementation(libs.tests.androidx.ui.manifest)
 }
 

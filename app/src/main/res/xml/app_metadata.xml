@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AppFunctionAppMetadata xmlns:appfn="http://schemas.android.com/apk/androidx.appfunctions"
+    appfn:instructions="Capy Reader is an RSS feed reader. Its functions find the user's subscribed feeds, search and read articles from those feeds, mark articles read or unread, star articles, mark a whole feed or folder as read, and subscribe to new feeds.
+
+Operational patterns:
+- Call findFeeds to turn a feed or folder name into the feedId or exact folderTitle that searchArticles and markAllRead take.
+- Call searchArticles to get articleId values for getArticleText, setArticleRead, and setArticleStarred.
+- searchArticles returns summaries only. Call getArticleText for the full text of the few articles a request needs, not for every result.
+- When addFeed returns feedChoices, call addFeed again with the chosen feedUrl.
+
+Constraints:
+- Functions act on the account that is active in the app. Articles older than the account's retention period aren't available.
+- searchArticles matches titles and summaries, not article bodies.
+- Read and star changes sync to the user's feed service in the background." />
