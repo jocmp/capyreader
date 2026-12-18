@@ -40,6 +40,7 @@ import retrofit2.Response
 import java.net.SocketTimeoutException
 import kotlin.test.BeforeTest
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -370,6 +371,13 @@ class FeedbinAccountDelegateTest {
         delegate.removeStar(listOf(id.toString()))
 
         coVerify { feedbin.deleteStarredEntries(body = StarredEntriesRequest(listOf(id))) }
+    }
+
+    @Test
+    fun importFeed_notImplemented() = runTest {
+        assertFailsWith<NotImplementedError> {
+            delegate.importFeed(url = "https://example.com/feed.xml", title = null, folderTitles = emptyList())
+        }
     }
 
     @Test

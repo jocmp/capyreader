@@ -28,6 +28,14 @@ interface AccountDelegate {
         folderTitles: List<String>?
     ): AddFeedResult
 
+    suspend fun importFeed(
+        url: String,
+        title: String?,
+        folderTitles: List<String>,
+    ): Result<Unit> {
+        throw NotImplementedError("OPML import is only supported by local accounts")
+    }
+
     suspend fun updateFeed(
         feed: Feed,
         title: String,
