@@ -19,11 +19,11 @@
     <string name="edit_feed_submit">Захаваць</string>
     <string name="dialog_cancel">Скасаваць</string>
     <string name="folder_action_delete_title">Выдаліць папку</string>
-    <string name="folder_action_delete_message">Вы ўпэўнены, што хочаце выдаліць тэг «%1$s»?</string>
+    <string name="folder_action_delete_message">Вы ўпэўнены, што хочаце выдаліць папку «%1$s»?</string>
     <string name="folder_action_delete_confirm">Выдаліць</string>
     <string name="folder_action_edit">Перайменаваць</string>
-    <string name="folder_action_edit_success">Тэг абноўлены</string>
-    <string name="folder_action_edit_error">Памылка абнаўлення тэга</string>
+    <string name="folder_action_edit_success">Папка абноўлена</string>
+    <string name="folder_action_edit_error">Памылка абнаўлення папкі</string>
     <string name="folder_name_title">Назва</string>
     <string name="feed_action_unsubscribe_title">Адпісацца</string>
     <string name="settings">Адкрыць налады</string>
@@ -377,5 +377,5 @@
     <string name="article_list_row_swipe_toggle_starred">Дадаць/выдаліць з абранага</string>
     <string name="settings_option_full_content_subtitle">Запомніць выбар загрузкі поўнага змесціва артыкула</string>
     <string name="settings_option_full_content_title">Заўсёды ўсё змесціва</string>
-    <string name="settings_reader_render_math_title">Апрацоўка матэматычных формул (эксперыментальнае)</string>
+    <string name="settings_reader_render_math_title">Адлюстраванне матэматычных формул (эксперыментальнае)</string>
 </resources>
