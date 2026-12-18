@@ -311,7 +311,7 @@ internal class ReaderAccountDelegate(
         database.feedsQueries.upsert(
             id = subscription.id,
             subscription_id = subscription.id,
-            title = subscription.title,
+            title = subscription.title.withoutFullwidthFeedNameEscapes(source),
             feed_url = subscription.feedURL,
             site_url = subscription.htmlUrl,
             favicon_url = subscription.iconUrl?.ifBlank {
@@ -553,8 +553,8 @@ internal class ReaderAccountDelegate(
                     database.articlesQueries.create(
                         id = item.hexID,
                         feed_id = item.origin.streamId,
-                        title = item.title,
-                        author = item.author,
+                        title = item.title.withoutFullwidthEscapes(source),
+                        author = item.author?.withoutFullwidthEscapes(source),
                         content_html = item.content?.content ?: item.summary.content,
                         extracted_content_url = null,
                         summary = summaries[item.hexID],
