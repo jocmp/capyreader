@@ -1,6 +1,7 @@
 package com.capyreader.app.preferences
 
 import android.content.SharedPreferences
+import androidx.annotation.Keep
 import com.jocmp.capy.preferences.Preference
 import com.jocmp.capy.preferences.PreferenceStore
 import kotlinx.coroutines.channels.BufferOverflow
@@ -15,7 +16,9 @@ class AndroidPreferenceStore(
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
 
-    // SharedPreferences holds listeners weakly.
+    // SharedPreferences holds listeners weakly, and R8 strips a field
+    // that is only written, so keep this one to hold a strong reference.
+    @Keep
     private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         keys.tryEmit(key)
     }
