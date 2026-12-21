@@ -18,7 +18,7 @@ sqldelight = "2.4.1"
 zoomable = "0.19.0"
 
 [libraries]
-androidx-activity-compose = { module = "androidx.activity:activity-compose", version = "1.13.0" }
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version = "1.13.1" }
 androidx-adaptive = { module = "androidx.compose.material3.adaptive:adaptive" }
 androidx-adaptive-layout = { module = "androidx.compose.material3.adaptive:adaptive-layout" }
 androidx-adaptive-navigation = { module = "androidx.compose.material3.adaptive:adaptive-navigation" }
