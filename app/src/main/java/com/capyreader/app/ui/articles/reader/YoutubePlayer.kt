@@ -12,17 +12,16 @@ import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.FrameLayout
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
+import com.capyreader.app.ui.articles.detail.LocalPageTurnKeys
 import com.jocmp.capy.logging.CapyLog
 import com.jocmp.mallet.LinearVideoSource
 import java.net.URISyntaxException
@@ -34,11 +33,6 @@ private val YOUTUBE_WATCH = Regex("//www\\.youtube\\.com/watch\\?v=([A-Za-z0-9_-
 val LinearVideoSource.youtubeVideoID: String?
     get() = YOUTUBE_WATCH.find(link)?.groupValues?.get(1)
 
-private class FullscreenVideo(
-    val view: View,
-    val callback: WebChromeClient.CustomViewCallback,
-)
-
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun YoutubePlayer(
@@ -47,7 +41,8 @@ fun YoutubePlayer(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val fullscreen = remember { mutableStateOf<FullscreenVideo?>(null) }
+    val activity = LocalActivity.current
+    val fullscreen = remember(activity) { FullscreenVideoHost(activity) }
     val openLink = rememberUpdatedState(onOpenLink)
 
     val webView = remember(videoID) {
@@ -72,11 +67,11 @@ fun YoutubePlayer(
             }
             webChromeClient = object : WebChromeClient() {
                 override fun onShowCustomView(view: View, callback: CustomViewCallback) {
-                    fullscreen.value = FullscreenVideo(view = view, callback = callback)
+                    fullscreen.show(view = view, callback = callback)
                 }
 
                 override fun onHideCustomView() {
-                    fullscreen.value = null
+                    fullscreen.hide()
                 }
             }
 
@@ -97,6 +92,7 @@ fun YoutubePlayer(
 
     DisposableEffect(webView) {
         onDispose {
+            fullscreen.hide()
             (webView.parent as? ViewGroup)?.removeView(webView)
             webView.destroy()
         }
@@ -107,41 +103,23 @@ fun YoutubePlayer(
         modifier = modifier,
     )
 
-    fullscreen.value?.let { video ->
-        FullscreenCustomView(
-            video = video,
-            onDismissRequest = { video.callback.onCustomViewHidden() },
-        )
+    BackHandler(enabled = fullscreen.isShowing) {
+        fullscreen.requestExit()
+    }
+
+    if (fullscreen.isShowing) {
+        PausePageTurnKeysEffect()
     }
 }
 
 @Composable
-private fun FullscreenCustomView(
-    video: FullscreenVideo,
-    onDismissRequest: () -> Unit,
-) {
-    FullscreenVideoDialog(onDismissRequest = onDismissRequest) {
-        AndroidView(
-            factory = { context ->
-                FrameLayout(context).apply { setBackgroundColor(Color.BLACK) }
-            },
-            update = { container ->
-                if (video.view.parent !== container) {
-                    (video.view.parent as? ViewGroup)?.removeView(video.view)
+private fun PausePageTurnKeysEffect() {
+    val keys = LocalPageTurnKeys.current
 
-                    container.addView(
-                        video.view,
-                        FrameLayout.LayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT,
-                            ViewGroup.LayoutParams.MATCH_PARENT,
-                        ),
-                    )
-                }
-            },
-            modifier = Modifier
-                .fillMaxSize()
-                .keepScreenOn(),
-        )
+    DisposableEffect(keys) {
+        val resume = keys.pause()
+
+        onDispose { resume() }
     }
 }
 
