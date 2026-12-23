@@ -4,6 +4,7 @@ import com.jocmp.mercury.dsl.Doc
 import com.jocmp.mercury.dsl.Selection
 import com.jocmp.mercury.extractors.generic.content.scoring.getWeight
 import com.jocmp.mercury.utils.text.normalizeSpaces
+import org.jsoup.nodes.Element
 
 fun cleanHeaders(
     article: Selection,
@@ -37,9 +38,16 @@ fun cleanHeaders(
 
         // If this header has a negative weight, it's probably junk.
         // Get rid of it.
-        if (getWeight(sel) < 0) {
+        if (getWeight(sel) < 0 && !isPenalizedForGeneratedId(header, doc)) {
             header.remove()
         }
     }
     return doc
 }
+
+private fun isPenalizedForGeneratedId(
+    header: Element,
+    doc: Doc,
+): Boolean =
+    header.hasGeneratedHeaderId() &&
+        getWeight(doc.wrap(header.shallowClone().removeAttr("id"))) >= 0

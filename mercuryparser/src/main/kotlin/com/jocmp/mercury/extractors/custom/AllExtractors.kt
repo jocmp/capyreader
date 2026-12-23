@@ -54,6 +54,7 @@ import com.jocmp.mercury.extractors.custom.people.com.PeopleComExtractor
 import com.jocmp.mercury.extractors.custom.phpspot.org.PhpspotOrgExtractor
 import com.jocmp.mercury.extractors.custom.pitchfork.com.PitchforkComExtractor
 import com.jocmp.mercury.extractors.custom.polskisamorzad.se.pl.PolskisamorzadSePlExtractor
+import com.jocmp.mercury.extractors.custom.pupontech.com.PupontechComExtractor
 import com.jocmp.mercury.extractors.custom.qz.com.QzComExtractor
 import com.jocmp.mercury.extractors.custom.scan.netsecurity.ne.jp.ScanNetsecurityNeJpExtractor
 import com.jocmp.mercury.extractors.custom.sciencefly.com.ScienceflyComExtractor
@@ -253,6 +254,7 @@ object AllExtractors {
             PhpspotOrgExtractor,
             PitchforkComExtractor,
             PolskisamorzadSePlExtractor,
+            PupontechComExtractor,
             QzComExtractor,
             ScanNetsecurityNeJpExtractor,
             ScienceflyComExtractor,

@@ -74,4 +74,22 @@ class StripUnlikelyCandidatesTest {
         doc = stripUnlikelyCandidates(doc)
         assertClean(doc.html(), after)
     }
+
+    @Test
+    fun `ignores generated header ids only when they look like junk`() {
+        val doc =
+            Doc.load(
+                """
+                <h2 id="tools-and-systems">Tools and systems</h2>
+                <h2 class="subheader" id="profit-and-loss">Profit and loss</h2>
+                <h2 id="comments-title">11 Comments</h2>
+                """,
+                isDocument = false,
+            )
+
+        assertEquals(
+            listOf("Tools and systems", "Profit and loss"),
+            stripUnlikelyCandidates(doc)("h2").elements.map { it.text() },
+        )
+    }
 }

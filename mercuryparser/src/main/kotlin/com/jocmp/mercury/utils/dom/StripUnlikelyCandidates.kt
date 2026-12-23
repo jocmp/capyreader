@@ -22,7 +22,8 @@ fun stripUnlikelyCandidates(doc: Doc): Doc {
         if (CANDIDATES_WHITELIST.containsMatchIn(classAndId)) {
             return@each
         }
-        if (CANDIDATES_BLACKLIST.containsMatchIn(classAndId)) {
+        val unlikely = if (node.hasGeneratedHeaderId()) classes.orEmpty() else classAndId
+        if (CANDIDATES_BLACKLIST.containsMatchIn(unlikely)) {
             node.remove()
         }
     }
