@@ -890,8 +890,11 @@ private fun MarkReadOnScrollEffect(
                     val previousItemCount = lastItemCount
                     lastItemCount = itemCount
 
-                    if (previousItemCount > 0 && itemCount != previousItemCount) {
-                        listState.scrollToItem(0)
+                    val changed = previousItemCount > 0 && itemCount != previousItemCount
+
+                    if (changed && !listState.isScrollInProgress) {
+                        // scrollToItem throws during a drag, which would end this effect for good
+                        listState.requestScrollToItem(0)
                     }
                 }
         }
