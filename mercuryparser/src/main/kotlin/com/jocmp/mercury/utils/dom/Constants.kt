@@ -15,6 +15,10 @@ val KEEP_SELECTORS: List<String> =
         "iframe[src^=\"https://player.vimeo\"]",
         "iframe[src^=\"http://player.vimeo\"]",
         "iframe[src^=\"https://www.redditmedia.com\"]",
+        // Ghost bookmark cards
+        ".kg-bookmark-title",
+        ".kg-bookmark-description",
+        ".kg-bookmark-thumbnail img",
     )
 
 // A list of tags to strip from the output if we encounter them.
@@ -61,7 +65,7 @@ val REMOVE_EMPTY_SELECTORS: String = REMOVE_EMPTY_TAGS.joinToString(",") { "$it:
 val CLEAN_CONDITIONALLY_TAGS: String = listOf("ul", "ol", "table", "div", "button", "form").joinToString(",")
 
 // cleanHeaders
-private val HEADER_TAGS: List<String> = listOf("h2", "h3", "h4", "h5", "h6")
+internal val HEADER_TAGS: List<String> = listOf("h2", "h3", "h4", "h5", "h6")
 val HEADER_TAG_LIST: String = HEADER_TAGS.joinToString(",")
 
 // // CONTENT FETCHING CONSTANTS ////
