@@ -3,7 +3,7 @@ name: Instrumented Tests
 on:
   push:
     branches:
-      - main
+      - jc/ci-fix-verify
 
 concurrency:
   group: instrumented-tests-${{ github.ref }}
@@ -16,6 +16,10 @@ env:
 jobs:
   instrumented-test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - uses: actions/checkout@v7
       - name: Set up Java
@@ -59,9 +63,9 @@ jobs:
           script: ./gradlew :app:connectedFreeDebugAndroidTest --build-cache
       - name: Upload test report
         uses: actions/upload-artifact@v7
-        if: failure()
+        if: always()
         with:
-          name: instrumented-test-report
+          name: report-${{ matrix.run }}
           path: |
             app/build/reports/androidTests/
             app/build/outputs/androidTest-results/
