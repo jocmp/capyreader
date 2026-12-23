@@ -19,7 +19,6 @@ import com.capyreader.app.ui.articles.listPaneInsets
 import com.capyreader.app.ui.components.ArticleSearch
 import com.jocmp.capy.ArticleFilter
 import com.jocmp.capy.Feed
-import com.jocmp.capy.Folder
 import com.jocmp.capy.SavedSearch
 import com.jocmp.capy.accounts.Source
 
@@ -35,7 +34,6 @@ fun ArticleListTopBar(
     currentFeed: Feed?,
     feeds: List<Feed>,
     savedSearches: List<SavedSearch>,
-    folders: List<Folder>,
     source: Source,
 ) {
     // Search runs in its own full-surface overlay (see SearchView), so the list top bar only needs
@@ -47,7 +45,6 @@ fun ArticleListTopBar(
             FilterAppBarTitle(
                 filter = filter,
                 allFeeds = feeds,
-                allFolders = folders,
                 allSavedSearches = savedSearches,
                 onRequestJumpToTop = onRequestJumpToTop
             )
@@ -90,7 +87,6 @@ private fun FeedListTopBarPreview() {
         currentFeed = null,
         feeds = listOf(),
         savedSearches = emptyList(),
-        folders = emptyList(),
         source = Source.LOCAL,
     )
 }

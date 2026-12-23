@@ -221,8 +221,6 @@ class ArticleScreenViewModel(
 
     val allSavedSearches: Flow<List<SavedSearch>> = accountSavedSearches
 
-    val allFolders: Flow<List<Folder>> = accountFolders
-
     val topLevelFeeds = combine(
         accountFeeds,
         _counts,
@@ -415,7 +413,13 @@ class ArticleScreenViewModel(
 
     fun selectFolder(title: String) {
         viewModelScope.launchIO {
-            val folder = account.findFolder(title) ?: return@launchIO
+            val folder = account.findFolder(title)
+
+            if (folder == null) {
+                selectArticleFilter()
+                return@launchIO
+            }
+
             updateFilter(
                 ArticleFilter.Folders(folderTitle = folder.title, folderStatus = currentStatus)
             )
