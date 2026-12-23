@@ -46,7 +46,7 @@
     <string name="settings_section_account">Účet</string>
     <string name="settings_section_import">Importovat</string>
     <string name="settings_section_export">Exportovat</string>
-    <string name="opml_import_notification_title">Probíhá export odběrů…</string>
+    <string name="opml_import_notification_title">Probíhá importování odběrů…</string>
     <string name="settings_section_refresh">Naposledy aktualizováno</string>
     <string name="settings_import_progress_placeholder">Probíhá importování odběrů…</string>
     <string name="opml_import_toast_failed">Import selhal</string>

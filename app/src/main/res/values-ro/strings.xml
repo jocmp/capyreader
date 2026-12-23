@@ -14,7 +14,7 @@
     <string name="settings_remove_account_confirm_local">Confirm</string>
     <string name="article_view_mark_as_read">Marchează ca citit</string>
     <string name="refresh_feeds_menu_label">Reîmprospătează fluxul</string>
-    <string name="opml_import_notification_title">Import abonamentele…</string>
+    <string name="opml_import_notification_title">Se importă abonamentele…</string>
     <string name="nav_headline_saved_searches">Căutări</string>
     <string name="add_account_freshrss_signup_link_text">Află mai multe.</string>
     <string name="settings_top_bar_title">Setări</string>
