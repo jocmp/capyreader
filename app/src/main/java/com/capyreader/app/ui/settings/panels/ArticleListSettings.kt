@@ -378,14 +378,14 @@ private fun PreviewImage(imagePreview: ImagePreview) {
             .background(MaterialTheme.colorScheme.surfaceContainer)
     ) {
         Icon(
-            painter = painterResource(R.drawable.icon_empty_list),
+            painter = painterResource(R.drawable.capy_sleeping),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
             modifier = Modifier.size(
                 when (imagePreview) {
-                    ImagePreview.SMALL -> 48.dp
-                    ImagePreview.MEDIUM -> 64.dp
-                    else -> 80.dp
+                    ImagePreview.SMALL -> 22.dp
+                    ImagePreview.MEDIUM -> 29.dp
+                    else -> 36.dp
                 }
             )
         )

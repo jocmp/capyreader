@@ -51,6 +51,10 @@ class AccountPreferences(
     val unreachableNotified: Preference<Boolean>
         get() = store.getBoolean("unreachable_notified", false)
 
+    /** Whether background refreshes have failed for long enough to tell the user */
+    val serverUnreachable: Preference<Boolean>
+        get() = store.getBoolean("server_unreachable", false)
+
     suspend fun touchLastRefreshedAt(at: ZonedDateTime = TimeHelpers.nowUTC()) {
         lastRefreshedAt.set(at.toEpochSecond())
     }

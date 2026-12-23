@@ -15,6 +15,7 @@
             <option value="$PROJECT_DIR$/feedbinclient" />
             <option value="$PROJECT_DIR$/feedfinder" />
             <option value="$PROJECT_DIR$/mallet" />
+            <option value="$PROJECT_DIR$/mercuryparser" />
             <option value="$PROJECT_DIR$/minifluxclient" />
             <option value="$PROJECT_DIR$/readerclient" />
             <option value="$PROJECT_DIR$/rssparser" />
