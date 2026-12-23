@@ -35,6 +35,9 @@ class AccountPreferences(
     val canSaveArticleExternally: Preference<Boolean>
         get() = store.getBoolean("can_save_article_externally", false)
 
+    val serverVersion: Preference<String>
+        get() = store.getString("server_version", "")
+
     val lastRefreshedAt: Preference<Long>
         get() = store.getLong("last_refreshed_at", 0L)
 

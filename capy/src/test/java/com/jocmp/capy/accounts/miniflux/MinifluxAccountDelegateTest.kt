@@ -19,12 +19,14 @@ import com.jocmp.minifluxclient.CreateFeedRequest
 import com.jocmp.minifluxclient.CreateFeedResponse
 import com.jocmp.minifluxclient.Enclosure
 import com.jocmp.minifluxclient.Entry
+import com.jocmp.minifluxclient.EntryIDResultSet
 import com.jocmp.minifluxclient.EntryResultSet
 import com.jocmp.minifluxclient.EntryStatus
 import com.jocmp.minifluxclient.Feed
 import com.jocmp.minifluxclient.Icon
 import com.jocmp.minifluxclient.IconData
 import com.jocmp.minifluxclient.Miniflux
+import com.jocmp.minifluxclient.ServerVersion
 import com.jocmp.minifluxclient.UpdateEntriesRequest
 import com.jocmp.minifluxclient.UpdateFeedRequest
 import com.jocmp.capy.logging.CapyLog
@@ -188,7 +190,7 @@ class MinifluxAccountDelegateTest {
         coEvery { miniflux.icon(1) }.returns(
             Response.success(IconData(id = 1, data = "image/png;base64,abc", mime_type = "image/png"))
         )
-        coEvery { miniflux.entries(starred = true, limit = 250, offset = 0) }.returns(
+        coEvery { miniflux.entries(starred = true, limit = 250, order = "id", direction = "asc", afterEntryId = null) }.returns(
             Response.success(
                 EntryResultSet(
                     total = 0,
@@ -196,7 +198,7 @@ class MinifluxAccountDelegateTest {
                 )
             )
         )
-        coEvery { miniflux.entries(status = EntryStatus.UNREAD.value, limit = 250, offset = 0) }.returns(
+        coEvery { miniflux.entries(status = EntryStatus.UNREAD.value, limit = 250, order = "id", direction = "asc", afterEntryId = null) }.returns(
             Response.success(
                 EntryResultSet(
                     total = 1,
@@ -255,10 +257,10 @@ class MinifluxAccountDelegateTest {
         coEvery { miniflux.icon(1) }.returns(
             Response.success(IconData(id = 1, data = "image/png;base64,abc", mime_type = "image/png"))
         )
-        coEvery { miniflux.entries(starred = true, limit = 250, offset = 0) }.returns(
+        coEvery { miniflux.entries(starred = true, limit = 250, order = "id", direction = "asc", afterEntryId = null) }.returns(
             Response.success(EntryResultSet(total = 1, entries = listOf(starredReadArticle)))
         )
-        coEvery { miniflux.entries(status = EntryStatus.UNREAD.value, limit = 250, offset = 0) }.returns(
+        coEvery { miniflux.entries(status = EntryStatus.UNREAD.value, limit = 250, order = "id", direction = "asc", afterEntryId = null) }.returns(
             Response.success(EntryResultSet(total = 1, entries = listOf(arsTechnicaArticle)))
         )
         coEvery {
@@ -288,6 +290,139 @@ class MinifluxAccountDelegateTest {
     }
 
     @Test
+    fun refresh_usesEntryIDsEndpointOnSupportedServer() = runTest {
+        stubRefresh(version = "2.3.2")
+        coEvery { miniflux.entryIDs(starred = true, limit = 10_000, offset = 0) }.returns(
+            Response.success(EntryIDResultSet(total = 0, entry_ids = emptyList()))
+        )
+        coEvery { miniflux.entryIDs(status = EntryStatus.UNREAD.value, limit = 10_000, offset = 0) }.returns(
+            Response.success(EntryIDResultSet(total = 2, entry_ids = listOf(arsTechnicaArticle.id, vergeArticle.id)))
+        )
+
+        delegate.refresh(ArticleFilter.default())
+
+        assertUnread(arsTechnicaArticle, vergeArticle)
+        coVerify(exactly = 0) {
+            miniflux.entries(status = any(), starred = any(), limit = any(), order = "id", direction = "asc", afterEntryId = any())
+        }
+    }
+
+    @Test
+    fun refresh_pagesByEntryIDOnOlderServer() = runTest {
+        stubRefresh(version = "2.3.1")
+        coEvery { miniflux.entries(starred = true, limit = 250, order = "id", direction = "asc", afterEntryId = null) }.returns(
+            Response.success(EntryResultSet(total = 0, entries = emptyList()))
+        )
+        coEvery { miniflux.entries(status = EntryStatus.UNREAD.value, limit = 250, order = "id", direction = "asc", afterEntryId = null) }.returns(
+            Response.success(EntryResultSet(total = 2, entries = listOf(arsTechnicaArticle)))
+        )
+        coEvery {
+            miniflux.entries(status = EntryStatus.UNREAD.value, limit = 250, order = "id", direction = "asc", afterEntryId = arsTechnicaArticle.id)
+        }.returns(
+            Response.success(EntryResultSet(total = 1, entries = listOf(vergeArticle.copy(status = EntryStatus.UNREAD))))
+        )
+
+        delegate.refresh(ArticleFilter.default())
+
+        assertUnread(arsTechnicaArticle, vergeArticle)
+        coVerify(exactly = 0) { miniflux.entryIDs(any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun refresh_fallsBackWhenEntryIDsEndpointIsMissing() = runTest {
+        stubRefresh(version = "2.3.2")
+        coEvery { miniflux.entryIDs(any(), any(), any(), any()) }.returns(
+            Response.error(404, "Not Found".toResponseBody())
+        )
+        stubPagedEntryIDs(unread = listOf(arsTechnicaArticle, vergeArticle))
+
+        delegate.refresh(ArticleFilter.default())
+
+        assertUnread(arsTechnicaArticle, vergeArticle)
+    }
+
+    @Test
+    fun refresh_fallsBackWhenEntryIDsEndpointIsRejected() = runTest {
+        stubRefresh(version = "2.3.2")
+        coEvery { miniflux.entryIDs(any(), any(), any(), any()) }.returns(
+            Response.error(405, "Method Not Allowed".toResponseBody())
+        )
+        stubPagedEntryIDs(unread = listOf(arsTechnicaArticle, vergeArticle))
+
+        val result = delegate.refresh(ArticleFilter.default())
+
+        assertTrue(result.isSuccess)
+        assertUnread(arsTechnicaArticle, vergeArticle)
+    }
+
+    @Test
+    fun refresh_entryIDsUnauthorized() = runTest {
+        stubRefresh(version = "2.3.2")
+        coEvery { miniflux.entryIDs(any(), any(), any(), any()) }.returns(
+            Response.error(401, "Unauthorized".toResponseBody())
+        )
+
+        val result = delegate.refresh(ArticleFilter.default())
+
+        assertTrue(result.exceptionOrNull() is UnauthorizedError)
+    }
+
+    @Test
+    fun refresh_acceptsNullEntryIDs() = runTest {
+        stubRefresh(version = "2.3.2")
+        coEvery { miniflux.entryIDs(starred = true, limit = 10_000, offset = 0) }.returns(
+            Response.success(EntryIDResultSet(total = 0, entry_ids = null))
+        )
+        coEvery { miniflux.entryIDs(status = EntryStatus.UNREAD.value, limit = 10_000, offset = 0) }.returns(
+            Response.success(EntryIDResultSet(total = 1, entry_ids = listOf(arsTechnicaArticle.id)))
+        )
+
+        val result = delegate.refresh(ArticleFilter.default())
+
+        assertTrue(result.isSuccess)
+        assertUnread(arsTechnicaArticle)
+    }
+
+    @Test
+    fun refresh_stopsPagingWhenServerIgnoresEntryIDCursor() = runTest {
+        stubRefresh(version = "2.3.1")
+        coEvery { miniflux.entries(starred = true, limit = 250, order = "id", direction = "asc", afterEntryId = any()) }.returns(
+            Response.success(EntryResultSet(total = 0, entries = emptyList()))
+        )
+        coEvery { miniflux.entries(status = EntryStatus.UNREAD.value, limit = 250, order = "id", direction = "asc", afterEntryId = any()) }.returns(
+            Response.success(EntryResultSet(total = 1_000, entries = listOf(arsTechnicaArticle)))
+        )
+
+        val result = delegate.refresh(ArticleFilter.default())
+
+        assertTrue(result.isSuccess)
+        assertUnread(arsTechnicaArticle)
+        coVerify(exactly = 2) {
+            miniflux.entries(status = EntryStatus.UNREAD.value, limit = 250, order = "id", direction = "asc", afterEntryId = any())
+        }
+    }
+
+    @Test
+    fun refresh_fallsBackWhenEntryIDsKeepChanging() = runTest {
+        stubRefresh(version = "2.3.2")
+        coEvery { miniflux.entryIDs(starred = true, limit = 10_000, offset = 0) }.returns(
+            Response.success(EntryIDResultSet(total = 0, entry_ids = emptyList()))
+        )
+        coEvery { miniflux.entryIDs(status = EntryStatus.UNREAD.value, limit = 10_000, offset = 0) }.returns(
+            Response.success(EntryIDResultSet(total = 2, entry_ids = listOf(arsTechnicaArticle.id)))
+        )
+        coEvery { miniflux.entryIDs(status = EntryStatus.UNREAD.value, limit = 10_000, offset = 1) }.returns(
+            Response.success(EntryIDResultSet(total = 3, entry_ids = listOf(vergeArticle.id)))
+        )
+        stubPagedEntryIDs(unread = listOf(arsTechnicaArticle, vergeArticle))
+
+        delegate.refresh(ArticleFilter.default())
+
+        assertUnread(arsTechnicaArticle, vergeArticle)
+        coVerify(exactly = 3) { miniflux.entryIDs(status = EntryStatus.UNREAD.value, limit = 10_000, offset = 0) }
+    }
+
+    @Test
     fun refresh_IOException() = runTest {
         val networkError = SocketTimeoutException("Network timeout")
         coEvery { miniflux.feeds() }.throws(networkError)
@@ -303,10 +438,10 @@ class MinifluxAccountDelegateTest {
         coEvery { miniflux.icon(1) }.returns(
             Response.success(IconData(id = 1, data = "image/png;base64,abc", mime_type = "image/png"))
         )
-        coEvery { miniflux.entries(starred = true, limit = 250, offset = 0) }.returns(
+        coEvery { miniflux.entries(starred = true, limit = 250, order = "id", direction = "asc", afterEntryId = null) }.returns(
             Response.success(EntryResultSet(total = 0, entries = emptyList()))
         )
-        coEvery { miniflux.entries(status = EntryStatus.UNREAD.value, limit = 250, offset = 0) }.returns(
+        coEvery { miniflux.entries(status = EntryStatus.UNREAD.value, limit = 250, order = "id", direction = "asc", afterEntryId = null) }.returns(
             Response.success(EntryResultSet(total = 1, entries = listOf(arsTechnicaArticle)))
         )
         coEvery {
@@ -339,10 +474,10 @@ class MinifluxAccountDelegateTest {
         coEvery { miniflux.icon(1) }.returns(
             Response.success(IconData(id = 1, data = "image/png;base64,abc", mime_type = "image/png"))
         )
-        coEvery { miniflux.entries(starred = true, limit = 250, offset = 0) }.returns(
+        coEvery { miniflux.entries(starred = true, limit = 250, order = "id", direction = "asc", afterEntryId = null) }.returns(
             Response.success(EntryResultSet(total = 0, entries = emptyList()))
         )
-        coEvery { miniflux.entries(status = EntryStatus.UNREAD.value, limit = 250, offset = 0) }.returns(
+        coEvery { miniflux.entries(status = EntryStatus.UNREAD.value, limit = 250, order = "id", direction = "asc", afterEntryId = null) }.returns(
             Response.success(EntryResultSet(total = 0, entries = emptyList()))
         )
         coEvery {
@@ -376,10 +511,10 @@ class MinifluxAccountDelegateTest {
         coEvery { miniflux.icon(1) }.returns(
             Response.success(IconData(id = 1, data = "image/png;base64,abc", mime_type = "image/png"))
         )
-        coEvery { miniflux.entries(starred = true, limit = 250, offset = 0) }.returns(
+        coEvery { miniflux.entries(starred = true, limit = 250, order = "id", direction = "asc", afterEntryId = null) }.returns(
             Response.success(EntryResultSet(total = 0, entries = emptyList()))
         )
-        coEvery { miniflux.entries(status = EntryStatus.UNREAD.value, limit = 250, offset = 0) }.returns(
+        coEvery { miniflux.entries(status = EntryStatus.UNREAD.value, limit = 250, order = "id", direction = "asc", afterEntryId = null) }.returns(
             Response.error(502, "Bad Gateway".toResponseBody())
         )
 
@@ -465,10 +600,10 @@ class MinifluxAccountDelegateTest {
             Response.success(IconData(id = 1, data = "image/png;base64,abc", mime_type = "image/png"))
         )
 
-        coEvery { miniflux.entries(starred = true, limit = any(), offset = any()) }.returns(
+        coEvery { miniflux.entries(starred = true, limit = any(), order = "id", direction = "asc", afterEntryId = any()) }.returns(
             Response.success(EntryResultSet(total = 0, entries = emptyList()))
         )
-        coEvery { miniflux.entries(status = EntryStatus.UNREAD.value, limit = any(), offset = any()) }.returns(
+        coEvery { miniflux.entries(status = EntryStatus.UNREAD.value, limit = any(), order = "id", direction = "asc", afterEntryId = any()) }.returns(
             Response.success(EntryResultSet(total = 0, entries = emptyList()))
         )
         coEvery {
@@ -518,10 +653,10 @@ class MinifluxAccountDelegateTest {
         coEvery { miniflux.icon(1) }.returns(
             Response.success(IconData(id = 1, data = "image/png;base64,abc", mime_type = "image/png"))
         )
-        coEvery { miniflux.entries(starred = true, limit = any(), offset = any()) }.returns(
+        coEvery { miniflux.entries(starred = true, limit = any(), order = "id", direction = "asc", afterEntryId = any()) }.returns(
             Response.error(502, "Bad Gateway".toResponseBody())
         )
-        coEvery { miniflux.entries(status = EntryStatus.UNREAD.value, limit = any(), offset = any()) }.returns(
+        coEvery { miniflux.entries(status = EntryStatus.UNREAD.value, limit = any(), order = "id", direction = "asc", afterEntryId = any()) }.returns(
             Response.success(EntryResultSet(total = 0, entries = emptyList()))
         )
 
@@ -630,5 +765,39 @@ class MinifluxAccountDelegateTest {
 
         assertEquals(expected = 1, actual = allTaggings.size)
         assertEquals(expected = 0, actual = nonScienceTaggings.size)
+    }
+
+    private fun stubRefresh(version: String) {
+        coEvery { miniflux.version() }.returns(Response.success(ServerVersion(version = version)))
+        coEvery { miniflux.feeds() }.returns(Response.success(feeds))
+        coEvery { miniflux.icon(1) }.returns(
+            Response.success(IconData(id = 1, data = "image/png;base64,abc", mime_type = "image/png"))
+        )
+        coEvery {
+            miniflux.entries(
+                limit = 250,
+                offset = 0,
+                order = "published_at",
+                direction = "desc",
+                changedAfter = null,
+            )
+        }.returns(Response.success(EntryResultSet(total = 2, entries = entries)))
+    }
+
+    private fun stubPagedEntryIDs(unread: List<Entry>) {
+        coEvery { miniflux.entries(starred = true, limit = 250, order = "id", direction = "asc", afterEntryId = null) }.returns(
+            Response.success(EntryResultSet(total = 0, entries = emptyList()))
+        )
+        coEvery { miniflux.entries(status = EntryStatus.UNREAD.value, limit = 250, order = "id", direction = "asc", afterEntryId = null) }.returns(
+            Response.success(EntryResultSet(total = unread.size, entries = unread.map { it.copy(status = EntryStatus.UNREAD) }))
+        )
+    }
+
+    private suspend fun assertUnread(vararg expected: Entry) {
+        val records = ArticleRecords(database)
+
+        expected.forEach { entry ->
+            assertEquals(expected = false, actual = records.find(entry.id.toString())?.read, message = entry.title)
+        }
     }
 }

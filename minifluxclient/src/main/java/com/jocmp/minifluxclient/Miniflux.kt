@@ -59,6 +59,15 @@ interface Miniflux {
         @Query("changed_after") changedAfter: Long? = null,
     ): Response<EntryResultSet>
 
+    /** Added in Miniflux 2.3.2. Returns up to 10,000 IDs per page. */
+    @GET("entries/ids")
+    suspend fun entryIDs(
+        @Query("status") status: String? = null,
+        @Query("starred") starred: Boolean? = null,
+        @Query("limit") limit: Int? = null,
+        @Query("offset") offset: Int? = null,
+    ): Response<EntryIDResultSet>
+
     @GET("feeds/{feedID}/entries")
     suspend fun feedEntries(
         @Path("feedID") feedID: Long,
@@ -129,6 +138,9 @@ interface Miniflux {
 
     @GET("me")
     suspend fun me(): Response<User>
+
+    @GET("version")
+    suspend fun version(): Response<ServerVersion>
 
     companion object {
         fun create(client: OkHttpClient, baseURL: String): Miniflux {
