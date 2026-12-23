@@ -10,6 +10,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import com.capyreader.app.notifications.SyncFailureNotifier
 import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.preferences.EInkDevice
 import com.capyreader.app.transfers.OPMLImportWorker
@@ -28,6 +29,7 @@ class AccountSettingsViewModel(
     private val accountManager: AccountManager,
     val account: Account,
     private val appPreferences: AppPreferences,
+    private val syncFailureNotifier: SyncFailureNotifier,
     application: Application
 ) : AndroidViewModel(application) {
     val accountSource: Source = account.source
@@ -45,6 +47,7 @@ class AccountSettingsViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LastRefreshed.Never)
 
     fun removeAccount() {
+        syncFailureNotifier.cancel()
         appPreferences.clearAll()
         EInkDevice.applyDefaults(appPreferences)
         accountManager.removeAccount(accountID = account.id)

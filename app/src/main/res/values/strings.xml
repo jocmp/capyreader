@@ -139,6 +139,17 @@
     <string name="opml_import_notification_title">Importing subscriptions…</string>
     <string name="notifications_channel_title_opml_import">Subscription Imports</string>
     <string name="notifications_channel_title_feed_update">Feed Updates</string>
+    <string name="notifications_channel_title_sync_failure">Sync failures</string>
+    <string name="sync_failure_title">Can\'t reach %1$s</string>
+    <plurals name="sync_failure_message">
+        <item quantity="one">Last synced %d hour ago</item>
+        <item quantity="many">Last synced %d hours ago</item>
+        <item quantity="other">Last synced %d hours ago</item>
+    </plurals>
+    <string name="sync_failure_message_never_synced">Check your connection</string>
+    <string name="sync_failure_retry_action">Retry</string>
+    <string name="sync_failure_retrying">Retrying…</string>
+    <string name="sync_failure_waiting_for_wifi">Waiting for Wi-Fi</string>
     <string name="notification_mark_as_read_action">Mark as read</string>
     <string name="settings_section_privacy">Privacy</string>
     <string name="settings_section_refresh">Refresh</string>

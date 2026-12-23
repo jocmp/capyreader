@@ -408,6 +408,7 @@ class ArticleScreenViewModelTest {
             appPreferences = appPreferences,
             application = application,
             notificationHelper = notificationHelper,
+            syncFailureNotifier = mockk(relaxed = true),
             ioDispatcher = testDispatcher,
             computeDispatcher = testDispatcher,
             syncFlushInterval = syncFlushInterval,
