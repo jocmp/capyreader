@@ -1,10 +1,7 @@
 package com.jocmp.capy.opml
 
-import com.jocmp.capy.accounts.local.placeholderTitle
+import com.jocmp.capy.Account
 import com.jocmp.capy.common.optionalURL
-import com.jocmp.capy.common.withIOContext
-import com.jocmp.capy.db.Database
-import com.jocmp.capy.persistence.TaggingRecords
 import java.io.InputStream
 import java.net.URL
 
@@ -12,45 +9,22 @@ import java.net.URL
  * Saves feeds and folders from the file alone. Articles and any details missing
  * from the file are filled in by the next refresh.
  */
-internal class OPMLImporter(private val database: Database) {
-    private val taggingRecords = TaggingRecords(database)
-
-    internal suspend fun import(inputStream: InputStream) = withIOContext {
+internal class OPMLImporter(private val account: Account) {
+    internal suspend fun import(inputStream: InputStream) {
         val entries = findEntries(OPMLHandler.parse(inputStream))
 
         require(entries.isNotEmpty()) { "No feeds found in OPML file" }
 
-        database.transaction {
-            entries.groupBy { it.url.toString() }.forEach { (feedURL, forms) ->
-                upsertFeed(feedURL = feedURL, forms = forms)
-
-                forms.flatMap { it.folderTitles }.distinct().forEach { folderTitle ->
-                    taggingRecords.upsert(
-                        id = "$feedURL:$folderTitle",
-                        feedID = feedURL,
-                        name = folderTitle,
-                    )
-                }
-            }
+        val feeds = entries.groupBy { it.url.toString() }.map { (feedURL, forms) ->
+            ImportedFeed(
+                feedURL = feedURL,
+                title = forms.map { it.title }.firstOrNull { it.isNotBlank() },
+                siteURL = forms.firstNotNullOfOrNull { it.siteURL }?.toString(),
+                folderTitles = forms.flatMap { it.folderTitles }.distinct(),
+            )
         }
-    }
 
-    private fun upsertFeed(feedURL: String, forms: List<AddFeedForm>) {
-        val existing = database.feedsQueries.find(feedURL).executeAsOneOrNull()
-        val title = forms.map { it.title }.firstOrNull { it.isNotBlank() }
-        val siteURL = forms.firstNotNullOfOrNull { it.siteURL }?.toString()
-
-        database.feedsQueries.upsert(
-            id = feedURL,
-            subscription_id = feedURL,
-            title = title ?: existing?.title ?: placeholderTitle(feedURL),
-            feed_url = feedURL,
-            site_url = existing?.site_url ?: siteURL,
-            favicon_url = null,
-            priority = null,
-            itunes_image_url = null,
-            read_later = false,
-        )
+        account.saveImportedFeeds(feeds)
     }
 
     private fun findEntries(outlines: List<Outline>): List<AddFeedForm> {
@@ -112,3 +86,10 @@ internal class OPMLImporter(private val database: Database) {
         val folderTitles: List<String> = emptyList()
     )
 }
+
+internal data class ImportedFeed(
+    val feedURL: String,
+    val title: String?,
+    val siteURL: String?,
+    val folderTitles: List<String>,
+)

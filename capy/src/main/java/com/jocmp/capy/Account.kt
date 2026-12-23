@@ -26,6 +26,7 @@ import com.jocmp.capy.common.transactionWithErrorHandling
 import com.jocmp.capy.common.withIOContext
 import com.jocmp.capy.db.Database
 import com.jocmp.capy.logging.CapyLog
+import com.jocmp.capy.opml.ImportedFeed
 import com.jocmp.capy.opml.OPMLImporter
 import com.jocmp.capy.persistence.ArticleRecords
 import com.jocmp.capy.persistence.EnclosureRecords
@@ -495,7 +496,27 @@ data class Account(
     suspend fun import(inputStream: InputStream) {
         check(source == Source.LOCAL) { "OPML import is only supported by local accounts" }
 
-        OPMLImporter(database).import(inputStream)
+        OPMLImporter(this).import(inputStream)
+    }
+
+    internal suspend fun saveImportedFeeds(feeds: List<ImportedFeed>) = withIOContext {
+        database.transaction {
+            feeds.forEach { feed ->
+                feedRecords.upsertImported(
+                    feedURL = feed.feedURL,
+                    title = feed.title,
+                    siteURL = feed.siteURL,
+                )
+
+                feed.folderTitles.forEach { folderTitle ->
+                    taggingRecords.upsert(
+                        id = "${feed.feedURL}:$folderTitle",
+                        feedID = feed.feedURL,
+                        name = folderTitle,
+                    )
+                }
+            }
+        }
     }
 
     suspend fun isFullContentEnabled(feedID: String): Boolean {

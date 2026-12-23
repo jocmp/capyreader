@@ -39,7 +39,7 @@ class OPMLImporterTest {
     fun `it imports feeds and folders`() = runTest {
         val inputStream = testFile("nested_import.xml").inputStream()
 
-        OPMLImporter(database).import(inputStream = inputStream)
+        OPMLImporter(account).import(inputStream = inputStream)
 
         val topLevelFeeds = account.feeds.first().map { it.title }.toSet()
         val newsFeeds = account.folders.first().first().feeds.map { it.title }.toSet()
@@ -55,7 +55,7 @@ class OPMLImporterTest {
     fun `it handles feeds nested in multiple folders`() = runTest {
         val inputStream = testFile("multiple_matching_feeds.xml").inputStream()
 
-        OPMLImporter(database).import(inputStream = inputStream)
+        OPMLImporter(account).import(inputStream = inputStream)
 
         val topLevelFeeds = account.feeds.first().map { it.title }.toSet()
         val folders = account.folders.first()
@@ -76,7 +76,7 @@ class OPMLImporterTest {
     fun `it handles invalid https URLs`() = runTest {
         val inputStream = testFile("newsblur.xml").inputStream()
 
-        OPMLImporter(database).import(inputStream = inputStream)
+        OPMLImporter(account).import(inputStream = inputStream)
 
         val topLevelFeeds = account.feeds.first().map { it.title }.toSet()
 
@@ -135,7 +135,7 @@ class OPMLImporterTest {
     private suspend fun importOutlines(outlines: String) {
         val opml = """<opml version="2.0"><body>$outlines</body></opml>"""
 
-        OPMLImporter(database).import(opml.byteInputStream())
+        OPMLImporter(account).import(opml.byteInputStream())
     }
 
     companion object {

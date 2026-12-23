@@ -8,6 +8,7 @@ import com.jocmp.capy.InMemoryDatabaseProvider
 import com.jocmp.capy.accounts.AddFeedResult
 import com.jocmp.capy.common.TimeHelpers
 import com.jocmp.capy.db.Database
+import com.jocmp.capy.fixtures.AccountFixture
 import com.jocmp.capy.fixtures.FeedFixture
 import com.jocmp.capy.logging.CapyLog
 import com.jocmp.capy.opml.OPMLImporter
@@ -30,6 +31,8 @@ import io.mockk.slot
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
 import org.junit.Before
+import org.junit.Rule
+import org.junit.rules.TemporaryFolder
 import org.junit.Test
 import java.net.URL
 import java.time.ZoneOffset
@@ -39,6 +42,10 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class LocalAccountDelegateTest {
+    @JvmField
+    @Rule
+    val folder = TemporaryFolder()
+
     private val accountID = "777"
     private val httpClient = mockk<OkHttpClient>()
     private lateinit var database: Database
@@ -392,7 +399,9 @@ class LocalAccountDelegateTest {
     private suspend fun importFeed(url: String, title: String, siteURL: String = "") {
         val opml = """<opml version="2.0"><body><outline title="$title" htmlUrl="$siteURL" xmlUrl="$url"/></body></opml>"""
 
-        OPMLImporter(database).import(opml.byteInputStream())
+        val account = AccountFixture.create(database = database, parentFolder = folder)
+
+        OPMLImporter(account).import(opml.byteInputStream())
     }
 
     @Test

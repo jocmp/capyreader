@@ -1,4 +1,4 @@
-package com.jocmp.capy.accounts.local
+package com.jocmp.capy.persistence
 
 import com.jocmp.capy.common.optionalURL
 
