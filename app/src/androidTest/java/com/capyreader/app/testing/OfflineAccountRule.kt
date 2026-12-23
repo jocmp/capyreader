@@ -16,9 +16,14 @@ import org.koin.core.context.unloadKoinModules
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
+/**
+ * @param stubDelegate Replaces syncing with [delegate]. Pass `false` to keep the real local
+ * account, in which case the test is responsible for serving its feeds, e.g. via MockWebServer.
+ */
 class OfflineAccountRule(
     private val filter: ArticleFilter = ArticleFilter.default(),
     private val markReadOnScroll: Boolean = false,
+    private val stubDelegate: Boolean = true,
 ) : ExternalResource() {
     lateinit var delegate: OfflineAccountDelegate
         private set
@@ -55,6 +60,10 @@ class OfflineAccountRule(
         val database = koin.get<Database>()
         val account = accountManager.findByID(id = accountID, database = database)!!
         account.preferences.lastRefreshedAt.set(nowUTC().toEpochSecond())
+
+        if (!stubDelegate) {
+            return
+        }
 
         delegate = OfflineAccountDelegate(database)
 
