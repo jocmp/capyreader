@@ -666,6 +666,62 @@ class MinifluxAccountDelegateTest {
     }
 
     @Test
+    fun refresh_movesFeedToNewCategory() = runTest {
+        val news = Category(id = 2, title = "News", user_id = 100)
+        stubRefresh(version = "2.3.1")
+        stubPagedEntryIDs(unread = emptyList())
+        stubChangedEntries()
+
+        delegate.refresh(ArticleFilter.default()).getOrThrow()
+        database.foldersQueries.upsert(name = "Tech", expanded = true)
+        assertEquals(expected = listOf("Tech"), actual = folderNames(arsTechnicaFeed))
+
+        coEvery { miniflux.feeds() }.returns(
+            Response.success(listOf(arsTechnicaFeed.copy(category = news), vergeFeed))
+        )
+        delegate.refresh(ArticleFilter.default()).getOrThrow()
+
+        assertEquals(expected = listOf("News"), actual = folderNames(arsTechnicaFeed))
+        assertEquals(expected = emptyList(), actual = database.foldersQueries.all().executeAsList().map { it.name })
+    }
+
+    @Test
+    fun refresh_removesTaggingWhenFeedHasNoCategory() = runTest {
+        stubRefresh(version = "2.3.1")
+        stubPagedEntryIDs(unread = emptyList())
+        stubChangedEntries()
+        delegate.refresh(ArticleFilter.default()).getOrThrow()
+
+        coEvery { miniflux.feeds() }.returns(
+            Response.success(listOf(arsTechnicaFeed.copy(category = null), vergeFeed))
+        )
+        delegate.refresh(ArticleFilter.default()).getOrThrow()
+
+        assertEquals(expected = emptyList(), actual = folderNames(arsTechnicaFeed))
+        assertEquals(expected = 2, actual = database.feedsQueries.all().executeAsList().size)
+    }
+
+    @Test
+    fun refresh_keepsTaggingsWhenFeedsAreUnavailable() = runTest {
+        stubRefresh(version = "2.3.1")
+        stubPagedEntryIDs(unread = emptyList())
+        stubChangedEntries()
+        delegate.refresh(ArticleFilter.default()).getOrThrow()
+
+        val unavailable = listOf<Response<List<Feed>>>(
+            Response.error(500, "".toResponseBody()),
+            Response.success(null),
+        )
+
+        unavailable.forEach { response ->
+            coEvery { miniflux.feeds() }.returns(response)
+            delegate.refresh(ArticleFilter.default())
+
+            assertEquals(expected = listOf("Tech"), actual = folderNames(arsTechnicaFeed))
+        }
+    }
+
+    @Test
     fun refresh_unauthorized() = runTest {
         coEvery { miniflux.feeds() }.returns(Response.error(401, "Unauthorized".toResponseBody()))
 
@@ -784,6 +840,18 @@ class MinifluxAccountDelegateTest {
         }.returns(Response.success(EntryResultSet(total = 2, entries = entries)))
     }
 
+    private fun stubChangedEntries() {
+        coEvery {
+            miniflux.entries(
+                limit = 250,
+                offset = 0,
+                order = "published_at",
+                direction = "desc",
+                changedAfter = any(),
+            )
+        }.returns(Response.success(EntryResultSet(total = 0, entries = emptyList())))
+    }
+
     private fun stubPagedEntryIDs(unread: List<Entry>) {
         coEvery { miniflux.entries(starred = true, limit = 250, order = "id", direction = "asc", afterEntryId = null) }.returns(
             Response.success(EntryResultSet(total = 0, entries = emptyList()))
@@ -792,6 +860,11 @@ class MinifluxAccountDelegateTest {
             Response.success(EntryResultSet(total = unread.size, entries = unread.map { it.copy(status = EntryStatus.UNREAD) }))
         )
     }
+
+    private fun folderNames(feed: Feed) =
+        database.feedsQueries.tagged().executeAsList()
+            .filter { it.id == feed.id.toString() }
+            .mapNotNull { it.name }
 
     private suspend fun assertUnread(vararg expected: Entry) {
         val records = ArticleRecords(database)
