@@ -260,6 +260,22 @@ class ArticleScreenViewModelTest {
     }
 
     @Test
+    fun `selectFolder falls back to all articles when the folder is gone`() = runTest {
+        coEvery { account.findFolder("Tech") } returns null
+        appPreferences.filter.set(
+            ArticleFilter.Feeds(feedID = "1", folderTitle = "Tech", feedStatus = ArticleStatus.UNREAD)
+        )
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.selectFolder("Tech")
+        val expected = ArticleFilter.Articles(articleStatus = ArticleStatus.UNREAD)
+        waitFor { viewModel.filter.value == expected }
+
+        assertEquals(expected, viewModel.filter.value)
+    }
+
+    @Test
     fun `selectStatus updates the filter without waiting on preferences`() = runTest {
         appPreferences.filter.set(ArticleFilter.Articles(articleStatus = ArticleStatus.STARRED))
 
