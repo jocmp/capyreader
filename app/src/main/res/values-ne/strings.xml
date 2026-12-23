@@ -140,7 +140,6 @@
     <string name="settings_panel_general_title">सामान्य</string>
     <string name="settings_panel_display_title">प्रदर्शन र रूप</string>
     <string name="settings_panel_notifications_title">सूचनाहरू</string>
-    <string name="opml_import_progress_content_text_start">आयात सुरु गर्दै</string>
     <string name="settings_import_progress_placeholder">सदस्यताहरू आयात गर्दै…</string>
     <string name="opml_import_toast_complete">आयात सम्पन्न भयो</string>
     <string name="opml_import_toast_failed">आयात असफल भयो</string>

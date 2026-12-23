@@ -84,6 +84,13 @@ updateItunesImage:
 UPDATE feeds SET
 itunes_image_url = :itunesImageURL WHERE feeds.id = :feedID;
 
+backfillDetails:
+UPDATE feeds SET
+title = CASE WHEN title = :placeholderTitle THEN COALESCE(:title, title) ELSE title END,
+site_url = COALESCE(:siteURL, site_url),
+favicon_url = COALESCE(favicon_url, :faviconURL)
+WHERE feeds.id = :feedID AND conditional_get_refreshed_at IS NULL;
+
 findConditionalGet:
 SELECT etag, last_modified, conditional_get_refreshed_at
 FROM feeds WHERE id = :feedID LIMIT 1;

@@ -52,9 +52,7 @@
     <string name="settings_section_refresh">Oppdater</string>
     <string name="opml_import_button_text">Importer fra fil</string>
     <string name="opml_export_button_text">Eksporter til OPML</string>
-    <string name="opml_import_progress_content_text_start">Starter import</string>
     <string name="settings_import_progress_placeholder">Importerer abonnementer…</string>
-    <string name="settings_import_progress">Importerer abonnementer %1$d av %2$d</string>
     <string name="opml_import_toast_complete">Import er ferdig</string>
     <string name="opml_import_toast_failed">Import feilet</string>
     <string name="theme_menu_label">Tema</string>

@@ -77,9 +77,7 @@
     <string name="settings_section_refresh">التحديث</string>
     <string name="opml_import_button_text">استيراد من ملف</string>
     <string name="opml_export_button_text">تصدير إلى OPML</string>
-    <string name="opml_import_progress_content_text_start">بدء الإستيراد</string>
     <string name="settings_import_progress_placeholder">جارٍ استيراد الاشتراكات…</string>
-    <string name="settings_import_progress">استيراد الإشتراكات %1$d من %2$d</string>
     <string name="opml_import_toast_complete">اكتمل الإستيراد</string>
     <string name="opml_import_toast_failed">فشل الإستيراد</string>
     <string name="settings_panel_display_title">العرض و المظهر</string>

@@ -1,39 +1,56 @@
 package com.jocmp.capy.opml
 
-import com.jocmp.capy.Account
+import com.jocmp.capy.accounts.local.placeholderTitle
 import com.jocmp.capy.common.optionalURL
+import com.jocmp.capy.common.withIOContext
+import com.jocmp.capy.db.Database
+import com.jocmp.capy.persistence.TaggingRecords
 import java.io.InputStream
 import java.net.URL
 
-internal class OPMLImporter(private val account: Account) {
-    internal suspend fun import(
-        onProgress: (progress: ImportProgress) -> Unit = {},
-        inputStream: InputStream,
-    ) {
-        var counter = 0
-        val outlines = OPMLHandler.parse(inputStream)
+/**
+ * Saves feeds and folders from the file alone. Articles and any details missing
+ * from the file are filled in by the next refresh.
+ */
+internal class OPMLImporter(private val database: Database) {
+    private val taggingRecords = TaggingRecords(database)
 
-        val entries = findEntries(outlines)
+    internal suspend fun import(inputStream: InputStream) = withIOContext {
+        val entries = findEntries(OPMLHandler.parse(inputStream))
 
-        val groupedForms = entries.groupBy { it.url.toString() }.toMap()
-        val size = groupedForms.size
+        require(entries.isNotEmpty()) { "No feeds found in OPML file" }
 
-        onProgress(ImportProgress(currentCount = 0, total = size))
+        database.transaction {
+            entries.groupBy { it.url.toString() }.forEach { (feedURL, forms) ->
+                upsertFeed(feedURL = feedURL, forms = forms)
 
-        groupedForms.forEach { (feedURL, forms) ->
-            val folderTitles = forms.flatMap { it.folderTitles }.distinct()
-            val title = forms.first().title
-
-            account.addFeed(url = feedURL, title = title, folderTitles = folderTitles)
-            counter += 1
-
-            onProgress(
-                ImportProgress(
-                    currentCount = counter,
-                    total = size,
-                )
-            )
+                forms.flatMap { it.folderTitles }.distinct().forEach { folderTitle ->
+                    taggingRecords.upsert(
+                        id = "$feedURL:$folderTitle",
+                        feedID = feedURL,
+                        name = folderTitle,
+                    )
+                }
+            }
         }
+    }
+
+    private fun upsertFeed(feedURL: String, forms: List<AddFeedForm>) {
+        val existing = database.feedsQueries.find(feedURL).executeAsOneOrNull()
+        val title = forms.map { it.title }.firstOrNull { it.isNotBlank() }
+        val siteURL = forms.firstNotNullOfOrNull { it.siteURL }?.toString()
+
+        database.feedsQueries.upsert(
+            id = feedURL,
+            subscription_id = feedURL,
+            title = title ?: existing?.title ?: placeholderTitle(feedURL),
+            feed_url = feedURL,
+            site_url = existing?.site_url ?: siteURL,
+            favicon_url = null,
+            priority = null,
+            itunes_image_url = null,
+            read_later = false,
+        )
     }
 
     private fun findEntries(outlines: List<Outline>): List<AddFeedForm> {
@@ -48,7 +65,8 @@ internal class OPMLImporter(private val account: Account) {
                     feedEntries.add(
                         AddFeedForm(
                             url = xmlURL,
-                            title = feed.title.orEmpty()
+                            title = feed.title.orEmpty(),
+                            siteURL = optionalURL(feed.htmlUrl),
                         )
                     )
                 }
@@ -63,6 +81,7 @@ internal class OPMLImporter(private val account: Account) {
                             AddFeedForm(
                                 url = xmlURL,
                                 title = it.title.orEmpty(),
+                                siteURL = optionalURL(it.htmlUrl),
                                 folderTitles = folderTitle(outline.title)
                             )
                         )
@@ -92,12 +111,4 @@ internal class OPMLImporter(private val account: Account) {
         val siteURL: URL? = null,
         val folderTitles: List<String> = emptyList()
     )
-}
-
-data class ImportProgress(
-    val currentCount: Int = 0,
-    val total: Int = 0,
-) {
-    val percent: Float
-        get() = (currentCount.toFloat() / total.toFloat()).coerceIn(0f, 1f)
 }

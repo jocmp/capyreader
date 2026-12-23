@@ -111,9 +111,7 @@
     <string name="settings_section_refresh">Оновлення</string>
     <string name="opml_import_button_text">Імпорт із файлу</string>
     <string name="opml_export_button_text">Експорт до OPML</string>
-    <string name="opml_import_progress_content_text_start">Початок імпорту</string>
     <string name="settings_import_progress_placeholder">Імпорт підписок…</string>
-    <string name="settings_import_progress">Імпорт підписок: %1$d/%2$d</string>
     <string name="opml_import_toast_complete">Імпорт завершено</string>
     <string name="opml_import_toast_failed">Не вдалось імпортувати</string>
     <string name="theme_menu_label">Тема</string>

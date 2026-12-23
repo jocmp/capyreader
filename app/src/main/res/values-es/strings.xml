@@ -83,9 +83,7 @@
     <string name="settings_section_refresh">Refrescar</string>
     <string name="opml_import_button_text">Importar desde un archivo</string>
     <string name="opml_export_button_text">Exportar a OPML</string>
-    <string name="opml_import_progress_content_text_start">Iniciando la importación</string>
     <string name="settings_import_progress_placeholder">Importando suscripciones…</string>
-    <string name="settings_import_progress">Importando suscripciones %1$d de %2$d</string>
     <string name="opml_import_toast_complete">Importación finalizada</string>
     <string name="opml_import_toast_failed">Importación fallida</string>
     <string name="settings_panel_display_title">Visualización y aspecto</string>

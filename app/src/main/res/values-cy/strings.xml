@@ -74,9 +74,7 @@
     <string name="settings_section_privacy">Preifatrwydd</string>
     <string name="settings_section_refresh">Adnewyddu</string>
     <string name="opml_import_button_text">Mewnforio o ffeil</string>
-    <string name="opml_import_progress_content_text_start">Yn dechrau\'r mewnforio</string>
     <string name="settings_import_progress_placeholder">Yn mewnforio\'r tanysgrifiadau…</string>
-    <string name="settings_import_progress">Yn mewnforio\'r tanysgrifiadau %1$d o %2$d</string>
     <string name="opml_import_toast_complete">Wedi cwblhau\'r mewnforio</string>
     <string name="opml_import_toast_failed">Wedi methu mewnforio</string>
     <string name="theme_menu_label">Thema</string>

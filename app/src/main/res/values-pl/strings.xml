@@ -151,7 +151,6 @@
     <string name="add_account_feedbin_signup_link_text">Utwórz konto.</string>
     <string name="add_account_freshrss_signup_link_text">Dowiedz się więcej.</string>
     <string name="notifications_channel_title_opml_import">Importowanie subskrypcji</string>
-    <string name="opml_import_progress_content_text_start">Rozpoczynanie importu</string>
     <string name="opml_import_button_text">Importuj z pliku</string>
     <string name="opml_export_button_text">Eksportuj do OPML</string>
     <string name="settings_option_in_app_browser">Użyj wbudowanej przeglądarki</string>
@@ -186,7 +185,6 @@
     <string name="mark_all_read_dialog_description">Oznaczyć wszystkie artykuły jako przeczytane?</string>
     <string name="unauthorized_dialog_description">Wystąpił błąd podczas łączenia się z twoim kontem. Prosimy zalogować się ponownie.</string>
     <string name="add_account_feedbin_signup_prompt">Nie posiadasz konta Feedbin?</string>
-    <string name="settings_import_progress">Importowanie subskrypcji, %1$d z %2$d</string>
     <string name="article_byline">%1$s o %2$s autorstwa %3$s</string>
     <string name="add_account_freshrss_signup_prompt">Nie posiadasz instancji FreshRSS?</string>
     <string name="article_actions_copy_link">Kopiuj link</string>

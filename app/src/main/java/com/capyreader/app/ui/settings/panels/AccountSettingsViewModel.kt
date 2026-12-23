@@ -13,12 +13,9 @@ import androidx.work.WorkManager
 import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.preferences.EInkDevice
 import com.capyreader.app.transfers.OPMLImportWorker
-import com.capyreader.app.transfers.OPMLImportWorker.Companion.PROGRESS_CURRENT_COUNT
-import com.capyreader.app.transfers.OPMLImportWorker.Companion.PROGRESS_TOTAL
 import com.jocmp.capy.Account
 import com.jocmp.capy.AccountManager
 import com.jocmp.capy.accounts.Source
-import com.jocmp.capy.opml.ImportProgress
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -32,7 +29,7 @@ class AccountSettingsViewModel(
 ) : AndroidViewModel(application) {
     val accountSource: Source = account.source
 
-    var importProgress by mutableStateOf<ImportProgress?>(null)
+    var isImporting by mutableStateOf(false)
         private set
 
     val accountURL = account.preferences.url.get()
@@ -59,17 +56,7 @@ class AccountSettingsViewModel(
             WorkManager.getInstance(applicationContext)
                 .getWorkInfoByIdFlow(requestID)
                 .collect { workInfo: WorkInfo? ->
-                    if (workInfo == null || workInfo.state.isFinished) {
-                        importProgress = null
-                    } else {
-                        val currentCount = workInfo.progress.getInt(PROGRESS_CURRENT_COUNT, 0)
-                        val total = workInfo.progress.getInt(PROGRESS_TOTAL, 0)
-
-                        importProgress = ImportProgress(
-                            currentCount = currentCount,
-                            total = total
-                        )
-                    }
+                    isImporting = workInfo != null && !workInfo.state.isFinished
                 }
         }
     }

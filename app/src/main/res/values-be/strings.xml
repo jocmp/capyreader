@@ -114,9 +114,7 @@
     <string name="settings_refresh_on_wifi_only">Абнаўляць толькі праз Wi-Fi</string>
     <string name="opml_import_button_text">Імпарт з файла</string>
     <string name="opml_export_button_text">Экспарт у OPML</string>
-    <string name="opml_import_progress_content_text_start">Пачатак імпарту</string>
     <string name="settings_import_progress_placeholder">Імпарт падпісак…</string>
-    <string name="settings_import_progress">Імпарт падпісак: %1$d з %2$d</string>
     <string name="opml_import_toast_complete">Імпарт завершаны</string>
     <string name="opml_import_toast_failed">Памылка імпарту</string>
     <string name="theme_mode_dark">Цёмная</string>

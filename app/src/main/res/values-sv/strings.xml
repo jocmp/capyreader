@@ -94,7 +94,6 @@
     <string name="settings_section_privacy">Integritet</string>
     <string name="settings_section_refresh">Senast uppdaterad</string>
     <string name="opml_export_button_text">Exportera till OPML</string>
-    <string name="opml_import_progress_content_text_start">Påbörjar import</string>
     <string name="settings_import_progress_placeholder">Importerar prenumerationer…</string>
     <string name="opml_import_toast_complete">Import klar</string>
     <string name="theme_menu_label">Utseende</string>
@@ -108,7 +107,6 @@
     <string name="add_account_freshrss_signup_prompt">Har du ingen FreshRSS instans?</string>
     <string name="add_account_feedbin_signup_prompt">Har du inget Feedbin konto?</string>
     <string name="opml_import_button_text">Importera från fil</string>
-    <string name="settings_import_progress">Importerar prenumerationer %1$d av %2$d</string>
     <string name="edit_feed_folders">Etiketter</string>
     <string name="opml_import_notification_cancel">Avbryt</string>
     <string name="image_preview_menu_option_none">Ingen</string>

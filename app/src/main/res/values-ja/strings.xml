@@ -104,9 +104,7 @@
     <string name="settings_section_refresh">更新</string>
     <string name="opml_import_button_text">ファイルからインポート</string>
     <string name="opml_export_button_text">OPML にエクスポート</string>
-    <string name="opml_import_progress_content_text_start">インポートの開始</string>
     <string name="settings_import_progress_placeholder">購読をインポートしています…</string>
-    <string name="settings_import_progress">%1$d 個目の購読をインポート中 (全 %2$d 個)</string>
     <string name="opml_import_toast_complete">インポートが完了しました</string>
     <string name="opml_import_toast_failed">インポートに失敗しました</string>
     <string name="theme_menu_label">テーマ</string>

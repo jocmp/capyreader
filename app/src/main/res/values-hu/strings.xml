@@ -103,9 +103,7 @@
     <string name="settings_section_refresh">Frissítés</string>
     <string name="opml_import_button_text">Importálás fájlból</string>
     <string name="opml_export_button_text">Exportálás OPML-be</string>
-    <string name="opml_import_progress_content_text_start">Importálás elindítása</string>
     <string name="settings_import_progress_placeholder">Feliratkozások importálása…</string>
-    <string name="settings_import_progress">Feliratkozások importálása: %1$d / %2$d</string>
     <string name="opml_import_toast_complete">Importálás befejezve</string>
     <string name="opml_import_toast_failed">Importálás sikertelen</string>
     <string name="theme_menu_label">Téma</string>

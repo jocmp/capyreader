@@ -119,8 +119,6 @@
     <string name="settings_remove_account_message_local">Bist du sicher, dass du dieses Benutzerkonto löschen möchtest? Dies kann nicht rückgängig gemacht werden.</string>
     <string name="opml_export_button_text">Als OPML exportieren</string>
     <string name="settings_section_privacy">Privatsphäre</string>
-    <string name="opml_import_progress_content_text_start">Import starten</string>
-    <string name="settings_import_progress">Abonnement %1$d von %2$d wird importiert</string>
     <string name="settings_section_refresh">Aktualisieren</string>
     <string name="opml_import_button_text">Aus Datei importieren</string>
     <string name="settings_import_progress_placeholder">Abonnements werden importiert …</string>

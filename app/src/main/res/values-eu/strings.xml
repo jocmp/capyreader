@@ -130,7 +130,6 @@
     <string name="settings_section_refresh">Azken eguneraketa</string>
     <string name="opml_import_button_text">Inportatu fitxategitik</string>
     <string name="opml_export_button_text">Esportatu OPML-ra</string>
-    <string name="opml_import_progress_content_text_start">Inportazioa hasten</string>
     <string name="settings_import_progress_placeholder">Harpidetzak inportatzen…</string>
     <string name="opml_import_toast_complete">Inportazioa bukatu da</string>
     <string name="opml_import_toast_failed">Inportazioak utz egin du</string>
@@ -286,7 +285,6 @@
     <string name="article_list_row_swipe_toggle_starred">Aktibatu edo desaktibatu gogoak</string>
     <string name="settings_gestures_list_back_navigation_navigate_to_parent">Nabigatu gurasora</string>
     <string name="article_actions_open_menu">Ireki artikuluaren ekintzak</string>
-    <string name="settings_import_progress">Harpidetzak inportatzen: %2$d(e)tik %1$d</string>
     <string name="theme_newsprint">Egunkari-papera</string>
     <string name="settings_option_full_content_title">Eduki osoa finkatua</string>
     <string name="settings_option_auto_delete_articles_subtitle">Ezabatu 3 hilabete baino zaharragoak diren irakurritako eta izarrik ez dituzun artikuluak</string>

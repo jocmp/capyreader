@@ -5,7 +5,6 @@
     <string name="add_account_title">Добавяне на профил</string>
     <string name="transfers_export_subscriptions">Изнасяне на абонаменти</string>
     <string name="opml_import_button_text">Внасяне от файл</string>
-    <string name="settings_import_progress">Внасяне на абонаменти %1$d от %2$d</string>
     <string name="account_source_feedbin">Feedbin</string>
     <string name="account_source_local">Локален</string>
     <string name="edit_feed_folders">Етикети</string>
@@ -102,7 +101,6 @@
     <string name="settings_section_privacy">Поверителност</string>
     <string name="settings_section_refresh">Опресняване</string>
     <string name="opml_export_button_text">Изнасяне в OPML</string>
-    <string name="opml_import_progress_content_text_start">Внасянето започва</string>
     <string name="settings_import_progress_placeholder">Внасяне на абонаменти…</string>
     <string name="opml_import_toast_complete">Внасянето е завършено</string>
     <string name="opml_import_toast_failed">Внасянето е неуспешно</string>

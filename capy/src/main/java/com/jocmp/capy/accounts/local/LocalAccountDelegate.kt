@@ -9,6 +9,7 @@ import com.jocmp.capy.accounts.FeedOption
 import com.jocmp.capy.common.ContentFormatter
 import com.jocmp.capy.common.TimeHelpers.nowUTC
 import com.jocmp.capy.common.TimeHelpers.published
+import com.jocmp.capy.common.optionalURL
 import com.jocmp.capy.common.transactionWithErrorHandling
 import com.jocmp.capy.db.Database
 import com.jocmp.capy.logging.CapyLog
@@ -18,6 +19,7 @@ import com.jocmp.capy.persistence.FeedRecords
 import com.jocmp.capy.persistence.TaggingRecords
 import com.jocmp.feedfinder.DefaultFeedFinder
 import com.jocmp.feedfinder.FeedFinder
+import com.jocmp.rssparser.model.RssChannel
 import com.jocmp.rssparser.model.RssItem
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.firstOrNull
@@ -254,7 +256,11 @@ internal class LocalAccountDelegate(
                 )
             }
 
-            saveArticles(channel.items, cutoffDate = cutoffDate, feed = feed)
+            saveArticles(
+                channel.items,
+                cutoffDate = cutoffDate,
+                feed = backfillDetails(feed, channel = channel),
+            )
 
             feedRecords.updateConditionalGet(
                 feedID = feed.id,
@@ -266,6 +272,22 @@ internal class LocalAccountDelegate(
         } catch (e: Throwable) {
             CapyLog.error("refresh", e)
         }
+    }
+
+    /**
+     * Imported feeds start with only what was in the OPML file. This only applies to
+     * a feed's first successful refresh so that later edits are never overwritten.
+     */
+    private suspend fun backfillDetails(feed: Feed, channel: RssChannel): Feed {
+        database.feedsQueries.backfillDetails(
+            placeholderTitle = placeholderTitle(feed.feedURL),
+            title = channel.title?.ifBlank { null },
+            siteURL = optionalURL(channel.link)?.toString(),
+            faviconURL = optionalURL(channel.image?.url)?.toString(),
+            feedID = feed.id,
+        )
+
+        return feedRecords.find(feed.id) ?: feed
     }
 
     private fun saveArticles(
