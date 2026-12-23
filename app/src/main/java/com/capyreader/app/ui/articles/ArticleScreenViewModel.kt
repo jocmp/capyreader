@@ -62,6 +62,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import java.time.OffsetDateTime
@@ -329,6 +330,9 @@ class ArticleScreenViewModel(
     }
 
 
+    val serverUnreachable = syncFailureNotifier.serverUnreachable
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
     val showUnauthorizedMessage: Boolean
         get() = _showUnauthorizedMessage == UnauthorizedMessageState.SHOW
 
@@ -545,6 +549,8 @@ class ArticleScreenViewModel(
             account.refresh(filter).onSuccess {
                 syncFailureNotifier.clear()
             }.onFailure { throwable ->
+                syncFailureNotifier.onForegroundFailure(throwable)
+
                 if (throwable is UnauthorizedError && _showUnauthorizedMessage == UnauthorizedMessageState.HIDE) {
                     _showUnauthorizedMessage = UnauthorizedMessageState.SHOW
                 }

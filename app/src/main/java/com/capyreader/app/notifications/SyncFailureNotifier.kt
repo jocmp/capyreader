@@ -11,7 +11,7 @@ import androidx.core.app.NotificationManagerCompat
 import com.capyreader.app.MainActivity
 import com.capyreader.app.R
 import com.capyreader.app.common.hasValidatedNetwork
-import com.capyreader.app.common.titleKey
+import com.capyreader.app.common.unreachableTitle
 import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.refresher.RefreshInterval
 import com.capyreader.app.refresher.RetryRefreshReceiver
@@ -21,9 +21,16 @@ import com.jocmp.capy.accounts.Source
 import com.jocmp.capy.common.TimeHelpers
 import com.jocmp.capy.common.isServerResponse
 import com.jocmp.capy.common.isServerUnreachable
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import java.util.concurrent.TimeUnit
 
-/** Notifies once per outage when background refreshes can't reach the account's server. */
+/**
+ * Tracks whether the account's server can be reached, and notifies once per outage when background
+ * refreshes can't reach it.
+ */
 class SyncFailureNotifier(
     private val account: Account,
     private val appPreferences: AppPreferences,
@@ -31,17 +38,16 @@ class SyncFailureNotifier(
 ) {
     private val preferences = account.preferences
 
-    fun onFailure(error: Throwable, now: Long = TimeHelpers.nowUTC().toEpochSecond()) {
-        if (error.isServerResponse) {
-            clear()
-            return
-        }
+    private val foregroundFailure = MutableStateFlow(false)
 
-        if (
-            account.source == Source.LOCAL ||
-            !error.isServerUnreachable ||
-            !applicationContext.hasValidatedNetwork()
-        ) {
+    /** A foreground failure isn't saved, since it may be long over by the next launch. */
+    val serverUnreachable: Flow<Boolean> = combine(
+        preferences.serverUnreachable.changes(),
+        foregroundFailure,
+    ) { outage, failure -> outage || failure }
+
+    fun onFailure(error: Throwable, now: Long = TimeHelpers.nowUTC().toEpochSecond()) {
+        if (!checkUnreachable(error)) {
             return
         }
 
@@ -56,16 +62,31 @@ class SyncFailureNotifier(
             if (isShowing) {
                 show(now = now)
             }
-        } else if (isOutage(attempts, now) && notificationManager.areNotificationsEnabled()) {
-            show(now = now)
-            preferences.unreachableNotified.set(true)
+        } else if (isOutage(attempts, now)) {
+            preferences.serverUnreachable.set(true)
+
+            if (notificationManager.areNotificationsEnabled()) {
+                show(now = now)
+                preferences.unreachableNotified.set(true)
+            }
         }
+    }
+
+    /** The user is waiting on this refresh, so a single failure is enough to show in the app. */
+    fun onForegroundFailure(error: Throwable) {
+        if (error is CancellationException) {
+            return
+        }
+
+        foregroundFailure.value = checkUnreachable(error)
     }
 
     fun clear() {
         preferences.unreachableSince.delete()
         preferences.unreachableAttempts.delete()
         preferences.unreachableNotified.delete()
+        preferences.serverUnreachable.delete()
+        foregroundFailure.value = false
         cancel()
     }
 
@@ -95,6 +116,17 @@ class SyncFailureNotifier(
         } else {
             cancel()
         }
+    }
+
+    private fun checkUnreachable(error: Throwable): Boolean {
+        if (error.isServerResponse) {
+            clear()
+            return false
+        }
+
+        return account.source != Source.LOCAL &&
+            error.isServerUnreachable &&
+            applicationContext.hasValidatedNetwork()
     }
 
     /** Attempts matter too, since the elapsed time can include hours spent offline. */
@@ -135,15 +167,9 @@ class SyncFailureNotifier(
         )
     }
 
-    private fun title(): String {
-        val sourceTitle = applicationContext.getString(account.source.titleKey)
-
-        return applicationContext.getString(R.string.sync_failure_title, sourceTitle)
-    }
-
     private fun builder() =
         NotificationCompat.Builder(applicationContext, Notifications.SYNC_FAILURE.channelID)
-            .setContentTitle(title())
+            .setContentTitle(account.source.unreachableTitle(applicationContext))
             .setSmallIcon(R.drawable.capy_icon_small)
             .setContentIntent(openAppIntent())
             .setOnlyAlertOnce(true)

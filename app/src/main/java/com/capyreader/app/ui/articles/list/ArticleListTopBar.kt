@@ -1,6 +1,7 @@
 package com.capyreader.app.ui.articles.list
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -10,9 +11,11 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarDefaults.pinnedScrollBehavior
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.capyreader.app.R
+import com.capyreader.app.common.unreachableTitle
 import com.capyreader.app.ui.articles.FilterActionMenu
 import com.capyreader.app.ui.articles.FilterAppBarTitle
 import com.capyreader.app.ui.articles.listPaneInsets
@@ -37,6 +40,8 @@ fun ArticleListTopBar(
     savedSearches: List<SavedSearch>,
     folders: List<Folder>,
     source: Source,
+    serverUnreachable: Boolean = false,
+    onSelectServerUnreachable: () -> Unit = {},
 ) {
     // Search runs in its own full-surface overlay (see SearchView), so the list top bar only needs
     // to launch it; the active-search field/back-arrow used to live here.
@@ -70,6 +75,16 @@ fun ArticleListTopBar(
                 onRequestSearch = { search.start() },
                 hideSearchIcon = false,
                 source = source,
+                leadingAction = {
+                    if (serverUnreachable) {
+                        IconButton(onClick = onSelectServerUnreachable) {
+                            Icon(
+                                imageVector = Icons.Rounded.CloudOff,
+                                contentDescription = source.unreachableTitle(LocalContext.current)
+                            )
+                        }
+                    }
+                },
             )
         }
     )
@@ -91,6 +106,7 @@ private fun FeedListTopBarPreview() {
         feeds = listOf(),
         savedSearches = emptyList(),
         folders = emptyList(),
-        source = Source.LOCAL,
+        source = Source.MINIFLUX,
+        serverUnreachable = true,
     )
 }
