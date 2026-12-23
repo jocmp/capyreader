@@ -79,6 +79,22 @@ class LinearTextBuilder : Appendable {
     }
 
     /**
+     * Moves to a new line unless there is no text yet or it already ends with one.
+     *
+     * @param trimWhitespace - replace a trailing space with the new line
+     */
+    fun startNewLine(trimWhitespace: Boolean) {
+        if (text.isEmpty() || text.last() == '\n') {
+            return
+        }
+
+        if (trimWhitespace && endsWithWhitespace) {
+            text.setLength(text.length - 1)
+        }
+        append('\n')
+    }
+
+    /**
      * Applies the given [LinearTextAnnotationData] to any appended text until a corresponding [pop] is called.
      *
      * @return the index of the pushed annotation

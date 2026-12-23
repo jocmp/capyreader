@@ -2,6 +2,7 @@ package com.jocmp.mallet
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -392,6 +393,109 @@ class MalletTest {
             ),
             result[0],
         )
+    }
+
+    @Test
+    fun `bookmark card figure without an image keeps its linked text`() {
+        val html = """<figure class="kg-card kg-bookmark-card"><a class="kg-bookmark-container" href="/one"><div class="kg-bookmark-content"><div class="kg-bookmark-title">First</div><small><div class="kg-bookmark-description">Preview</div></small></div></a></figure><figure><a href="/two"><div><div>Second</div></div></a><figcaption>Caption</figcaption></figure><p>After</p>"""
+
+        val result = Mallet.flatten(html, baseUrl).getOrThrow().elements
+
+        assertEquals(
+            listOf(
+                LinearText(ids = emptySet(), "First\nPreview", LinearTextBlockStyle.TEXT, LinearTextAnnotation(LinearTextAnnotationLink("$baseUrl/one"), 0, 12)),
+                LinearText(ids = emptySet(), "Second\nCaption", LinearTextBlockStyle.TEXT, LinearTextAnnotation(LinearTextAnnotationLink("$baseUrl/two"), 0, 6)),
+                LinearText(ids = emptySet(), "After", LinearTextBlockStyle.TEXT),
+            ),
+            result,
+        )
+    }
+
+    @Test
+    fun `bookmark card figure with a thumbnail keeps its text as the caption`() {
+        val html = """<figure><a href="/one"><div><div>First</div> <div>Preview</div></div><div><img src="/preview.jpg"></div></a></figure>"""
+
+        val image = assertIs<LinearImage>(Mallet.flatten(html, baseUrl).getOrThrow().elements.single())
+
+        assertEquals("$baseUrl/preview.jpg", image.sources.single().imgUri)
+        assertEquals("First\nPreview", image.caption?.text)
+    }
+
+    @Test
+    fun `figure without an image keeps its table`() {
+        val html = """<figure class="wp-block-table"><table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table><figcaption>Caption</figcaption></figure>"""
+
+        val result = Mallet.flatten(html, baseUrl).getOrThrow().elements
+
+        assertEquals(2, result.size, "Expected a table and its caption: $result")
+        assertIs<LinearTable>(result[0])
+        assertEquals("Caption", assertIs<LinearText>(result[1]).text)
+    }
+
+    @Test
+    fun `figure without an image keeps its quote`() {
+        val html = """<figure class="wp-block-pullquote"><blockquote><p>Quote</p></blockquote></figure>"""
+
+        val quote = assertIs<LinearBlockQuote>(Mallet.flatten(html, baseUrl).getOrThrow().elements.single())
+
+        assertEquals("Quote", assertIs<LinearText>(quote.content.single()).text)
+    }
+
+    @Test
+    fun `figure without an image keeps its code block intact`() {
+        val html = "<figure><pre><code><div>val a = 1\n</div><div>  val b = 2</div></code></pre><figcaption>Listing</figcaption></figure>"
+
+        val result = Mallet.flatten(html, baseUrl).getOrThrow().elements.map { assertIs<LinearText>(it) }
+
+        assertEquals(listOf("val a = 1\n  val b = 2", "Listing"), result.map { it.text })
+        assertEquals(LinearTextBlockStyle.CODE_BLOCK, result.first().blockStyle)
+    }
+
+    @Test
+    fun `figure without an image keeps its video`() {
+        val html = """<figure class="wp-block-video"><video src="https://example.com/a.mp4"></video></figure>"""
+
+        val video = assertIs<LinearVideo>(Mallet.flatten(html, baseUrl).getOrThrow().elements.single())
+
+        assertEquals("https://example.com/a.mp4", video.sources.single().uri)
+    }
+
+    @Test
+    fun `figure code block breaks between line divs`() {
+        val html = "<figure><pre><code><div>if (a) {</div><div>  b()</div><div>}</div></code></pre></figure>"
+
+        val code = assertIs<LinearText>(Mallet.flatten(html, baseUrl).getOrThrow().elements.single())
+
+        assertEquals("if (a) {\n  b()\n}", code.text)
+    }
+
+    @Test
+    fun `figure without an image keeps its blocks and media in order`() {
+        val html = """<figure><figcaption>Caption</figcaption><a href="/x">Body</a><section>First</section><section>Second</section><video src="https://example.com/a.mp4"></video><p>Last</p></figure>"""
+
+        val result = Mallet.flatten(html, baseUrl).getOrThrow().elements
+
+        assertEquals("Caption\nBody\nFirst\nSecond", assertIs<LinearText>(result[0]).text)
+        assertIs<LinearVideo>(result[1])
+        assertEquals("Last", assertIs<LinearText>(result[2]).text)
+    }
+
+    @Test
+    fun `figure is dropped when nothing but its caption can be shown`() {
+        listOf(
+            "",
+            "<svg><style>.a{fill:red}</style><title>chart</title><text>20</text></svg>",
+            "<audio controls></audio>",
+            "<video></video>",
+            """<div style="display:none">Hidden</div>""",
+            """<img data-lazy-src="/x.jpg"><span class="credit">Agency</span>""",
+        ).forEach { content ->
+            val html = "<p>Before</p><figure>$content<div><figcaption>Photo credit</figcaption></div></figure><p>After</p>"
+
+            val result = Mallet.flatten(html, baseUrl).getOrThrow().elements
+
+            assertEquals(listOf("Before", "After"), result.map { assertIs<LinearText>(it).text }, "For $content")
+        }
     }
 
     @Test

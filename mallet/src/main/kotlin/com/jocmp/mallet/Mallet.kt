@@ -445,11 +445,13 @@ private class Flattening {
                         "figcaption" -> {
                             // If not inside figure then FullTextParsing just failed
                             if (element.parent()?.tagName() == "figure") {
+                                startNewLine(blockStyle)
                                 linearizeChildren(
                                     nodes = element.childNodes(),
                                     blockStyle = blockStyle,
                                     baseUrl = baseUrl,
                                 )
+                                startNewLine(blockStyle)
                             }
                         }
 
@@ -495,6 +497,14 @@ private class Flattening {
                                             link = link,
                                         ),
                                     )
+                                } else if (element.hasContentWithoutImage()) {
+                                    asElement(blockStyle) {
+                                        linearizeChildren(
+                                            element.childNodes(),
+                                            blockStyle = it,
+                                            baseUrl = baseUrl,
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -662,6 +672,8 @@ private class Flattening {
                         }
 
                         "audio" -> {
+                            finalizeAndAddCurrentElement(blockStyle)
+
                             val sources =
                                 element
                                     .getElementsByTag("source")
@@ -687,6 +699,8 @@ private class Flattening {
                         }
 
                         "video" -> {
+                            finalizeAndAddCurrentElement(blockStyle)
+
                             val width = element.attr("width").toIntOrNull()
                             val height = element.attr("height").toIntOrNull()
                             val poster = element.attr("abs:poster").ifBlank { null }
@@ -712,12 +726,20 @@ private class Flattening {
                             }
                         }
 
+                        "svg" -> {
+                            // Not supported. Its text only makes sense as part of the drawing.
+                        }
+
                         else -> {
+                            val isFigureBlock = element.isBlock && element.closest("figure") != null
+
+                            if (isFigureBlock) startNewLine(blockStyle)
                             linearizeChildren(
                                 nodes = element.childNodes(),
                                 blockStyle = blockStyle,
                                 baseUrl = baseUrl,
                             )
+                            if (isFigureBlock) startNewLine(blockStyle)
                         }
                     }
                 }
@@ -806,6 +828,11 @@ private class Flattening {
             addLimited(linearTextBuilder.toLinearText(blockStyle = blockStyle))
             linearTextBuilder.clearKeepingSpans()
         }
+    }
+
+    // Breaks the line without splitting the element, since an image caption only keeps its first one
+    private fun startNewLine(blockStyle: LinearTextBlockStyle) {
+        linearTextBuilder.startNewLine(trimWhitespace = blockStyle.shouldSoftWrap)
     }
 
     private inline fun <R : Any> ListBuilderScope<LinearElement>.asElement(
@@ -1005,6 +1032,19 @@ private class Flattening {
         } catch (_: Throwable) {
         }
         return result
+    }
+
+    // When an image can't be found, any text left in its figure is a caption or credit
+    private fun Element.hasContentWithoutImage(): Boolean {
+        if (selectFirst("img") != null) {
+            return false
+        }
+
+        val content = clone()
+        content.select("figcaption, svg").remove()
+        content.select("[style]").filter { isHiddenByCSS(it) }.forEach { it.remove() }
+
+        return content.hasText() || content.selectFirst("audio source[src], video[src], video source[src]") != null
     }
 
     private fun Element.descendantImageCandidates(baseUrl: String): List<LinearImageSource>? {
