@@ -8,11 +8,19 @@ val LocalPageTurnKeys = staticCompositionLocalOf { PageTurnKeys() }
 
 class PageTurnKeys {
     private val handlers = mutableListOf<(PageDirection) -> Unit>()
+    private val pauses = mutableListOf<Any>()
 
     fun register(handler: (PageDirection) -> Unit): () -> Unit {
         handlers.add(handler)
 
         return { handlers.remove(handler) }
+    }
+
+    fun pause(): () -> Unit {
+        val pause = Any()
+        pauses.add(pause)
+
+        return { pauses.remove(pause) }
     }
 
     fun interceptKey(event: KeyEvent): Boolean {
@@ -26,7 +34,7 @@ class PageTurnKeys {
     private fun dispatch(event: KeyEvent, direction: PageDirection?): Boolean {
         val handler = handlers.lastOrNull()
 
-        if (direction == null || handler == null) {
+        if (direction == null || handler == null || pauses.isNotEmpty()) {
             return false
         }
 

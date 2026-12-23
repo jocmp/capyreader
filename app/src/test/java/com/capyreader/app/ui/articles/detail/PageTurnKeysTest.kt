@@ -42,6 +42,21 @@ class PageTurnKeysTest {
     }
 
     @Test
+    fun `keys pass through while paused`() {
+        keys.register { turns.add(it) }
+        val resume = keys.pause()
+
+        assertFalse(keys.interceptKey(down(KeyEvent.KEYCODE_VOLUME_DOWN)))
+        assertFalse(keys.unhandledKey(down(KeyEvent.KEYCODE_DPAD_RIGHT)))
+        assertEquals(emptyList<PageDirection>(), turns)
+
+        resume()
+
+        assertTrue(keys.interceptKey(down(KeyEvent.KEYCODE_VOLUME_DOWN)))
+        assertEquals(listOf(PageDirection.FORWARD), turns)
+    }
+
+    @Test
     fun `held keys turn one page`() {
         keys.register { turns.add(it) }
 
