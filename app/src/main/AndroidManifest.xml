@@ -108,6 +108,10 @@
         </receiver>
 
         <receiver
+            android:name=".refresher.RetryRefreshReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".ui.widget.HeadlinesWidgetReceiver"
             android:exported="true"
             android:label="@string/widget_receiver_headlines_title">

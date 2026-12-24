@@ -15,6 +15,7 @@ import com.capyreader.app.R
 import com.capyreader.app.common.isOnWifi
 import com.capyreader.app.common.toast
 import com.capyreader.app.notifications.NotificationHelper
+import com.capyreader.app.notifications.SyncFailureNotifier
 import com.capyreader.app.preferences.AfterReadAllBehavior
 import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.preferences.ArticleListVerticalSwipe
@@ -73,6 +74,7 @@ class ArticleScreenViewModel(
     private val appPreferences: AppPreferences,
     private val application: Application,
     private val notificationHelper: NotificationHelper,
+    private val syncFailureNotifier: SyncFailureNotifier,
     private val articleCutoff: ArticleSessionCutoff,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val computeDispatcher: CoroutineDispatcher = Dispatchers.Default,
@@ -540,7 +542,9 @@ class ArticleScreenViewModel(
                 return@launch
             }
 
-            account.refresh(filter).onFailure { throwable ->
+            account.refresh(filter).onSuccess {
+                syncFailureNotifier.clear()
+            }.onFailure { throwable ->
                 if (throwable is UnauthorizedError && _showUnauthorizedMessage == UnauthorizedMessageState.HIDE) {
                     _showUnauthorizedMessage = UnauthorizedMessageState.SHOW
                 }

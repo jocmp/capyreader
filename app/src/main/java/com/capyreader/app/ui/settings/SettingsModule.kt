@@ -23,6 +23,7 @@ val settingsModule = module {
             account = get(),
             accountManager = get(),
             appPreferences = get(),
+            syncFailureNotifier = get(),
             application = get()
         )
     }

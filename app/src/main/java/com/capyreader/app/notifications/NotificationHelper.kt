@@ -124,7 +124,9 @@ class NotificationHelper(
     }
 
     private val activeNotifications
-        get() = notificationManager.activeNotifications
+        get() = notificationManager.activeNotifications.filter {
+            it.notification.channelId == Notifications.FEED_UPDATE.channelID
+        }
 
     private val notificationManager
         get() = NotificationManagerCompat.from(applicationContext)
@@ -150,7 +152,7 @@ class NotificationHelper(
     }
 }
 
-private fun NotificationManagerCompat.tryNotify(id: Int, notification: Notification) {
+internal fun NotificationManagerCompat.tryNotify(id: Int, notification: Notification) {
     try {
         notify(id, notification)
     } catch (e: SecurityException) {

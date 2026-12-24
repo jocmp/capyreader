@@ -38,6 +38,7 @@ internal val articlesModule = module {
             account = get(),
             appPreferences = appPreferences,
             notificationHelper = get(),
+            syncFailureNotifier = get(),
             application = get(),
             articleCutoff = get(),
         )
