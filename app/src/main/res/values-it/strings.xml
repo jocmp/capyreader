@@ -50,9 +50,7 @@
     <string name="update_auth_success_message">Accesso riuscito</string>
     <string name="account_source_feedbin">Feedbin</string>
     <string name="opml_export_button_text">Esporta in OPML</string>
-    <string name="opml_import_progress_content_text_start">Iniziare l\'importazione</string>
     <string name="settings_import_progress_placeholder">Importazione delle sottoscrizioni…</string>
-    <string name="settings_import_progress">Importazione delle sottoscrizioni %1$d di %2$d</string>
     <string name="opml_import_toast_complete">Importazione completa</string>
     <string name="opml_import_toast_failed">Importazione fallita</string>
     <string name="theme_menu_label">Tema</string>

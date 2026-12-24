@@ -18,20 +18,16 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import androidx.work.workDataOf
 import com.capyreader.app.R
 import com.capyreader.app.common.notificationManager
 import com.capyreader.app.notifications.Notifications
 import com.jocmp.capy.Account
 import com.jocmp.capy.logging.CapyLog
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import java.util.UUID
-import kotlin.math.roundToInt
 
 
 class OPMLImportWorker(
@@ -65,41 +61,14 @@ class OPMLImportWorker(
     private suspend fun import(opmlUri: Uri) {
         val inputStream = applicationContext.contentResolver.openInputStream(opmlUri)!!
 
-        account.import(inputStream) { progress ->
-            val notification = buildNotification(
-                percentProgress = (progress.percent * 100f).roundToInt(),
-            )
-
-            setProgressAsync(
-                workDataOf(
-                    PROGRESS_CURRENT_COUNT to progress.currentCount,
-                    PROGRESS_TOTAL to progress.total
-                )
-            )
-
-            setForegroundAsync(
-                ForegroundInfo(
-                    Notifications.OPML_IMPORT_NOTIFICATION_ID,
-                    notification,
-                    FOREGROUND_SERVICE_TYPE_DATA_SYNC
-                )
-            )
-        }
-
-        coroutineScope {
-            launch {
-                account.refresh()
-            }
-        }
+        inputStream.use { account.import(it) }
+        account.refresh()
     }
 
     private fun createForegroundInfo(): ForegroundInfo {
         createChannel()
 
-        val notification = buildNotification(
-            percentProgress = 0,
-            applicationContext.getString(R.string.opml_import_progress_content_text_start)
-        )
+        val notification = buildNotification()
 
         return ForegroundInfo(
             Notifications.OPML_IMPORT_NOTIFICATION_ID,
@@ -108,18 +77,14 @@ class OPMLImportWorker(
         )
     }
 
-    private fun buildNotification(
-        percentProgress: Int,
-        contentText: String? = null
-    ): Notification {
+    private fun buildNotification(): Notification {
         val title = applicationContext.getString(R.string.opml_import_notification_title)
         val cancelIntent = WorkManager.getInstance(applicationContext).createCancelPendingIntent(id)
 
         return NotificationCompat.Builder(applicationContext, channelID)
             .setContentTitle(title)
             .setOnlyAlertOnce(true)
-            .setContentText(contentText)
-            .setProgress(100, percentProgress, false)
+            .setProgress(0, 0, true)
             .setSmallIcon(R.drawable.ic_rounded_sync)
             .setTicker(title)
             .addAction(
@@ -147,10 +112,6 @@ class OPMLImportWorker(
     }
 
     companion object {
-        const val PROGRESS_CURRENT_COUNT = "PROGRESS_CURRENT_COUNT"
-
-        const val PROGRESS_TOTAL = "PROGRESS_TOTAL"
-
         private const val OPML_URI_KEY = "OPML_URI_KEY"
 
         private const val WORK_NAME = "OPML_IMPORT"

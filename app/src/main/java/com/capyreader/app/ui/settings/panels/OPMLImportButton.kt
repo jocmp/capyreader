@@ -15,19 +15,18 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.capyreader.app.R
 import com.capyreader.app.notifications.Notifications
 import com.capyreader.app.ui.theme.CapyTheme
-import com.jocmp.capy.opml.ImportProgress
 
 @Composable
 fun OPMLImportButton(
     onClick: () -> Unit,
-    importProgress: ImportProgress? = null
+    isImporting: Boolean = false
 ) {
     val permissions = rememberLauncherForActivityResult(RequestPermission()) { _ ->
         onClick()
     }
 
     Button(
-        enabled = importProgress == null,
+        enabled = !isImporting,
         onClick = {
             if (Notifications.askForPermission) {
                 permissions.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -37,34 +36,19 @@ fun OPMLImportButton(
         },
         modifier = Modifier.fillMaxWidth()
     ) {
-        ButtonText(importProgress)
+        ButtonText(isImporting = isImporting)
     }
 }
 
 @Composable
-private fun ButtonText(progress: ImportProgress?) {
-    if (progress != null) {
+private fun ButtonText(isImporting: Boolean) {
+    if (isImporting) {
         Text(
-            text(progress),
+            text = stringResource(R.string.settings_import_progress_placeholder),
             fontStyle = FontStyle.Italic
         )
     } else {
         Text(stringResource(R.string.opml_import_button_text))
-    }
-}
-
-@Composable
-fun text(progress: ImportProgress): String {
-    return if (progress.total == 0) {
-        stringResource(
-            R.string.settings_import_progress_placeholder
-        )
-    } else {
-        stringResource(
-            R.string.settings_import_progress,
-            progress.currentCount,
-            progress.total
-        )
     }
 }
 
@@ -75,11 +59,11 @@ private fun OPMLImportButtonPreview() {
         Column {
             OPMLImportButton(
                 onClick = {},
-                importProgress = ImportProgress(currentCount = 0, total = 10)
+                isImporting = false
             )
             OPMLImportButton(
                 onClick = {},
-                importProgress = ImportProgress(currentCount = 0, total = 0)
+                isImporting = true
             )
         }
     }

@@ -120,9 +120,7 @@
     <string name="settings_section_privacy">Απόρρητο</string>
     <string name="opml_import_button_text">Εισαγωγή από Αρχείο</string>
     <string name="opml_export_button_text">Εξαγωγή σε OPML</string>
-    <string name="opml_import_progress_content_text_start">Έναρξη εισαγωγών</string>
     <string name="settings_import_progress_placeholder">Εισαγωγή συνδρομών…</string>
-    <string name="settings_import_progress">Εισαγωγή συνδρομών %1$d από %2$d</string>
     <string name="opml_import_toast_complete">Η εισαγωγή ολοκληρώθηκε</string>
     <string name="theme_menu_option_light">Φωτεινό</string>
     <string name="theme_menu_option_dark">Σκοτεινό</string>

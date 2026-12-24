@@ -25,7 +25,7 @@ internal object OPMLHandler {
 
 private val Element.toFeed
     get() = Feed(
-        title = attr("title"),
+        title = displayTitle,
         text = attr("text"),
         htmlUrl = attr("htmlUrl"),
         xmlUrl = attr("xmlUrl"),
@@ -45,7 +45,7 @@ private val Element.toFolder: Folder
         val folders = elements.filterIsInstance<Folder>().toMutableList()
 
         return Folder(
-            title = attr("title"),
+            title = displayTitle,
             text = attr("text"),
             feeds = feeds,
             folders = folders
@@ -54,3 +54,7 @@ private val Element.toFolder: Folder
 
 private val Element.isFeed
     get() = attr("xmlUrl").isNotBlank()
+
+/** `text` is the required attribute in the OPML spec while `title` is optional. */
+private val Element.displayTitle
+    get() = attr("title").ifBlank { attr("text") }

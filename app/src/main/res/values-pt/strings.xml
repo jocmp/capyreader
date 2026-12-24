@@ -30,7 +30,6 @@
     <string name="add_feed_save_error">Não foi possível gravar o feed</string>
     <string name="add_feed_network_error">Feed não encontrado. Verifique a sua conexão.</string>
     <string name="notification_mark_as_read_action">Marcar como lido</string>
-    <string name="settings_import_progress">A importar inscrições %1$d de %2$d</string>
     <string name="opml_import_toast_complete">Importação completa</string>
     <string name="opml_import_toast_failed">Importação falhou</string>
     <string name="theme_menu_label">Tema</string>
@@ -123,7 +122,6 @@
     <string name="settings_section_export">Exportar</string>
     <string name="opml_import_notification_title">A importar inscrições…</string>
     <string name="opml_export_button_text">Exportar para OPML</string>
-    <string name="opml_import_progress_content_text_start">A começar a importar</string>
     <string name="notifications_channel_title_opml_import">Inscrições Importadas</string>
     <string name="notifications_channel_title_feed_update">Atualizações do Feed</string>
     <string name="settings_section_privacy">Privacidade</string>

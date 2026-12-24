@@ -124,4 +124,5 @@
     <string name="settings_section_import">불러오기</string>
     <string name="settings_section_export">내보내기</string>
     <string name="opml_import_notification_title">구독 불러오는 중…</string>
+    <string name="settings_import_progress_placeholder">구독 불러오는 중…</string>
 </resources>

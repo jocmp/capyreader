@@ -46,10 +46,9 @@
     <string name="settings_section_account">Účet</string>
     <string name="settings_section_import">Importovat</string>
     <string name="settings_section_export">Exportovat</string>
-    <string name="opml_import_notification_title">Probíhá export odběrů…</string>
+    <string name="opml_import_notification_title">Probíhá importování odběrů…</string>
     <string name="settings_section_refresh">Naposledy aktualizováno</string>
     <string name="settings_import_progress_placeholder">Probíhá importování odběrů…</string>
-    <string name="settings_import_progress">Importuje se %1$d z %2$d</string>
     <string name="opml_import_toast_failed">Import selhal</string>
     <string name="settings_panel_display_title">Zobrazení a vzhled</string>
     <string name="theme_menu_label">Motiv</string>
@@ -110,7 +109,6 @@
     <string name="settings_section_privacy">Soukromí</string>
     <string name="opml_import_button_text">Importovat ze souboru</string>
     <string name="opml_export_button_text">Exportovat jako OPML</string>
-    <string name="opml_import_progress_content_text_start">Začíná import</string>
     <string name="opml_import_toast_complete">Import dokončen</string>
     <string name="opml_import_notification_cancel">Stop</string>
     <string name="settings_article_list_summary">Souhrn</string>

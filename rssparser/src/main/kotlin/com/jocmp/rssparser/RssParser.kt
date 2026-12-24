@@ -7,7 +7,6 @@ import com.jocmp.rssparser.model.ConditionalGetInfo
 import com.jocmp.rssparser.model.RssChannel
 import com.jocmp.rssparser.model.RssChannelResult
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.withContext
 import java.nio.charset.Charset
 import kotlin.coroutines.CoroutineContext
@@ -16,8 +15,7 @@ class RssParser internal constructor(
     private val fetcher: Fetcher,
     private val parser: Parser,
 ) {
-    private val coroutineContext: CoroutineContext =
-        SupervisorJob() + Dispatchers.Default
+    private val coroutineContext: CoroutineContext = Dispatchers.Default
 
     internal interface Builder {
         fun build(): RssParser

@@ -14,7 +14,7 @@
     <string name="settings_remove_account_confirm_local">Confirm</string>
     <string name="article_view_mark_as_read">Marchează ca citit</string>
     <string name="refresh_feeds_menu_label">Reîmprospătează fluxul</string>
-    <string name="opml_import_notification_title">Import abonamentele…</string>
+    <string name="opml_import_notification_title">Se importă abonamentele…</string>
     <string name="nav_headline_saved_searches">Căutări</string>
     <string name="add_account_freshrss_signup_link_text">Află mai multe.</string>
     <string name="settings_top_bar_title">Setări</string>
@@ -90,7 +90,6 @@
     <string name="notifications_channel_title_opml_import">Abonamente importate</string>
     <string name="notifications_channel_title_feed_update">Actualizări flux</string>
     <string name="opml_export_button_text">Exportă ca fișier OPML</string>
-    <string name="settings_import_progress">Se importă abonamentul %1$d din %2$d</string>
     <string name="opml_import_toast_complete">Importare finalizată</string>
     <string name="opml_import_toast_failed">Importare eșuată</string>
     <string name="theme_menu_option_dark">Întunecată</string>
@@ -117,7 +116,6 @@
     <string name="settings_option_in_app_browser">Folosește browser-ul încorporat</string>
     <string name="edit_feed_folders">Etichete</string>
     <string name="theme_menu_option_light">Luminoasă</string>
-    <string name="opml_import_progress_content_text_start">Începe importarea</string>
     <string name="settings_import_progress_placeholder">Se importă abonamentele…</string>
     <string name="theme_menu_label">Temă</string>
     <string name="image_preview_menu_option_none">Fără</string>

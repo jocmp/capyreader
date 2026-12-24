@@ -115,9 +115,7 @@
     <string name="settings_section_refresh">רענן</string>
     <string name="opml_import_button_text">ייבא מקובץ</string>
     <string name="opml_export_button_text">ייצא לOPML</string>
-    <string name="opml_import_progress_content_text_start">מתחיל לייבא</string>
     <string name="settings_import_progress_placeholder">מייבא מנויים…</string>
-    <string name="settings_import_progress">מייבא מנויים %1$d מתוך %2$d</string>
     <string name="opml_import_toast_complete">ייבוא הושלם</string>
     <string name="opml_import_toast_failed">ייבוא נכשל</string>
     <string name="theme_menu_label">נושא</string>

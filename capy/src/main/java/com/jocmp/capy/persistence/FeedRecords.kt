@@ -97,6 +97,44 @@ internal class FeedRecords(private val database: Database) {
         find(feedID)
     }
 
+    /** Keeps the details of a feed that already exists when the file doesn't provide them. */
+    fun upsertImported(feedURL: String, title: String?, siteURL: String?) {
+        val existing = database.feedsQueries.find(feedURL).executeAsOneOrNull()
+
+        database.feedsQueries.upsert(
+            id = feedURL,
+            subscription_id = feedURL,
+            title = title ?: existing?.title ?: placeholderTitle(feedURL),
+            feed_url = feedURL,
+            site_url = existing?.site_url ?: siteURL,
+            favicon_url = null,
+            priority = null,
+            itunes_image_url = null,
+            read_later = false,
+        )
+    }
+
+    /**
+     * Imported feeds start with only what was in the OPML file. This only applies to
+     * a feed's first successful refresh so that later edits are never overwritten.
+     */
+    suspend fun backfillDetails(
+        feed: Feed,
+        title: String?,
+        siteURL: String?,
+        faviconURL: String?,
+    ): Feed = withIOContext {
+        database.feedsQueries.backfillDetails(
+            placeholderTitle = placeholderTitle(feed.feedURL),
+            title = title,
+            siteURL = siteURL,
+            faviconURL = faviconURL,
+            feedID = feed.id,
+        )
+
+        find(feed.id) ?: feed
+    }
+
     fun update(feedID: String, title: String) {
         database.feedsQueries.update(
             feedID = feedID,

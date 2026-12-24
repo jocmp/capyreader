@@ -10,7 +10,6 @@ import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.Request
 import okhttp3.Response
 import java.io.IOException
-import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 internal class DefaultFetcher(
@@ -40,41 +39,11 @@ internal class DefaultFetcher(
 
             enqueue(object : Callback {
                 override fun onResponse(call: Call, response: Response) {
-                    if (response.code == 304) {
-                        response.close()
-                        continuation.resume(
-                            FetchResponse(parserInput = null, conditionalGet = ConditionalGetInfo.EMPTY)
-                        )
-                        return
-                    }
+                    // OkHttp only logs exceptions thrown here, so any failure
+                    // while reading the body has to resume the continuation.
+                    val result = runCatching { response.use(::readResponse) }
 
-                    if (!response.isSuccessful) {
-                        continuation.resumeWithException(
-                            HttpException(code = response.code, message = response.message)
-                        )
-                        return
-                    }
-
-                    val body = requireNotNull(response.body)
-                    val source = body.source()
-
-                    if (source.isDefinitelyNotFeed()) {
-                        response.close()
-                        continuation.resumeWithException(
-                            NonFeedResponseException(call.request().url.toString(), "image")
-                        )
-                        return
-                    }
-
-                    val charset = response.header("content-type")?.toMediaTypeOrNull()?.charset()
-                    val parserInput = ParserInput(body.bytes(), charset = charset)
-                    val responseConditionalGet = ConditionalGetInfo(
-                        etag = response.header("ETag"),
-                        lastModified = response.header("Last-Modified"),
-                    )
-                    continuation.resume(
-                        FetchResponse(parserInput = parserInput, conditionalGet = responseConditionalGet)
-                    )
+                    continuation.resumeWith(result)
                 }
 
                 override fun onFailure(call: Call, e: IOException) {
@@ -82,5 +51,30 @@ internal class DefaultFetcher(
                 }
             })
         }
-}
 
+    private fun readResponse(response: Response): FetchResponse {
+        if (response.code == 304) {
+            return FetchResponse(parserInput = null, conditionalGet = ConditionalGetInfo.EMPTY)
+        }
+
+        if (!response.isSuccessful) {
+            throw HttpException(code = response.code, message = response.message)
+        }
+
+        val body = response.body
+
+        if (body.source().isDefinitelyNotFeed()) {
+            throw NonFeedResponseException(response.request.url.toString(), "image")
+        }
+
+        val charset = response.header("content-type")?.toMediaTypeOrNull()?.charset()
+
+        return FetchResponse(
+            parserInput = ParserInput(body.bytes(), charset = charset),
+            conditionalGet = ConditionalGetInfo(
+                etag = response.header("ETag"),
+                lastModified = response.header("Last-Modified"),
+            ),
+        )
+    }
+}

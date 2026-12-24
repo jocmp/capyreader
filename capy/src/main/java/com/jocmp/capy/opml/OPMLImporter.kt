@@ -5,35 +5,26 @@ import com.jocmp.capy.common.optionalURL
 import java.io.InputStream
 import java.net.URL
 
+/**
+ * Saves feeds and folders from the file alone. Articles and any details missing
+ * from the file are filled in by the next refresh.
+ */
 internal class OPMLImporter(private val account: Account) {
-    internal suspend fun import(
-        onProgress: (progress: ImportProgress) -> Unit = {},
-        inputStream: InputStream,
-    ) {
-        var counter = 0
-        val outlines = OPMLHandler.parse(inputStream)
+    internal suspend fun import(inputStream: InputStream) {
+        val entries = findEntries(OPMLHandler.parse(inputStream))
 
-        val entries = findEntries(outlines)
+        require(entries.isNotEmpty()) { "No feeds found in OPML file" }
 
-        val groupedForms = entries.groupBy { it.url.toString() }.toMap()
-        val size = groupedForms.size
-
-        onProgress(ImportProgress(currentCount = 0, total = size))
-
-        groupedForms.forEach { (feedURL, forms) ->
-            val folderTitles = forms.flatMap { it.folderTitles }.distinct()
-            val title = forms.first().title
-
-            account.addFeed(url = feedURL, title = title, folderTitles = folderTitles)
-            counter += 1
-
-            onProgress(
-                ImportProgress(
-                    currentCount = counter,
-                    total = size,
-                )
+        val feeds = entries.groupBy { it.url.toString() }.map { (feedURL, forms) ->
+            ImportedFeed(
+                feedURL = feedURL,
+                title = forms.map { it.title }.firstOrNull { it.isNotBlank() },
+                siteURL = forms.firstNotNullOfOrNull { it.siteURL }?.toString(),
+                folderTitles = forms.flatMap { it.folderTitles }.distinct(),
             )
         }
+
+        account.saveImportedFeeds(feeds)
     }
 
     private fun findEntries(outlines: List<Outline>): List<AddFeedForm> {
@@ -48,7 +39,8 @@ internal class OPMLImporter(private val account: Account) {
                     feedEntries.add(
                         AddFeedForm(
                             url = xmlURL,
-                            title = feed.title.orEmpty()
+                            title = feed.title.orEmpty(),
+                            siteURL = optionalURL(feed.htmlUrl),
                         )
                     )
                 }
@@ -63,6 +55,7 @@ internal class OPMLImporter(private val account: Account) {
                             AddFeedForm(
                                 url = xmlURL,
                                 title = it.title.orEmpty(),
+                                siteURL = optionalURL(it.htmlUrl),
                                 folderTitles = folderTitle(outline.title)
                             )
                         )
@@ -94,10 +87,9 @@ internal class OPMLImporter(private val account: Account) {
     )
 }
 
-data class ImportProgress(
-    val currentCount: Int = 0,
-    val total: Int = 0,
-) {
-    val percent: Float
-        get() = (currentCount.toFloat() / total.toFloat()).coerceIn(0f, 1f)
-}
+internal data class ImportedFeed(
+    val feedURL: String,
+    val title: String?,
+    val siteURL: String?,
+    val folderTitles: List<String>,
+)

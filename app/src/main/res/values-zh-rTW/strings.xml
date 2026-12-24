@@ -145,9 +145,7 @@
     <string name="opml_export_button_text">匯出到 OPML</string>
     <string name="opml_import_notification_title">正在匯入訂閲…</string>
     <string name="opml_import_button_text">從檔案匯入</string>
-    <string name="opml_import_progress_content_text_start">開始匯入</string>
     <string name="settings_import_progress_placeholder">正在匯入訂閲…</string>
-    <string name="settings_import_progress">正在匯入 %1$d 個訂閲 (共 %2$d 個)</string>
     <string name="theme_menu_option_dark">深色</string>
     <string name="theme_menu_option_light">淺色</string>
     <string name="opml_import_toast_failed">匯入失敗</string>

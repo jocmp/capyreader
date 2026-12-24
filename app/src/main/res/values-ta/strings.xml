@@ -81,9 +81,7 @@
     <string name="settings_section_refresh">கடைசியாக புதுப்பிக்கப்பட்டது</string>
     <string name="opml_import_button_text">கோப்பிலிருந்து இறக்குமதி</string>
     <string name="opml_export_button_text">OPML க்கு ஏற்றுமதி</string>
-    <string name="opml_import_progress_content_text_start">இறக்குமதி தொடங்குகிறது</string>
     <string name="settings_import_progress_placeholder">சந்தாக்களை இறக்குமதி செய்தல்…</string>
-    <string name="settings_import_progress">சந்தாக்களை இறக்குமதி செய்வது %1$d %2$d</string>
     <string name="opml_import_toast_complete">இறக்குமதி முழுமையானது</string>
     <string name="opml_import_toast_failed">இறக்குமதி தோல்வியடைந்தது</string>
     <string name="theme_menu_label">கருப்பொருள்</string>

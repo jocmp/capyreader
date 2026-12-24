@@ -8,8 +8,10 @@ import com.jocmp.capy.InMemoryDatabaseProvider
 import com.jocmp.capy.accounts.AddFeedResult
 import com.jocmp.capy.common.TimeHelpers
 import com.jocmp.capy.db.Database
+import com.jocmp.capy.fixtures.AccountFixture
 import com.jocmp.capy.fixtures.FeedFixture
 import com.jocmp.capy.logging.CapyLog
+import com.jocmp.capy.opml.OPMLImporter
 import com.jocmp.capy.persistence.ArticleRecords
 import com.jocmp.capy.persistence.FeedRecords
 import com.jocmp.capy.rssItemFixture
@@ -18,6 +20,7 @@ import com.jocmp.feedfinder.parser.Feed
 import com.jocmp.rssparser.model.ConditionalGetInfo
 import com.jocmp.rssparser.model.RssChannel
 import com.jocmp.rssparser.model.RssChannelResult
+import com.jocmp.rssparser.model.RssImage
 import com.jocmp.rssparser.model.RssItem
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -28,6 +31,8 @@ import io.mockk.slot
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
 import org.junit.Before
+import org.junit.Rule
+import org.junit.rules.TemporaryFolder
 import org.junit.Test
 import java.net.URL
 import java.time.ZoneOffset
@@ -37,6 +42,10 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class LocalAccountDelegateTest {
+    @JvmField
+    @Rule
+    val folder = TemporaryFolder()
+
     private val accountID = "777"
     private val httpClient = mockk<OkHttpClient>()
     private lateinit var database: Database
@@ -322,6 +331,77 @@ class LocalAccountDelegateTest {
     @Test
     fun removeStar() = runTest {
         assertTrue(delegate.removeStar(listOf("777")).isSuccess)
+    }
+
+    @Test
+    fun refresh_backfillsImportedFeed() = runTest {
+        val url = "https://www.wheresyoured.at/feed"
+        importFeed(url, title = "wheresyoured.at")
+
+        val result = channel.copy(link = "https://wheresyoured.at", image = RssImage(url = "https://wheresyoured.at/icon.png"))
+        coEvery { feedFinder.fetch(url = url) }.returns(
+            Result.success(RssChannelResult(channel = result, conditionalGet = ConditionalGetInfo.EMPTY))
+        )
+
+        delegate.refresh(ArticleFilter.default())
+
+        val feed = FeedRecords(database).find(id = url)!!
+
+        assertEquals(expected = "Ed Zitron", actual = feed.title)
+        assertEquals(expected = "https://wheresyoured.at", actual = feed.siteURL)
+        assertEquals(expected = "https://wheresyoured.at/icon.png", actual = feed.faviconURL)
+    }
+
+    @Test
+    fun refresh_keepsChosenTitle() = runTest {
+        val url = "https://www.wheresyoured.at/feed"
+        importFeed(url, title = "Where's Your Ed At")
+
+        coEvery { feedFinder.fetch(url = url) }.returns(
+            Result.success(RssChannelResult(channel = channel, conditionalGet = ConditionalGetInfo.EMPTY))
+        )
+
+        delegate.refresh(ArticleFilter.default())
+
+        assertEquals(expected = "Where's Your Ed At", actual = FeedRecords(database).find(id = url)?.title)
+    }
+
+    @Test
+    fun refresh_keepsRenameToHost() = runTest {
+        val url = "https://www.wheresyoured.at/feed"
+        importFeed(url, title = "wheresyoured.at")
+
+        coEvery { feedFinder.fetch(url = url, conditionalGet = any()) }.returns(
+            Result.success(RssChannelResult(channel = channel, conditionalGet = ConditionalGetInfo.EMPTY))
+        )
+
+        delegate.refresh(ArticleFilter.default())
+        FeedRecords(database).update(feedID = url, title = "wheresyoured.at")
+        delegate.refresh(ArticleFilter.default())
+
+        assertEquals(expected = "wheresyoured.at", actual = FeedRecords(database).find(id = url)?.title)
+    }
+
+    @Test
+    fun refresh_replacesStaleImportedSiteURL() = runTest {
+        val url = "https://www.wheresyoured.at/feed"
+        importFeed(url, title = "Ed", siteURL = "http://old.example.com")
+
+        coEvery { feedFinder.fetch(url = url) }.returns(
+            Result.success(RssChannelResult(channel = channel, conditionalGet = ConditionalGetInfo.EMPTY))
+        )
+
+        delegate.refresh(ArticleFilter.default())
+
+        assertEquals(expected = channel.link, actual = FeedRecords(database).find(id = url)?.siteURL)
+    }
+
+    private suspend fun importFeed(url: String, title: String, siteURL: String = "") {
+        val opml = """<opml version="2.0"><body><outline title="$title" htmlUrl="$siteURL" xmlUrl="$url"/></body></opml>"""
+
+        val account = AccountFixture.create(database = database, parentFolder = folder)
+
+        OPMLImporter(account).import(opml.byteInputStream())
     }
 
     @Test

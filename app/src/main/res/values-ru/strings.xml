@@ -105,9 +105,7 @@
     <string name="settings_section_privacy">Конфиденциальность</string>
     <string name="settings_section_refresh">Последнее обновление</string>
     <string name="opml_import_button_text">Импорт из файла</string>
-    <string name="opml_import_progress_content_text_start">Начало импорта</string>
     <string name="settings_import_progress_placeholder">Импорт подписок…</string>
-    <string name="settings_import_progress">Импортируется %1$d из %2$d подписок</string>
     <string name="opml_import_toast_failed">Импорт не удался</string>
     <string name="theme_menu_option_dark">Тёмная</string>
     <string name="edit_feed_folders">Теги</string>

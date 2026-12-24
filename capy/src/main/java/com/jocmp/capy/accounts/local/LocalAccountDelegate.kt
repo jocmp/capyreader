@@ -9,6 +9,7 @@ import com.jocmp.capy.accounts.FeedOption
 import com.jocmp.capy.common.ContentFormatter
 import com.jocmp.capy.common.TimeHelpers.nowUTC
 import com.jocmp.capy.common.TimeHelpers.published
+import com.jocmp.capy.common.optionalURL
 import com.jocmp.capy.common.transactionWithErrorHandling
 import com.jocmp.capy.db.Database
 import com.jocmp.capy.logging.CapyLog
@@ -254,7 +255,16 @@ internal class LocalAccountDelegate(
                 )
             }
 
-            saveArticles(channel.items, cutoffDate = cutoffDate, feed = feed)
+            saveArticles(
+                channel.items,
+                cutoffDate = cutoffDate,
+                feed = feedRecords.backfillDetails(
+                    feed = feed,
+                    title = channel.title?.ifBlank { null },
+                    siteURL = optionalURL(channel.link)?.toString(),
+                    faviconURL = optionalURL(channel.image?.url)?.toString(),
+                ),
+            )
 
             feedRecords.updateConditionalGet(
                 feedID = feed.id,

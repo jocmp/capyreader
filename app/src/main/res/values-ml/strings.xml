@@ -53,7 +53,6 @@
     <string name="settings_section_import">ഇറക്കുമതി ചെയ്യുക</string>
     <string name="settings_section_export">കയറ്റുമതി</string>
     <string name="settings_section_refresh">പുതുക്കുക</string>
-    <string name="opml_import_progress_content_text_start">ഇറക്കുമതി ആരംഭിക്കുന്നു</string>
     <string name="opml_import_toast_complete">ഇറക്കുമതി പൂർത്തിയായി</string>
     <string name="opml_import_toast_failed">ഇറക്കുമതി പരാജയപ്പെട്ടു</string>
     <string name="theme_menu_label">പ്രതിപാദ്യം</string>

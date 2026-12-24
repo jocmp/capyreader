@@ -99,7 +99,6 @@
     <string name="settings_auto_delete_option_keep_forever">Selamanya</string>
     <string name="settings_auto_delete_option_keep_for_three_month">3 bulan</string>
     <string name="settings_import_progress_placeholder">Mengimpor langganan…</string>
-    <string name="settings_import_progress">Mengimpor langganan %1$d dari %2$d</string>
     <string name="opml_import_notification_cancel">Berhenti</string>
     <string name="image_preview_menu_option_large">Besar</string>
     <string name="settings_article_list_feed_name">Nama Umpan</string>
@@ -107,7 +106,6 @@
     <string name="settings_option_auto_delete_articles_subtitle">Hapus artikel yang sudah dibaca dan tidak difavoritkan yang lebih lama dari 3 bulan</string>
     <string name="filter_action_menu_search_articles">Cari artikel</string>
     <string name="opml_import_button_text">Impor dari Berkas</string>
-    <string name="opml_import_progress_content_text_start">Mulai mengimpor</string>
     <string name="opml_export_button_text">Ekspor ke OPML</string>
     <string name="image_preview_menu_option_none">Tidak ada</string>
     <string name="image_preview_menu_option_small">Kecil</string>

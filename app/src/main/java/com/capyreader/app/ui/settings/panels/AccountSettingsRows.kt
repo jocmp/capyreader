@@ -104,7 +104,7 @@ fun OPMLImportRow(viewModel: AccountSettingsViewModel = koinViewModel()) {
             onClick = {
                 importer.launch(listOf("text/xml", "text/x-opml", "application/*"))
             },
-            importProgress = viewModel.importProgress,
+            isImporting = viewModel.isImporting,
         )
     }
 }
