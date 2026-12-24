@@ -19,6 +19,7 @@ import com.jocmp.capy.common.toDateTimeFromSeconds
 import com.jocmp.capy.common.transactionWithErrorHandling
 import com.jocmp.capy.common.withResult
 import com.jocmp.capy.db.Database
+import com.jocmp.capy.logging.CapyLog
 import com.jocmp.capy.persistence.ArticleRecords
 import com.jocmp.capy.persistence.EnclosureRecords
 import com.jocmp.capy.persistence.FeedRecords
@@ -42,6 +43,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import okio.IOException
+import retrofit2.HttpException
 import java.time.ZonedDateTime
 
 internal class FeedbinAccountDelegate(
@@ -66,6 +68,8 @@ internal class FeedbinAccountDelegate(
             Result.success(Unit)
         } catch (exception: IOException) {
             Result.failure(exception)
+        } catch (e: HttpException) {
+            Result.failure(e)
         } catch (e: UnauthorizedError) {
             Result.failure(e)
         }
@@ -157,7 +161,13 @@ internal class FeedbinAccountDelegate(
 
                 if (feed != null) {
                     coroutineScope {
-                        launch { refreshArticles(since = lastRefreshedAt()) }
+                        launch {
+                            try {
+                                refreshArticles(since = lastRefreshedAt())
+                            } catch (e: HttpException) {
+                                CapyLog.error("feedbin.add_feed_refresh", e)
+                            }
+                        }
                     }
 
                     AddFeedResult.Success(feed)

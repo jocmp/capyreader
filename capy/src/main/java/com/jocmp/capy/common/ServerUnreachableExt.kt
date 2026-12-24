@@ -8,7 +8,7 @@ import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 
 /** Includes Cloudflare's codes for an origin or tunnel that is down */
-private val GATEWAY_ERRORS = setOf(502, 503, 504, 520, 521, 522, 523, 524, 530)
+internal val GATEWAY_ERRORS = setOf(502, 503, 504, 520, 521, 522, 523, 524, 530)
 
 /**
  * Narrower than [isIOError], which also matches malformed JSON such as a Wi-Fi login page.
