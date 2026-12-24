@@ -1,6 +1,8 @@
 package com.capyreader.app.ui.articles
 
 import android.os.SystemClock
+import android.view.InputDevice
+import android.view.MotionEvent
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -95,6 +97,40 @@ class MarkReadOnScrollTest {
     }
 
     @Test
+    fun refreshAfterMidDragRefreshReturnsToTop() {
+        val now = ZonedDateTime.now()
+
+        fun articles(name: String, range: IntRange, publishedAt: (Long) -> ZonedDateTime) = range.map {
+            OfflineArticle(
+                id = "$name-$it",
+                title = "$name article $it",
+                publishedAt = publishedAt(it.toLong()),
+            )
+        }
+
+        delegate.seed(articles("Seed", 1..40, now::minusHours))
+
+        ActivityScenario.launch(MainActivity::class.java).use {
+            assertTrue(waitForText("Seed article 1"))
+
+            val release = CompletableDeferred<Unit>()
+            delegate.enqueueRefresh(articles("Fresh", 1..10, now::minusMinutes), release)
+            refreshAll()
+
+            dragWithPause {
+                release.complete(Unit)
+                SystemClock.sleep(SETTLE_MILLIS)
+            }
+            SystemClock.sleep(SETTLE_MILLIS)
+
+            delegate.enqueueRefresh(articles("Later", 1..5, now::minusSeconds))
+            refreshAll()
+
+            assertTrue(waitForText("Later article 1"))
+        }
+    }
+
+    @Test
     fun scrollingSearchResultsMarksOnlyMatchesRead() {
         val (matches, others) = seedSearchArticles()
 
@@ -182,6 +218,12 @@ class MarkReadOnScrollTest {
         return articles.map { it.id }.filter(delegate::isRead)
     }
 
+    private fun refreshAll() {
+        openDrawer()
+        device.findObject(By.desc(string(R.string.feed_nav_drawer_refresh_all))).click()
+        closeDrawer()
+    }
+
     private fun openDrawer() {
         device.findObject(By.desc(string(R.string.feed_nav_drawer_open))).click()
         waitForDescription(string(R.string.feed_nav_drawer_refresh_all))
@@ -203,6 +245,30 @@ class MarkReadOnScrollTest {
             (device.displayHeight * 0.35).toInt(),
             SWIPE_STEPS,
         )
+    }
+
+    private fun dragWithPause(whilePaused: () -> Unit) {
+        val x = device.displayWidth / 2f
+        val start = device.displayHeight * 0.6f
+        val end = device.displayHeight * 0.5f
+        val downTime = SystemClock.uptimeMillis()
+
+        fun inject(action: Int, y: Float) {
+            val event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action, x, y, 0)
+            event.source = InputDevice.SOURCE_TOUCHSCREEN
+            instrumentation.uiAutomation.injectInputEvent(event, true)
+            event.recycle()
+        }
+
+        inject(MotionEvent.ACTION_DOWN, start)
+        (1..SWIPE_STEPS).forEach { step ->
+            inject(MotionEvent.ACTION_MOVE, start + (end - start) * step / SWIPE_STEPS)
+        }
+        whilePaused()
+        (1..SWIPE_STEPS).forEach { step ->
+            inject(MotionEvent.ACTION_MOVE, end - end * 0.7f * step / SWIPE_STEPS)
+        }
+        inject(MotionEvent.ACTION_UP, end * 0.3f)
     }
 
     private fun waitForText(text: String): Boolean {

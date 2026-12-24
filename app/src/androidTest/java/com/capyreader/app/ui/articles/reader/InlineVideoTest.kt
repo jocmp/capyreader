@@ -101,7 +101,7 @@ class InlineVideoTest {
 
             assertTrue(
                 "Expected playback to resume and hide the controls",
-                device.wait(Until.gone(By.desc(playLabel)), TIMEOUT_MILLIS) == true,
+                waitUntilGone(playLabel),
             )
         }
     }
@@ -154,6 +154,25 @@ class InlineVideoTest {
         return found
     }
 
+    /**
+     * On a slow emulator the event that removes a node can arrive late or not at all, leaving
+     * UiAutomator reading a stale tree. Setting the service info clears its cache.
+     */
+    private fun waitUntilGone(description: String): Boolean {
+        val automation = instrumentation.uiAutomation
+        val deadline = SystemClock.uptimeMillis() + TIMEOUT_MILLIS
+
+        while (SystemClock.uptimeMillis() < deadline) {
+            automation.serviceInfo = automation.serviceInfo
+            if (!device.hasObject(By.desc(description))) {
+                return true
+            }
+            SystemClock.sleep(POLL_MILLIS)
+        }
+
+        return false
+    }
+
     private fun string(id: Int) = instrumentation.targetContext.getString(id)
 
     companion object {
@@ -163,5 +182,6 @@ class InlineVideoTest {
         private const val VIDEO_DURATION_MILLIS = 2_000L
         private const val TIMEOUT_MILLIS = 5_000L
         private const val SETTLE_MILLIS = 1_000L
+        private const val POLL_MILLIS = 50L
     }
 }
