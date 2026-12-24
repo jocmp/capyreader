@@ -324,10 +324,20 @@ internal class MinifluxAccountDelegate(
             feeds.forEach { feed ->
                 upsertFeed(feed, icons)
             }
+
+            cleanUpTaggings(feeds)
         }
 
         val feedsToKeep = feeds.map { it.id.toString() }
         database.feedsQueries.deleteAllExcept(feedsToKeep)
+    }
+
+    private fun cleanUpTaggings(feeds: List<MinifluxFeed>) {
+        val excludedIDs = feeds.mapNotNull { feed ->
+            feed.category?.let { taggingID(feed.id.toString(), it.id) }
+        }
+
+        taggingRecords.deleteOrphaned(excludedIDs = excludedIDs)
     }
 
     private suspend fun refreshArticles(cutoffDate: ZonedDateTime? = null) = coroutineScope {
