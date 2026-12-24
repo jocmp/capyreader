@@ -17,6 +17,7 @@ import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.TopAppBarDefaults.pinnedScrollBehavior
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -55,6 +56,7 @@ import com.capyreader.app.R
 import com.capyreader.app.common.Saver
 import com.capyreader.app.common.asState
 import com.capyreader.app.preferences.AfterReadAllBehavior
+import com.capyreader.app.common.unreachableTitle
 import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.preferences.ArticleListVerticalSwipe
 import com.capyreader.app.ui.LocalAppDrawer
@@ -138,6 +140,7 @@ fun ArticleScreen(
     val nextFilter by viewModel.nextFilter.collectAsStateWithLifecycle(initialValue = null)
     val swipeBottom by viewModel.listSwipeBottom.collectAsStateWithLifecycle()
     val afterReadAll by viewModel.afterReadAll.collectAsStateWithLifecycle()
+    val serverUnreachable by viewModel.serverUnreachable.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
 
     val canSwipeBottom = when (swipeBottom) {
@@ -337,6 +340,22 @@ fun ArticleScreen(
 
         fun refreshFeeds() {
             viewModel.refresh(filter)
+        }
+
+        fun showServerUnreachable() {
+            coroutineScope.launchUI {
+                snackbarHostState.currentSnackbarData?.dismiss()
+
+                val result = snackbarHostState.showSnackbar(
+                    message = viewModel.source.unreachableTitle(context),
+                    actionLabel = context.getString(R.string.sync_failure_retry_action),
+                    duration = SnackbarDuration.Long,
+                )
+
+                if (result == SnackbarResult.ActionPerformed && !viewModel.isPullToRefreshing) {
+                    refreshFeeds()
+                }
+            }
         }
 
         fun openNextList(action: suspend () -> Unit) {
@@ -554,6 +573,8 @@ fun ArticleScreen(
                                 savedSearches = savedSearches,
                                 folders = allFolders,
                                 source = viewModel.source,
+                                serverUnreachable = serverUnreachable,
+                                onSelectServerUnreachable = { showServerUnreachable() },
                             )
                         },
                         snackbarHost = {
@@ -613,7 +634,10 @@ fun ArticleScreen(
                                     val listLoaded = rememberInitialLoad(articles)
 
                                     if (isRefreshInitialized && listLoaded && articles.itemCount == 0) {
-                                        ArticleListEmptyView()
+                                        ArticleListEmptyView(
+                                            source = viewModel.source,
+                                            serverUnreachable = serverUnreachable,
+                                        )
                                     } else {
                                         ArticleList(
                                             articles = articles,

@@ -37,6 +37,7 @@ fun FilterActionMenu(
     onRequestSearch: () -> Unit,
     hideSearchIcon: Boolean,
     source: Source,
+    leadingAction: @Composable () -> Unit = {},
 ) {
     val markReadPosition = LocalMarkAllReadButtonPosition.current
     val (expanded, setMenuExpanded) = remember(filter) { mutableStateOf(false) }
@@ -47,6 +48,7 @@ fun FilterActionMenu(
 
     Row {
         Spacer(Modifier.width(48.dp))
+        leadingAction()
         if (!hideSearchIcon) {
             IconButton(onClick = onRequestSearch) {
                 Icon(
