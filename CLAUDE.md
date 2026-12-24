@@ -31,7 +31,7 @@ Capy Reader is an RSS reader for Android split into several gradle modules
 
 ## Adding a Full Content Extractor
 
-Write the seven standard tests in `<Host>ExtractorTest` before the extractor, one test each, and watch them fail: is selected properly, title, author, date published, dek, lead image url, and content (first 13 words). Custom tests come on top of these. The template is in `technotes/Full Content Extractors.md`.
+Use the `create-extractor` skill. It writes the seven standard tests before the extractor: is selected properly, title, author, date published, dek, lead image url, and content (first 13 words). Every extractor has all seven, with custom tests on top.
 
 ## Code Style
 
