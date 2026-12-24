@@ -12,8 +12,8 @@ import com.jocmp.capy.accounts.willAutoDelete
 import com.jocmp.capy.accounts.withErrorHandling
 import com.jocmp.capy.common.ContentFormatter
 import com.jocmp.capy.common.TimeHelpers
-import com.jocmp.capy.common.UnauthorizedError
 import com.jocmp.capy.common.launchIO
+import com.jocmp.capy.common.throwIfUnavailable
 import com.jocmp.capy.common.transactionWithErrorHandling
 import com.jocmp.capy.common.withResult
 import com.jocmp.capy.db.Database
@@ -43,6 +43,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import retrofit2.HttpException
 import retrofit2.Response
 import java.io.IOException
 import java.time.ZonedDateTime
@@ -158,7 +159,13 @@ internal class ReaderAccountDelegate(
 
             if (feed != null) {
                 coroutineScope {
-                    launchIO { refreshArticles(Stream.Feed(feed.id)) }
+                    launchIO {
+                        try {
+                            refreshArticles(Stream.Feed(feed.id))
+                        } catch (e: HttpException) {
+                            CapyLog.error(tag("add_feed_refresh"), e)
+                        }
+                    }
                 }
 
                 AddFeedResult.Success(feed)
@@ -166,6 +173,8 @@ internal class ReaderAccountDelegate(
                 AddFeedResult.saveFailure()
             }
         } catch (e: IOException) {
+            AddFeedResult.networkError()
+        } catch (e: HttpException) {
             AddFeedResult.networkError()
         }
     }
@@ -354,8 +363,14 @@ internal class ReaderAccountDelegate(
         }
     }
 
+    /** A large label can time out while the rest of the server is fine, so it's skipped. */
     private suspend fun refreshSavedSearchArticles(savedSearchID: String) {
-        val ids = fetchAllItemIDs(stream = UserLabel(savedSearchID)) ?: return
+        val ids = try {
+            fetchAllItemIDs(stream = UserLabel(savedSearchID))
+        } catch (e: HttpException) {
+            CapyLog.error(tag("saved_search"), e)
+            null
+        } ?: return
 
         savedSearchRecords.deleteOrphanedEntries(savedSearchID, excludedIDs = ids)
     }
@@ -433,11 +448,9 @@ internal class ReaderAccountDelegate(
                 continuation = continuation,
             )
 
-            val result = response.body()
+            response.throwIfUnavailable()
 
-            if (response.code() == 401) {
-                throw UnauthorizedError()
-            }
+            val result = response.body()
 
             if (!response.isSuccessful || result == null) {
                 return null
