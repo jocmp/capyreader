@@ -29,6 +29,10 @@ Capy Reader is an RSS reader for Android split into several gradle modules
 
 `technotes/` is a collection of design and background notes, and it is where written output from this kind of work belongs — architecture decisions, hard-won constraints, API background. Put it there rather than in a scratch file or a comment block. Check it before researching something that looks like it has history.
 
+## Adding a Full Content Extractor
+
+Use the `create-extractor` skill. It writes the seven standard tests before the extractor: is selected properly, title, author, date published, dek, lead image url, and content (first 13 words). Every extractor has all seven, with custom tests on top.
+
 ## Code Style
 
 - When naming accessors, prefer "savedSearches" over `getSavedSearches` unless there's a parameter, in which case use "get"
