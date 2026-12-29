@@ -1,6 +1,7 @@
 package com.capyreader.app.ui.articles
 
 import android.os.SystemClock
+import android.net.Uri
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -9,13 +10,12 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import com.capyreader.app.MainActivity
 import com.capyreader.app.R
-import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.testing.OfflineAccountDelegate.Companion.FEED_ID
+import com.capyreader.app.testing.launchLink
+import com.capyreader.app.ui.DeepLink
 import com.capyreader.app.testing.OfflineAccountRule
 import com.capyreader.app.testing.OfflineArticle
 import com.jocmp.capy.Account
-import com.jocmp.capy.ArticleFilter
-import com.jocmp.capy.ArticleStatus
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -40,12 +40,9 @@ class RemovedListTest {
     private val delegate
         get() = offlineAccount.delegate
 
-    private val preferences
-        get() = GlobalContext.get().get<AppPreferences>()
+    private val feed = DeepLink.feedUri(FEED_ID)
 
-    private val feed = ArticleFilter.Feeds(FEED_ID, folderTitle = null, feedStatus = ArticleStatus.ALL)
-
-    private val folder = ArticleFilter.Folders("Tech", folderStatus = ArticleStatus.ALL)
+    private val folder = DeepLink.folderUri("Tech")
 
     @Before
     fun seed() {
@@ -62,7 +59,7 @@ class RemovedListTest {
 
         rotateThenFinishEdit(scenario)
 
-        assertFilter(ArticleFilter.default())
+        assertLeftForFeeds()
     }
 
     @Test
@@ -73,28 +70,28 @@ class RemovedListTest {
 
         rotateThenFinishEdit(scenario)
 
-        assertFilter(ArticleFilter.default())
+        assertLeftForFeeds()
     }
 
     @Test
     fun aSyncRemovingTheFeedLeavesIt() = launchList(feed) {
         delegate.dropFeed()
 
-        assertFilter(ArticleFilter.default())
+        assertLeftForFeeds()
     }
 
     @Test
     fun aSyncRemovingTheFolderLeavesIt() = launchList(folder) {
         delegate.dropFolder("Tech")
 
-        assertFilter(ArticleFilter.default())
+        assertLeftForFeeds()
     }
 
     @Test
     fun renamingAFolderKeepsItOpen() = launchList(folder) {
         renameFolder("Technology")
 
-        assertFilter(folder.copy(folderTitle = "Technology"))
+        assertOpen("Technology")
     }
 
     @Test
@@ -104,7 +101,7 @@ class RemovedListTest {
 
         rotateThenFinishEdit(scenario)
 
-        assertFilter(folder.copy(folderTitle = "Technology"))
+        assertOpen("Technology")
     }
 
     @Test
@@ -116,25 +113,20 @@ class RemovedListTest {
 
         delegate.dropFolder("Tech")
 
-        assertFilter(ArticleFilter.default())
+        assertLeftForFeeds()
     }
 
     @Test
-    fun removingTheFolderOfAnOpenFeedKeepsTheFeed() {
-        delegate.seedFolder("Tech")
+    fun removingTheFeedKeepsTheReaderOpen() = launchList(feed) {
+        device.findObject(By.text("Seed article 1")).click()
+        assertTrue(device.wait(Until.hasObject(By.desc(string(R.string.article_style_options))), TIMEOUT_MILLIS))
 
-        launchList(feed.copy(folderTitle = "Tech")) {
-            delegate.dropFolder("Tech")
-
-            assertFilter(feed)
-        }
-    }
-
-    @Test
-    fun leavingARemovedFeedKeepsTheStatus() = launchList(feed.copy(feedStatus = ArticleStatus.UNREAD)) {
         delegate.dropFeed()
+        SystemClock.sleep(SETTLE_MILLIS)
 
-        assertFilter(ArticleFilter.Articles(ArticleStatus.UNREAD))
+        assertTrue(device.hasObject(By.desc(string(R.string.article_style_options))))
+        device.pressBack()
+        assertLeftForFeeds()
     }
 
     @Test
@@ -147,8 +139,10 @@ class RemovedListTest {
         assertTrue(device.wait(Until.hasObject(By.desc(string(R.string.article_style_options))), TIMEOUT_MILLIS))
         SystemClock.sleep(SETTLE_MILLIS)
         delegate.editRelease.complete(Unit)
+        SystemClock.sleep(SETTLE_MILLIS)
+        device.pressBack()
 
-        assertFilter(folder.copy(folderTitle = "Technology"))
+        assertOpen("Technology")
     }
 
     @Test
@@ -165,13 +159,12 @@ class RemovedListTest {
         assertEquals("Technology", runBlocking { account.findFolder("Technology") }?.title)
     }
 
-    private fun launchList(filter: ArticleFilter, block: (ActivityScenario<MainActivity>) -> Unit) {
-        if (filter is ArticleFilter.Folders) {
-            delegate.seedFolder(filter.folderTitle)
+    private fun launchList(link: Uri, block: (ActivityScenario<MainActivity>) -> Unit) {
+        if (link == folder) {
+            delegate.seedFolder("Tech")
         }
-        preferences.filter.set(filter)
 
-        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+        launchLink(link).use { scenario ->
             assertTrue(device.wait(Until.hasObject(By.text("Seed article 1")), TIMEOUT_MILLIS))
             block(scenario)
         }
@@ -190,11 +183,18 @@ class RemovedListTest {
         delegate.editRelease.complete(Unit)
     }
 
-    /** Settles first, so a filter that is right only for a moment fails. */
-    private fun assertFilter(expected: ArticleFilter) {
+    /** Settles first, so a list that is right only for a moment fails. */
+    private fun assertOpen(title: String) {
         SystemClock.sleep(SETTLE_MILLIS)
 
-        assertEquals(expected, preferences.filter.get())
+        assertTrue(device.hasObject(By.text(title)))
+        assertTrue(device.hasObject(By.text("Seed article 1")))
+    }
+
+    private fun assertLeftForFeeds() {
+        SystemClock.sleep(SETTLE_MILLIS)
+
+        assertTrue(device.hasObject(By.desc(string(R.string.feed_nav_drawer_refresh_all))))
     }
 
     private fun openMenuItem(id: Int) {

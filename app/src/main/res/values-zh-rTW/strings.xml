@@ -76,7 +76,6 @@
     <string name="article_list_sort_title">文章排序</string>
     <string name="article_list_sort_newest_first">最新優先</string>
     <string name="article_list_sort_oldest_first">最舊優先</string>
-    <string name="settings_gestures_list_back_navigation_system_back">預設</string>
     <string name="settings_select_all">全部選擇</string>
     <string name="settings_select_none">全部不選</string>
     <string name="notifications_permission_disabled_title">通知權限被封鎖</string>
@@ -118,12 +117,10 @@
     <string name="notifications_channel_title_feed_update">訂閱源更新</string>
     <string name="settings_panel_notifications_title">通知</string>
     <string name="notifications_channel_title_opml_import">匯入訂閲</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">開啟導覽匣</string>
     <string name="edit_feed_folders_section">標籤</string>
     <string name="edit_feed_notifications_title">啟用通知</string>
     <string name="notifications_permissions_disabled_call_to_action">設定</string>
     <string name="settings_enable_refresh_call_to_action">必須先啟用定期重新整理</string>
-    <string name="settings_gestures_list_back_navigation_action">返回導覽動作</string>
     <string name="action_share">分享</string>
     <string name="crash_log_export_item_title">分享崩潰紀錄</string>
     <string name="crash_log_export_item_subtitle">將崩潰紀錄儲存到檔案中以便與開發人員分享</string>
@@ -210,13 +207,9 @@
     <string name="auth_fields_username">用戶名</string>
     <string name="end_of_feed_text">全部讀完了！</string>
     <string name="settings_donate_button">捐贈</string>
-    <string name="after_read_all_behavior_default">預設</string>
-    <string name="after_read_all_behavior_open_drawer">開啟導覽匣</string>
     <string name="full_content_error_missing_response">取得文章失敗</string>
     <string name="full_content_error_generic">解析文章失敗</string>
     <string name="full_content_error_forbidden">擷取被網站封鎖</string>
-    <string name="after_read_all_behavior_label">全部已讀後的操作</string>
-    <string name="after_read_all_behavior_open_next_feed">開啟下個訂閱源</string>
     <string name="article_actions_copy_link">複製連結</string>
     <string name="freshrss_article_actions_label">標籤</string>
     <string name="freshrss_labels_sheet_title">標籤</string>
@@ -255,7 +248,6 @@
     <string name="tag_action_delete_title">刪除</string>
     <string name="actions_share_link">分享連結</string>
     <string name="actions_copy_link">複製連結</string>
-    <string name="settings_gestures_list_back_navigation_navigate_to_parent">導覽到上一階</string>
     <string name="widget_receiver_headlines_title">頭條</string>
     <string name="widget_headlines_title">最新頭條</string>
     <string name="widget_headlines_see_more_button">查看更多文章</string>
@@ -267,7 +259,6 @@
     <string name="theme_newsprint">新聞紙</string>
     <string name="theme_monochrome">單色</string>
     <string name="settings_pure_black_dark_mode">純黑暗模式</string>
-    <string name="filter_today">今天</string>
     <string name="theme_mode_system">系統</string>
     <string name="theme_default">預設</string>
     <string name="settings_option_show_today_filter">今天</string>

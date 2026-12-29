@@ -9,7 +9,6 @@
     <string name="filter_starred">Csillagozott</string>
     <string name="filter_unread">Olvasatlan</string>
     <string name="filter_all">Mind</string>
-    <string name="filter_today">Ma</string>
     <string name="feed_action_unsubscribe">Leiratkozás</string>
     <string name="filter_action_menu_description">Szerkesztés</string>
     <string name="feed_action_edit">Hírfolyam szerkesztése</string>
@@ -198,10 +197,6 @@
     <string name="article_list_sort_title">Cikkek rendezése</string>
     <string name="article_list_sort_newest_first">Legújabbak elöl</string>
     <string name="article_list_sort_oldest_first">Legrégebbiek elöl</string>
-    <string name="settings_gestures_list_back_navigation_action">Visszalépési művelet</string>
-    <string name="settings_gestures_list_back_navigation_system_back">Alapértelmezett</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Navigációs fiók megnyitása</string>
-    <string name="settings_gestures_list_back_navigation_navigate_to_parent">Ugrás a szülőre</string>
     <string name="action_share">Megosztás</string>
     <string name="crash_log_export_item_title">Összeomlási naplók megosztása</string>
     <string name="crash_log_export_item_subtitle">Összeomlási naplókat ment fájlba, hogy megoszthassa a fejlesztővel</string>
@@ -227,10 +222,6 @@
     <string name="reader_image_visibility_always_show">Mindig mutassa a képeket</string>
     <string name="reader_image_visibility_label">Képek</string>
     <string name="end_of_feed_text">Nincs több olvasatlan cikk!</string>
-    <string name="after_read_all_behavior_label">Az Összes Elolvasása után</string>
-    <string name="after_read_all_behavior_default">Alapértelmezett</string>
-    <string name="after_read_all_behavior_open_drawer">Navigációs fiók megnyitása</string>
-    <string name="after_read_all_behavior_open_next_feed">Következő hírfolyam megnyitása</string>
     <string name="full_content_error_missing_response">Nem sikerült lekérni a cikket</string>
     <string name="full_content_error_generic">Nem sikerült elemezni a cikket</string>
     <string name="full_content_error_forbidden">A letöltést a webhely blokkolta</string>

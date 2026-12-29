@@ -5,7 +5,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.capyreader.app.preferences.AfterReadAllBehavior
 import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.refresher.RefreshInterval
 import com.capyreader.app.refresher.RefreshScheduler
@@ -43,9 +42,6 @@ class GeneralSettingsViewModel(
         private set
 
     var confirmMarkAllRead by mutableStateOf(appPreferences.articleListOptions.confirmMarkAllRead.get())
-        private set
-
-    var afterReadAll by mutableStateOf(appPreferences.articleListOptions.afterReadAllBehavior.get())
         private set
 
     var markReadButtonPosition by mutableStateOf(appPreferences.articleListOptions.markReadButtonPosition.get())
@@ -98,12 +94,6 @@ class GeneralSettingsViewModel(
         appPreferences.articleListOptions.confirmMarkAllRead.set(confirm)
 
         confirmMarkAllRead = confirm
-    }
-
-    fun updateAfterReadAll(behavior: AfterReadAllBehavior) {
-        appPreferences.articleListOptions.afterReadAllBehavior.set(behavior)
-
-        afterReadAll = behavior
     }
 
     fun updateMarkReadButtonPosition(position: MarkReadPosition) {

@@ -2,6 +2,7 @@ package com.capyreader.app.ui.articles
 
 import com.jocmp.capy.Account
 import com.jocmp.capy.ArticleFilter
+import com.jocmp.capy.ArticleStatus
 import com.jocmp.capy.EditFolderFormEntry
 import com.jocmp.capy.Feed
 import com.jocmp.capy.Folder
@@ -17,7 +18,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * Finds where a list goes when its feed or folder is removed or renamed. Checked against the
+ * Finds where a list goes when its feed or folder is removed or renamed, or its filter doesn't apply. Checked against the
  * database, so it doesn't matter whether a sync or a screen made the change, or if that screen is
  * still around.
  */
@@ -27,7 +28,7 @@ class ListFollower(private val account: Account) {
     /** Held for a whole rename, so its old title isn't mistaken for a removed folder. */
     private val mutex = Mutex()
 
-    /** Emits once [filter] points at something that no longer exists. */
+    /** Emits once [filter] points at something that no longer exists or can't be shown that way. */
     fun replacement(filter: ArticleFilter): Flow<ArticleFilter> {
         if (filter !is ArticleFilter.Feeds && filter !is ArticleFilter.Folders) {
             return emptyFlow()
@@ -47,10 +48,13 @@ class ListFollower(private val account: Account) {
 
     private suspend fun findReplacement(filter: ArticleFilter, feeds: List<Feed>): ArticleFilter? {
         val everything = ArticleFilter.Articles(articleStatus = filter.status)
+        val feed = (filter as? ArticleFilter.Feeds)?.let { withIOContext { account.findFeed(it.feedID) } }
 
         return when (filter) {
             is ArticleFilter.Feeds -> when {
-                withIOContext { account.findFeed(filter.feedID) } == null -> everything
+                feed == null -> everything
+                // Links carry the unread-only filter, which doesn't apply to Saved.
+                feed.isReadLater && filter.status == ArticleStatus.UNREAD -> filter.withStatus(ArticleStatus.ALL)
                 filter.folderTitle == null -> null
                 else -> followFolder(
                     filter = filter,

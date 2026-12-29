@@ -168,12 +168,9 @@
     <string name="article_list_sort_title">文章排序</string>
     <string name="article_list_sort_newest_first">从新到旧</string>
     <string name="article_list_sort_oldest_first">从旧到新</string>
-    <string name="settings_gestures_list_back_navigation_action">返回导航操作</string>
     <string name="action_share">分享</string>
     <string name="crash_log_export_item_title">分享崩溃日志</string>
     <string name="crash_log_export_item_subtitle">保存崩溃日志到文件与开发者分享</string>
-    <string name="settings_gestures_list_back_navigation_system_back">默认</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">打开抽屉式导航栏</string>
     <string name="notifications_channel_title_feed_update">订阅源更新</string>
     <string name="settings_enable_refresh_call_to_action">必须首先启用定期刷新</string>
     <string name="settings_select_none">全不选</string>
@@ -209,14 +206,10 @@
     <string name="reader_image_visibility_label">图片</string>
     <string name="auth_fields_username">用户名</string>
     <string name="end_of_feed_text">都读完了！</string>
-    <string name="after_read_all_behavior_open_next_feed">打开下一个订阅源</string>
     <string name="full_content_error_missing_response">获取文章失败</string>
     <string name="full_content_error_generic">解析文章失败</string>
     <string name="full_content_error_forbidden">获取被网站阻止</string>
-    <string name="after_read_all_behavior_label">全部读完后</string>
-    <string name="after_read_all_behavior_open_drawer">打开抽屉式导航栏</string>
     <string name="settings_donate_button">捐赠</string>
-    <string name="after_read_all_behavior_default">默认</string>
     <string name="article_actions_copy_link">复制链接</string>
     <string name="freshrss_article_actions_label">标签</string>
     <string name="freshrss_labels_sheet_title">标签</string>
@@ -253,7 +246,6 @@
     <string name="tag_action_edit_error">更新标签时出错</string>
     <string name="tag_action_edit">编辑标签</string>
     <string name="tag_action_delete_confirm">删除</string>
-    <string name="settings_gestures_list_back_navigation_navigate_to_parent">导航至上级</string>
     <string name="actions_copy_link">复制链接</string>
     <string name="actions_share_link">分享链接</string>
     <string name="widget_headlines_account_error">先添加账号</string>
@@ -276,7 +268,6 @@
     <string name="theme_default">默认</string>
     <string name="selected">已选择</string>
     <string name="theme_sunset">日落</string>
-    <string name="filter_today">今天</string>
     <string name="settings_option_show_today_filter">今天</string>
     <string name="auth_fields_freshrss_api_password">API 密码</string>
     <string name="freshrss_visibility_option_important">重要</string>

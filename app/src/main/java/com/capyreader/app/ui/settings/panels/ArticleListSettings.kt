@@ -36,10 +36,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.capyreader.app.R
 import com.capyreader.app.common.ImagePreview
 import com.capyreader.app.common.RowItem
-import com.capyreader.app.preferences.AfterReadAllBehavior
 import com.capyreader.app.preferences.AppTheme
 import com.capyreader.app.preferences.ArticleListVerticalSwipe
-import com.capyreader.app.preferences.BackAction
 import com.capyreader.app.preferences.BadgeStyle
 import com.capyreader.app.preferences.RowSwipeOption
 import com.capyreader.app.ui.articles.ArticleListFontScale
@@ -202,17 +200,6 @@ fun ListSwipeUpRow(viewModel: GesturesSettingsViewModel = koinViewModel()) {
 }
 
 @Composable
-fun BackActionRow(viewModel: GesturesSettingsViewModel = koinViewModel()) {
-    PreferenceSelect(
-        selected = viewModel.backAction,
-        update = viewModel::updateBackAction,
-        options = BackAction.entries,
-        label = R.string.settings_gestures_list_back_navigation_action,
-        optionText = { stringResource(it.translationKey) }
-    )
-}
-
-@Composable
 fun MarkReadOnScrollRow(viewModel: GeneralSettingsViewModel = koinViewModel()) {
     RowItem {
         TextSwitch(
@@ -232,19 +219,6 @@ fun ConfirmMarkAllReadRow(viewModel: GeneralSettingsViewModel = koinViewModel())
             title = stringResource(R.string.settings_confirm_mark_all_read),
         )
     }
-}
-
-@Composable
-fun AfterReadAllRow(viewModel: GeneralSettingsViewModel = koinViewModel()) {
-    PreferenceSelect(
-        selected = viewModel.afterReadAll,
-        update = viewModel::updateAfterReadAll,
-        options = AfterReadAllBehavior.entries,
-        label = R.string.after_read_all_behavior_label,
-        optionText = {
-            stringResource(id = it.translationKey)
-        }
-    )
 }
 
 @Composable

@@ -28,7 +28,7 @@ class ListFollowerTest {
 
     private val account = mockk<Account> {
         every { taggedFeeds } returns flowOf(emptyList())
-        coEvery { findFeed("1") } returns mockk()
+        coEvery { findFeed("1") } returns Feed(id = "1", subscriptionID = "1", title = "Feed", feedURL = "")
         coEvery { findFolder(any()) } answers { Folder(title = firstArg()).takeIf { it.title in folderTitles } }
         coEvery { editFolder(any()) } answers {
             val form = firstArg<EditFolderFormEntry>()
@@ -97,6 +97,16 @@ class ListFollowerTest {
     }
 
     @Test
+    fun `shows everything in Saved, where the unread-only filter doesn't apply`() = runTest {
+        val saved = ArticleFilter.Feeds(feedID = "saved", folderTitle = null, feedStatus = ArticleStatus.UNREAD)
+        coEvery { account.findFeed("saved") } returns
+            Feed(id = "saved", subscriptionID = "saved", title = "Saved", feedURL = "", isReadLater = true)
+
+        assertEquals(saved.withStatus(ArticleStatus.ALL), follower.replacement(saved).firstOrNull())
+        assertEquals(null, follower.replacement(saved.withStatus(ArticleStatus.ALL)).firstOrNull())
+    }
+
+    @Test
     fun `keeps feed sorting off the collecting thread`() = runTest {
         var sortingThread: Thread? = null
         every { account.taggedFeeds } returns flow {
@@ -109,5 +119,12 @@ class ListFollowerTest {
 
         follower.replacement(folder).firstOrNull()
         assertNotSame(Thread.currentThread(), sortingThread)
+    }
+
+    @Test
+    fun `keeps an open feed when its folder is removed`() = runTest {
+        folderTitles.remove("Tech")
+
+        assertEquals(feed.copy(folderTitle = null), follower.replacement(feed).firstOrNull())
     }
 }

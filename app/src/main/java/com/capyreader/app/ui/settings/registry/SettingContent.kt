@@ -4,11 +4,9 @@ import androidx.compose.runtime.Composable
 import com.capyreader.app.ui.settings.panels.AccentColorsRow
 import com.capyreader.app.ui.settings.panels.AccountNameRow
 import com.capyreader.app.ui.settings.panels.AccountServerRow
-import com.capyreader.app.ui.settings.panels.AfterReadAllRow
 import com.capyreader.app.ui.settings.panels.ArticleListFontSizeRow
 import com.capyreader.app.ui.settings.panels.ArticleListPreviewRow
 import com.capyreader.app.ui.settings.panels.AutoDeleteRow
-import com.capyreader.app.ui.settings.panels.BackActionRow
 import com.capyreader.app.ui.settings.panels.ClearArticlesRow
 import com.capyreader.app.ui.settings.panels.ConfirmMarkAllReadRow
 import com.capyreader.app.ui.settings.panels.CrashLogsRow
@@ -78,10 +76,8 @@ fun SettingContent(
         Setting.LIST_SWIPE_START -> ListSwipeStartRow()
         Setting.LIST_SWIPE_END -> ListSwipeEndRow()
         Setting.LIST_SWIPE_UP -> ListSwipeUpRow()
-        Setting.BACK_ACTION -> BackActionRow()
         Setting.MARK_READ_ON_SCROLL -> MarkReadOnScrollRow()
         Setting.CONFIRM_MARK_ALL_READ -> ConfirmMarkAllReadRow()
-        Setting.AFTER_READ_ALL -> AfterReadAllRow()
         Setting.MARK_ALL_READ_POSITION -> MarkAllReadPositionRow()
         Setting.FILTERS -> FiltersRow()
         Setting.UNREAD_BADGES -> UnreadBadgesRow()

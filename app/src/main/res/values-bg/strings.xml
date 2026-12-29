@@ -22,7 +22,6 @@
     <string name="article_vertical_swipe_previous_article">Предишна статия</string>
     <string name="settings_gestures_reader_swipe_up">Плъзнете нагоре</string>
     <string name="article_list_sort_newest_first">Първо най-новите</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Отвори чекмеджето за навигация</string>
     <string name="crash_log_export_item_subtitle">Запазва дневници за срив във файл, за споделяне с разработчика</string>
     <string name="settings_option_auto_delete_articles_title">Автоматично изтриване на статии</string>
     <string name="image_preview_menu_option_large">Голямо</string>
@@ -169,8 +168,6 @@
     <string name="article_list_row_swipe_toggle_starred">Превключи към със звезда</string>
     <string name="article_list_sort_title">Сортирай непрочетени</string>
     <string name="article_list_sort_oldest_first">Първо най-старите</string>
-    <string name="settings_gestures_list_back_navigation_action">Действие връщане назад</string>
-    <string name="settings_gestures_list_back_navigation_system_back">По подразбиране</string>
     <string name="crash_log_export_item_title">Сподели дневници за срив</string>
     <string name="action_share">Сподели</string>
     <string name="refresh_feeds_menu_label">Обновяване на емисии</string>
@@ -209,14 +206,10 @@
     <string name="reader_image_visibility_always_show">Винаги показвай изображения</string>
     <string name="auth_fields_username">Потребителско име</string>
     <string name="end_of_feed_text">Всички статии са прочетени!</string>
-    <string name="after_read_all_behavior_label">След прочитане на всички</string>
-    <string name="after_read_all_behavior_open_drawer">Отвори чекмеджето за навигация</string>
-    <string name="after_read_all_behavior_open_next_feed">Отвори следваща емисия</string>
     <string name="full_content_error_missing_response">Неуспешно извличане на статия</string>
     <string name="full_content_error_generic">Неуспешно анализиране на статия</string>
     <string name="full_content_error_forbidden">Извличането е блокирано от сайта</string>
     <string name="settings_donate_button">Дарение</string>
-    <string name="after_read_all_behavior_default">По подразбиране</string>
     <string name="article_actions_copy_link">Копирай връзката</string>
     <string name="freshrss_article_actions_label">Етикет</string>
     <string name="freshrss_labels_sheet_title">Етикети</string>
@@ -253,7 +246,6 @@
     <string name="tag_action_edit">Редактиране на етикет</string>
     <string name="tag_action_edit_error">Грешка при актуализиране на етикет</string>
     <string name="tag_action_delete_message">Сигурни ли сте, че искате да изтриете етикета \"%1$s\"?</string>
-    <string name="settings_gestures_list_back_navigation_navigate_to_parent">Преминаване към източник</string>
     <string name="actions_copy_link">Копирай връзката</string>
     <string name="actions_share_link">Сподели връзката</string>
     <string name="widget_headlines_title">Последни заглавия</string>
@@ -276,7 +268,6 @@
     <string name="settings_pure_black_dark_mode">Чисто черен тъмен режим</string>
     <string name="theme_newsprint">Вестникарска хартия</string>
     <string name="theme_sunset">Залез</string>
-    <string name="filter_today">Днес</string>
     <string name="settings_option_show_today_filter">Днес</string>
     <string name="auth_fields_freshrss_api_password">Парола за API</string>
     <string name="freshrss_visibility_option_important">Важно</string>

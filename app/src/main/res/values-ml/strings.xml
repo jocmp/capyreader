@@ -11,7 +11,6 @@
     <string name="article_list_sort_title">ലേഖനം അടുക്കുക</string>
     <string name="article_list_sort_newest_first">ഏറ്റവും പുതിയത് ആദ്യം</string>
     <string name="theme_menu_option_dark">ഇരുട്ട്</string>
-    <string name="settings_gestures_list_back_navigation_system_back">സ്ഥിരസ്ഥിതി</string>
     <string name="article_view_open_externally">ബാഹ്യമായി തുറക്കുക</string>
     <string name="notifications_permissions_disabled_call_to_action">ക്രമീകരണങ്ങൾ</string>
     <string name="notifications_permission_disabled_title">അറിയിപ്പ് അനുമതി പ്രവർത്തനരഹിതമാക്കി</string>

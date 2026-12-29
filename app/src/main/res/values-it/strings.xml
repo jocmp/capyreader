@@ -170,10 +170,7 @@
     <string name="article_view_mark_as_unread">Segna come non letto</string>
     <string name="article_list_sort_title">Ordina articoli</string>
     <string name="article_list_sort_newest_first">Prima gli articoli più recenti</string>
-    <string name="settings_gestures_list_back_navigation_system_back">Predefinito</string>
     <string name="action_share">Condividi</string>
-    <string name="settings_gestures_list_back_navigation_action">Azione tasto indietro</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Torna all\'elenco dei Tag</string>
     <string name="crash_log_export_item_subtitle">Salva i log dei crash in un file da condividere con lo sviluppatore</string>
     <string name="crash_log_export_item_title">Condividi i log di arresti anomali</string>
     <string name="edit_feed_notifications_title">Abilita notifiche</string>
@@ -214,11 +211,7 @@
     <string name="settings_donate_button">Donare</string>
     <string name="full_content_error_generic">Impossibile analizzare l\'articolo</string>
     <string name="full_content_error_forbidden">Recupero bloccato dal sito</string>
-    <string name="after_read_all_behavior_open_drawer">Apri menù a scomparsa</string>
-    <string name="after_read_all_behavior_default">Predefinito</string>
-    <string name="after_read_all_behavior_label">Dopo aver letto tutto</string>
     <string name="full_content_error_missing_response">Impossibile recuperare l\'articolo</string>
-    <string name="after_read_all_behavior_open_next_feed">Apri il prossimo feed</string>
     <string name="article_actions_copy_link">Copia il link</string>
     <string name="freshrss_article_actions_label">Etichetta</string>
     <string name="freshrss_labels_sheet_title">Etichette</string>
@@ -256,7 +249,6 @@
     <string name="tag_action_edit_error">Errore nell\'aggiornamento del tag</string>
     <string name="tag_action_edit">Modifica tag</string>
     <string name="actions_copy_link">Copia il link</string>
-    <string name="settings_gestures_list_back_navigation_navigate_to_parent">Vai al livello superiore</string>
     <string name="actions_share_link">Condividi il link</string>
     <string name="widget_headlines_see_more_button">Vedi altri articoli</string>
     <string name="widget_headlines_account_error">Aggiungi prima un account</string>
@@ -278,7 +270,6 @@
     <string name="theme_default">Predefinito</string>
     <string name="theme_sunset">Tramonto</string>
     <string name="selected">Selezionato</string>
-    <string name="filter_today">Oggi</string>
     <string name="settings_option_show_today_filter">Oggi</string>
     <string name="auth_fields_freshrss_api_password">Password API</string>
     <string name="freshrss_visibility_option_important">Importante</string>

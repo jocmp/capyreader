@@ -9,34 +9,26 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import com.capyreader.app.MainActivity
 import com.capyreader.app.R
-import com.capyreader.app.preferences.AppPreferences
+import com.capyreader.app.testing.OfflineAccountDelegate
+import com.capyreader.app.testing.launchLink
 import com.capyreader.app.testing.OfflineAccountRule
 import com.capyreader.app.testing.OfflineArticle
 import com.capyreader.app.ui.DeepLink
-import com.jocmp.capy.ArticleFilter
-import com.jocmp.capy.ArticleStatus
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.core.context.GlobalContext
 import java.time.ZonedDateTime
 
 @RunWith(AndroidJUnit4::class)
 class RouteFilterTest {
     @get:Rule
-    val offlineAccount = OfflineAccountRule(
-        filter = ArticleFilter.Articles(articleStatus = ArticleStatus.UNREAD),
-    )
+    val offlineAccount = OfflineAccountRule()
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
 
     private val device = UiDevice.getInstance(instrumentation)
-
-    private val savedFilter
-        get() = GlobalContext.get().get<AppPreferences>().filter.get()
 
     @Before
     fun seed() {
@@ -46,19 +38,19 @@ class RouteFilterTest {
     }
 
     @Test
-    fun selectingAStatusChangesTheListAndSurvivesRecreation() {
+    fun choosingARailPageChangesTheListAndSurvivesRecreation() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             assertTrue(waitForText("Seed article 1"))
 
-            device.findObject(By.desc(string(R.string.filter_starred))).click()
+            openFromRail(R.string.filter_starred)
 
             assertTrue(waitForNoText("Seed article 1"))
-            assertEquals(ArticleFilter.Articles(ArticleStatus.STARRED), savedFilter)
+            assertTrue(waitForText(string(R.string.filter_starred)))
 
             scenario.recreate()
 
             assertTrue(waitForNoText("Seed article 1"))
-            assertEquals(ArticleFilter.Articles(ArticleStatus.STARRED), savedFilter)
+            assertTrue(waitForText(string(R.string.filter_starred)))
         }
     }
 
@@ -66,24 +58,24 @@ class RouteFilterTest {
     fun deepLinkChangesTheOpenList() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             assertTrue(waitForText("Seed article 1"))
-            device.findObject(By.desc(string(R.string.filter_starred))).click()
+            openFromRail(R.string.filter_starred)
             assertTrue(waitForNoText("Seed article 1"))
 
             scenario.onActivity { activity ->
                 instrumentation.callActivityOnNewIntent(
                     activity,
-                    Intent(Intent.ACTION_VIEW, DeepLink.articlesUri(ArticleStatus.UNREAD)),
+                    Intent(Intent.ACTION_VIEW, DeepLink.unreadUri()),
                 )
             }
 
             assertTrue(waitForText("Seed article 1"))
-            assertEquals(ArticleFilter.Articles(ArticleStatus.UNREAD), savedFilter)
+            assertTrue(waitForText(string(R.string.filter_unread)))
         }
     }
 
     @Test
     fun deepLinkClosesAnOpenSearch() {
-        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+        launchLink(DeepLink.feedUri(OfflineAccountDelegate.FEED_ID)).use { scenario ->
             assertTrue(waitForText("Seed article 1"))
             device.findObject(By.desc(string(R.string.filter_action_menu_search_articles))).click()
             device.wait(Until.findObject(By.clazz("android.widget.EditText")), TIMEOUT_MILLIS).text = "Nope"
@@ -92,12 +84,18 @@ class RouteFilterTest {
             scenario.onActivity { activity ->
                 instrumentation.callActivityOnNewIntent(
                     activity,
-                    Intent(Intent.ACTION_VIEW, DeepLink.articlesUri(ArticleStatus.ALL)),
+                    Intent(Intent.ACTION_VIEW, DeepLink.unreadUri()),
                 )
             }
 
             assertTrue(waitForText("Seed article 1"))
         }
+    }
+
+    private fun openFromRail(id: Int) {
+        device.findObject(By.desc(string(R.string.feed_nav_drawer_open))).click()
+        device.wait(Until.findObject(By.text(string(id)).hasAncestor(By.clickable(true))), TIMEOUT_MILLIS).click()
+        device.wait(Until.gone(By.text(string(R.string.settings_top_bar_title))), TIMEOUT_MILLIS)
     }
 
     private fun waitForText(text: String): Boolean {

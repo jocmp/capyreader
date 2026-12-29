@@ -87,7 +87,7 @@ class OPMLImportTest {
     fun importLoadsFeedsAndArticles() {
         ActivityScenario.launch(MainActivity::class.java).use {
             tap(By.desc(string(R.string.feed_nav_drawer_open)))
-            tap(By.desc(string(R.string.settings)))
+            tap(By.text(string(R.string.settings_top_bar_title)))
             tap(By.text(string(R.string.settings_account_title)))
             tap(By.text(string(R.string.opml_import_button_text)))
 
@@ -103,6 +103,7 @@ class OPMLImportTest {
             find(By.text("Article from $UNTITLED_PATH"))
 
             tap(By.desc(string(R.string.feed_nav_drawer_open)))
+            tap(By.text(string(R.string.feed_nav_drawer_title)))
 
             find(By.text(FOLDER_TITLE))
             // Untitled in the file, so this name can only come from the refresh

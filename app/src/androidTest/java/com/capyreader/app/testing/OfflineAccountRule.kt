@@ -4,11 +4,12 @@ import com.capyreader.app.loadAccountModules
 import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.unloadAccountModules
 import com.jocmp.capy.Account
+import com.jocmp.capy.ArticleStatus
 import com.jocmp.capy.AccountManager
-import com.jocmp.capy.ArticleFilter
 import com.jocmp.capy.accounts.Source
 import com.jocmp.capy.common.TimeHelpers.nowUTC
 import com.jocmp.capy.db.Database
+import kotlinx.coroutines.runBlocking
 import org.junit.rules.ExternalResource
 import org.koin.core.context.GlobalContext
 import org.koin.core.context.loadKoinModules
@@ -21,7 +22,6 @@ import org.koin.dsl.module
  * account, in which case the test is responsible for serving its feeds, e.g. via MockWebServer.
  */
 class OfflineAccountRule(
-    private val filter: ArticleFilter = ArticleFilter.default(),
     private val markReadOnScroll: Boolean = false,
     private val stubDelegate: Boolean = true,
 ) : ExternalResource() {
@@ -39,20 +39,24 @@ class OfflineAccountRule(
 
     private var accountID = ""
     private var previousAccountID = ""
-    private var previousFilter: ArticleFilter = ArticleFilter.default()
     private var previousMarkReadOnScroll = false
+    private var previousFeedStatus = ArticleStatus.ALL
     private var overrides: Module? = null
+
+    fun star(articleID: String) {
+        runBlocking { koin.get<Account>().addStar(articleID) }
+    }
 
     override fun before() {
         previousAccountID = appPreferences.accountID.get()
-        previousFilter = appPreferences.filter.get()
         previousMarkReadOnScroll = appPreferences.articleListOptions.markReadOnScroll.get()
+        previousFeedStatus = appPreferences.feedStatus.get()
 
         accountID = accountManager.createAccount(source = Source.LOCAL)
 
         appPreferences.accountID.set(accountID)
-        appPreferences.filter.set(filter)
         appPreferences.articleListOptions.markReadOnScroll.set(markReadOnScroll)
+        appPreferences.feedStatus.set(ArticleStatus.ALL)
 
         unloadAccountModules()
         loadAccountModules()
@@ -81,8 +85,8 @@ class OfflineAccountRule(
         accountManager.removeAccount(accountID)
 
         appPreferences.accountID.set(previousAccountID)
-        appPreferences.filter.set(previousFilter)
         appPreferences.articleListOptions.markReadOnScroll.set(previousMarkReadOnScroll)
+        appPreferences.feedStatus.set(previousFeedStatus)
 
         if (previousAccountID.isNotBlank()) {
             loadAccountModules()

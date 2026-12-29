@@ -9,7 +9,6 @@
     <string name="add_feed_success">Стужка дададзена</string>
     <string name="filter_unread">Непрачытаныя</string>
     <string name="filter_all">Усе</string>
-    <string name="filter_today">Сёння</string>
     <string name="feed_action_unsubscribe">Адпісацца</string>
     <string name="filter_action_menu_description">Рэдагаваць</string>
     <string name="feed_action_edit">Рэдагаваць стужку</string>
@@ -271,7 +270,6 @@
     <string name="article_vertical_open_article_in_browser">Адкрыць у браўзеры</string>
     <string name="article_list_row_swipe_disabled">Адключана</string>
     <string name="article_list_row_swipe_toggle_read">Пераключыць прачытанасць</string>
-    <string name="settings_gestures_list_back_navigation_system_back">Прадвызначана</string>
     <string name="settings_section_mark_all_as_read">Пазначыць усё як прачытанае</string>
     <string name="tag_action_delete_title">Выдаліць</string>
     <string name="actions_copy_link">Скапіраваць спасылку</string>
@@ -279,8 +277,6 @@
     <string name="actions_share_link_with_title">Абагуліць тэкст і спасылку</string>
     <string name="article_byline_date_only">%1$s у %2$s</string>
     <string name="settings_option_auto_delete_articles_title">Аўтавыдаленне артыкулаў</string>
-    <string name="after_read_all_behavior_default">Прадвызначана</string>
-    <string name="after_read_all_behavior_open_next_feed">Адкрыць наступную стужку</string>
     <string name="mark_all_read_button_position">Размяшчэнне кнопкі «Пазначыць усё як прачытанае»</string>
     <string name="mark_read_position_toolbar">Панэль інструментаў</string>
     <string name="reader_open_in_browser">Адкрыць у браўзеры</string>
@@ -351,9 +347,6 @@
     <string name="settings_reader_title">Чытальнік</string>
     <string name="add_account_local_subtitle">На вашай прыладзе</string>
     <string name="account_source_local">Лакальна</string>
-    <string name="settings_gestures_list_back_navigation_action">Дзеянне кнопкі «Назад»</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Адкрыць панэль навігацыі</string>
-    <string name="settings_gestures_list_back_navigation_navigate_to_parent">Да бацькоўскага элемента</string>
     <string name="article_list_row_swipe_share">Абагуліць артыкул</string>
     <string name="settings_mark_read_on_scroll">Пазначаць як прачытанае пры прагортцы</string>
     <string name="settings_gestures_enable_horizontal_pagination_title">Уключыць гарызантальную прагортку</string>
@@ -365,8 +358,6 @@
     <string name="settings_e_ink_tap_to_page_subtitle">Націсніце на левы або правы край артыкула, каб перайсці на старонку назад або наперад</string>
     <string name="settings_e_ink_keep_screen_on_title">Трымаць экран уключаным</string>
     <string name="settings_e_ink_keep_screen_on_subtitle">Не выключаць экран падчас чытання артыкула</string>
-    <string name="after_read_all_behavior_label">Пасля прачытання ўсяго</string>
-    <string name="after_read_all_behavior_open_drawer">Адкрыць панэль навігацыі</string>
     <string name="feed_nav_drawer_open">Адкрыць панэль навігацыі</string>
     <string name="filters_supporting_text">Выдаляць артыкулы, якія змяшчаюць ключавыя словы ў загалоўку або змесціве</string>
     <string name="widget_receiver_headlines_title">Загалоўкі</string>

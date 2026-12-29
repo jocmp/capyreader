@@ -3,6 +3,7 @@ package com.capyreader.app.ui
 import androidx.navigation3.runtime.NavKey
 import com.capyreader.app.common.Media
 import com.jocmp.capy.ArticleFilter
+import com.jocmp.capy.ArticleStatus
 import com.jocmp.capy.accounts.Source
 import kotlinx.serialization.Serializable
 
@@ -16,10 +17,13 @@ sealed class Route : NavKey {
     @Serializable
     data object Settings : Route()
 
+    /** Saved searches, folders and feeds. */
+    @Serializable
+    data object Feeds : Route()
+
     /**
      * The article list. [filter] is the source of truth for what the list shows and what the
-     * reader above it pages through. [com.capyreader.app.preferences.AppPreferences.filter] only
-     * remembers the last one, to reopen it at launch.
+     * reader above it pages through.
      *
      * [entryID] identifies the list on the back stack: it stays the same when the filter changes,
      * which keeps the list's ViewModel.
@@ -28,7 +32,11 @@ sealed class Route : NavKey {
     data class ArticleList(
         val filter: ArticleFilter,
         val entryID: String = "article_list",
-    ) : Route()
+    ) : Route() {
+        companion object {
+            val Unread = ArticleList(ArticleFilter.Articles(ArticleStatus.UNREAD))
+        }
+    }
 
     /**
      * A single article opened in the reader. Resolved from [articleID] by the detail ViewModel.

@@ -173,9 +173,6 @@
     <string name="article_list_sort_oldest_first">Los más antiguos primero</string>
     <string name="article_list_sort_newest_first">Los más nuevos primero</string>
     <string name="article_list_sort_title">Ordenar no leídos</string>
-    <string name="settings_gestures_list_back_navigation_system_back">Por defecto</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Abrir cajón de navegación</string>
-    <string name="settings_gestures_list_back_navigation_action">Volver hacia atrás</string>
     <string name="crash_log_export_item_subtitle">Guardar los registros de errores en un archivo para compartirlo con el desarrollador</string>
     <string name="action_share">Compartir</string>
     <string name="crash_log_export_item_title">Compartir registros de errores</string>
@@ -212,7 +209,6 @@
     <string name="auth_fields_username">Nombre de usuario</string>
     <string name="end_of_feed_text">¡Estás al día!</string>
     <string name="settings_donate_button">Donar</string>
-    <string name="after_read_all_behavior_default">Por defecto</string>
     <string name="article_actions_copy_link">Copiar enlace</string>
     <string name="freshrss_article_actions_label">Etiqueta</string>
     <string name="freshrss_labels_sheet_title">Etiquetas</string>
@@ -229,7 +225,6 @@
     <string name="article_list_swipe_disabled">Deshabilitado</string>
     <string name="settings_gestures_enable_horizontal_pagination_title">Habilitar desplazamiento horizontal</string>
     <string name="notification_mark_as_read_action">Marcar como leído</string>
-    <string name="after_read_all_behavior_open_next_feed">Abrir siguiente feed</string>
     <string name="media_save_failure">Fallo al guardar imagen</string>
     <string name="media_save">Guardar</string>
     <string name="media_save_success">Imagen guardada</string>
@@ -237,11 +232,9 @@
     <string name="media_share">Compartir</string>
     <string name="feed_nav_drawer_refresh_all">Refrescar todo</string>
     <string name="settings_gestures_enable_horizontal_pagination_subtitle">Desliza a la izquierda o a la derecha para navegar por los articulos</string>
-    <string name="after_read_all_behavior_label">Despues de leer todo</string>
     <string name="feed_nav_drawer_title">Feeds</string>
     <string name="search_bar_placeholder">Buscar</string>
     <string name="full_content_error_missing_response">Falló al obtener el artículo</string>
-    <string name="after_read_all_behavior_open_drawer">Abrir el cajón de navegación</string>
     <string name="full_content_error_generic">Falló al analizar el artículo</string>
     <string name="full_content_error_forbidden">Obtención bloqueada por el sitio</string>
     <string name="filters_supporting_text">Eliminar artículos con coincidencias de palabras clave en el título o el contenido</string>
@@ -261,10 +254,8 @@
     <string name="widget_headlines_see_more_button">Ver mas artículos</string>
     <string name="widget_headlines_account_error">Añade una cuenta primero</string>
     <string name="settings_options_reader_pin_top_toolbar">Fijar la barra de herramientas</string>
-    <string name="settings_gestures_list_back_navigation_navigate_to_parent">Un nivel más alto</string>
     <string name="add_account_miniflux_signup_link_text">Más información.</string>
     <string name="add_account_miniflux_signup_prompt">¿No tienes una instancia de Miniflux?</string>
-    <string name="filter_today">Hoy</string>
     <string name="auth_fields_client_certificate">Certificado del cliente (opcional)</string>
     <string name="auth_fields_remove_client_cert">Eliminar certificado del cliente</string>
     <string name="theme_mode_system">Sistema</string>

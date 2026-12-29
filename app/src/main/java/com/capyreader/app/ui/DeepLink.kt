@@ -12,9 +12,12 @@ import com.jocmp.capy.ArticleStatus
  * article ids are URLs; [Uri] decodes it back). The feed is optional context as a query param.
  *
  * - `capy://article/<articleID>` (optionally `?feedID=<feedID>`) → list + the article reader.
- *   With `feedID` the list is that feed; without it, the All list.
- * - `capy://articles` → the All list.
- * - `capy://articles/unread` → the Unread list.
+ *   With `feedID` the list is that feed; without it, the Unread list.
+ * - `capy://unread`, or its older names `capy://articles` and `capy://articles/unread`.
+ * - `capy://starred`
+ * - `capy://feeds` -> the Feeds page.
+ * - `capy://feed/<feedID>`, `capy://folder/<title>` and `capy://saved-search/<id>` -> that list, on
+ *   top of the Feeds page.
  *
  * Returns `null` for anything we don't recognize, so the caller can fall back to its default.
  */
@@ -33,48 +36,56 @@ object DeepLink {
             .apply { if (!feedID.isNullOrBlank()) appendQueryParameter("feedID", feedID) }
             .build()
 
-    /** `capy://articles` (All) or `capy://articles/unread` (Unread). */
-    fun articlesUri(status: ArticleStatus): Uri =
-        Uri.Builder()
-            .scheme(SCHEME)
-            .authority("articles")
-            .apply { if (status == ArticleStatus.UNREAD) appendPath("unread") }
-            .build()
+    fun unreadUri(): Uri = Uri.Builder().scheme(SCHEME).authority("unread").build()
+
+    fun starredUri(): Uri = Uri.Builder().scheme(SCHEME).authority("starred").build()
+
+    fun feedUri(feedID: String): Uri =
+        Uri.Builder().scheme(SCHEME).authority("feed").appendPath(feedID).build()
+
+    fun folderUri(title: String): Uri =
+        Uri.Builder().scheme(SCHEME).authority("folder").appendPath(title).build()
 
     /**
-     * [currentStatus] is the user's persisted list status; a feed deep link keeps it (rather than
-     * forcing unread) so the link doesn't silently narrow the list the user was browsing.
+     * Feeds, folders and saved searches open with [feedStatus], the same as from the Feeds page.
      */
-    fun parse(uri: Uri?, currentStatus: ArticleStatus = ArticleStatus.UNREAD): List<NavKey>? {
+    fun parse(uri: Uri?, feedStatus: ArticleStatus = ArticleStatus.ALL): List<NavKey>? {
         if (uri?.scheme != SCHEME) return null
+
+        val id = uri.pathSegments.firstOrNull()
 
         return when (uri.host) {
             "article" -> {
-                val articleID = uri.pathSegments.firstOrNull() ?: return null
+                val articleID = id ?: return null
                 val feedID = uri.getQueryParameter("feedID")
                 val list = if (!feedID.isNullOrBlank()) {
-                    Route.ArticleList(
-                        ArticleFilter.Feeds(
-                            feedID = feedID,
-                            folderTitle = null,
-                            feedStatus = currentStatus,
-                        )
-                    )
+                    Route.ArticleList(feedFilter(feedID).withStatus(feedStatus))
                 } else {
-                    Route.ArticleList(ArticleFilter.default())
+                    Route.ArticleList.Unread
                 }
                 listOf(list, Route.ArticleDetail(articleID))
             }
 
-            "articles" -> {
-                val status = when (uri.pathSegments.firstOrNull()) {
-                    "unread" -> ArticleStatus.UNREAD
-                    else -> ArticleStatus.ALL
+            "unread", "articles" -> listOf(Route.ArticleList.Unread)
+
+            "starred" -> listOf(Route.ArticleList(ArticleFilter.Articles(ArticleStatus.STARRED)))
+
+            "feeds" -> listOf(Route.Feeds)
+
+            "feed", "folder", "saved-search" -> {
+                id ?: return null
+                val filter = when (uri.host) {
+                    "feed" -> feedFilter(id)
+                    "folder" -> ArticleFilter.Folders(id, folderStatus = ArticleStatus.ALL)
+                    else -> ArticleFilter.SavedSearches(id, savedSearchStatus = ArticleStatus.ALL)
                 }
-                listOf(Route.ArticleList(ArticleFilter.Articles(status)))
+                listOf(Route.Feeds, Route.ArticleList(filter.withStatus(feedStatus)))
             }
 
             else -> null
         }
     }
+
+    private fun feedFilter(feedID: String) =
+        ArticleFilter.Feeds(feedID = feedID, folderTitle = null, feedStatus = ArticleStatus.ALL)
 }

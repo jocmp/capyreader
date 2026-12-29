@@ -11,8 +11,6 @@ import androidx.test.uiautomator.Until
 import com.capyreader.app.MainActivity
 import com.capyreader.app.testing.OfflineAccountRule
 import com.capyreader.app.testing.OfflineArticle
-import com.jocmp.capy.ArticleFilter
-import com.jocmp.capy.ArticleStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -25,7 +23,6 @@ import java.time.ZonedDateTime
 class AppBarColorRefreshTest {
     @get:Rule
     val offlineAccount = OfflineAccountRule(
-        filter = ArticleFilter.Articles(articleStatus = ArticleStatus.UNREAD),
         markReadOnScroll = MARK_READ_ON_SCROLL,
     )
 

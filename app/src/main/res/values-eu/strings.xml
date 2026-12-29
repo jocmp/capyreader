@@ -12,7 +12,6 @@
     <string name="add_feed_new_folder_title">Kategoria berria</string>
     <string name="filter_starred">Gogokoak</string>
     <string name="filter_all">Dena</string>
-    <string name="filter_today">Gaur</string>
     <string name="feed_action_unsubscribe">Kendu harpidetza</string>
     <string name="filter_action_menu_description">Editatu</string>
     <string name="feed_action_edit">Editatu jarioa</string>
@@ -218,7 +217,6 @@
     <string name="article_list_sort_title">Artikuluak ordenatu</string>
     <string name="article_list_sort_newest_first">Berriena lehenengo</string>
     <string name="article_list_sort_oldest_first">Zaharrenak lehenengo</string>
-    <string name="settings_gestures_list_back_navigation_system_back">Defektuzkoa</string>
     <string name="action_share">Partekatu</string>
     <string name="crash_log_export_item_title">Partekatu akatsen erregistroak</string>
     <string name="crash_log_export_item_subtitle">Akatsen erregistroak fitxategi batean gordetzen ditu, garatzailearekin partekatzeko</string>
@@ -283,14 +281,12 @@
     <string name="settings_gestures_list_swipe_up">Irristatu gora</string>
     <string name="article_list_row_swipe_toggle_read">Aktibatu edo desaktibatu irakurketa</string>
     <string name="article_list_row_swipe_toggle_starred">Aktibatu edo desaktibatu gogoak</string>
-    <string name="settings_gestures_list_back_navigation_navigate_to_parent">Nabigatu gurasora</string>
     <string name="article_actions_open_menu">Ireki artikuluaren ekintzak</string>
     <string name="theme_newsprint">Egunkari-papera</string>
     <string name="settings_option_full_content_title">Eduki osoa finkatua</string>
     <string name="settings_option_auto_delete_articles_subtitle">Ezabatu 3 hilabete baino zaharragoak diren irakurritako eta izarrik ez dituzun artikuluak</string>
     <string name="settings_clear_all_articles_text">Ziur zaude zure gailuko irakurritako eta izarrik gabeko artikulu guztiak ezabatu nahi dituzula? Ekintza hau ezin da desegin.</string>
     <string name="settings_options_reader_pin_top_toolbar">Finkatu tresna-barrak</string>
-    <string name="settings_gestures_list_back_navigation_action">Atzera nabigatzeko ekintza</string>
     <string name="settings_mark_read_on_scroll">Markatu irakurritakotzat korritzean</string>
     <string name="settings_gestures_enable_horizontal_pagination_title">Gaitu korritze horizontala</string>
     <string name="settings_gestures_enable_horizontal_pagination_subtitle">Irristatu ezkerrera edo eskuinera artikuluen artean nabigatzeko</string>
@@ -298,9 +294,6 @@
     <string name="settings_section_mark_all_as_read">Markatu guztiak irakurritako gisa</string>
     <string name="reader_image_visibility_show_on_wifi">Erakutsi irudiak soilik Wi-Fi bidez</string>
     <string name="end_of_feed_text">Dena irakurrita!</string>
-    <string name="after_read_all_behavior_label">Denak irakurri ondoren</string>
-    <string name="after_read_all_behavior_default">Defektuzkoa</string>
-    <string name="after_read_all_behavior_open_next_feed">Ireki hurrengo jarioa</string>
     <string name="full_content_error_missing_response">Ezin izan da artikulua eskuratu</string>
     <string name="full_content_error_generic">Ezin izan da artikulua analizatu</string>
     <string name="full_content_error_forbidden">Webguneak eskuratzea blokeatu du</string>
@@ -327,8 +320,6 @@
     <string name="article_actions_delete_page_title">Ezabatu</string>
     <string name="article_actions_delete_page_message">Ziur zaude orrialde hau ezabatu nahi duzula?</string>
     <string name="article_actions_delete_page_confirm">Ezabatu</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Ireki nabigazio-tiradera</string>
-    <string name="after_read_all_behavior_open_drawer">Ireki nabigazio-tiradera</string>
     <string name="auth_fields_miniflux_use_password">Erabili pasahitza haren ordez</string>
     <string name="settings_account_refresh_value">%1$s %2$s(e)tan</string>
     <string name="article_byline_date_only">%1$s %2$s(e)tan</string>

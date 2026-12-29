@@ -9,7 +9,6 @@
     <string name="filter_starred">スター付き</string>
     <string name="filter_unread">未読</string>
     <string name="filter_all">すべて</string>
-    <string name="filter_today">今日</string>
     <string name="feed_action_unsubscribe">購読解除</string>
     <string name="filter_action_menu_description">編集</string>
     <string name="feed_action_edit">フィードを編集</string>
@@ -192,8 +191,6 @@
     <string name="article_list_swipe_disabled">無効</string>
     <string name="article_list_sort_newest_first">新しい順</string>
     <string name="article_list_sort_oldest_first">古い順</string>
-    <string name="settings_gestures_list_back_navigation_action">戻るナビゲーション操作</string>
-    <string name="settings_gestures_list_back_navigation_system_back">デフォルト</string>
     <string name="action_share">共有</string>
     <string name="crash_log_export_item_title">クラッシュログを共有</string>
     <string name="crash_log_export_item_subtitle">開発者と共有するため、ファイルにクラッシュログを保存します</string>
@@ -215,7 +212,6 @@
     <string name="reader_image_visibility_always_show">常に画像を表示</string>
     <string name="reader_image_visibility_label">画像</string>
     <string name="end_of_feed_text">すべて読み終わりました!</string>
-    <string name="after_read_all_behavior_open_next_feed">次のフィードを開く</string>
     <string name="full_content_error_missing_response">記事の取得に失敗しました</string>
     <string name="full_content_error_generic">記事の解析に失敗しました</string>
     <string name="full_content_error_forbidden">サイトによりブロックされました</string>

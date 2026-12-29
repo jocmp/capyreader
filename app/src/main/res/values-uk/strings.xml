@@ -204,10 +204,6 @@
     <string name="article_list_sort_title">Порядок статей</string>
     <string name="article_list_sort_newest_first">Спершу новіші</string>
     <string name="article_list_sort_oldest_first">Спершу старіші</string>
-    <string name="settings_gestures_list_back_navigation_action">Дія при переході назад</string>
-    <string name="settings_gestures_list_back_navigation_system_back">Типова</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Відкрити меню</string>
-    <string name="settings_gestures_list_back_navigation_navigate_to_parent">На рівень вище</string>
     <string name="action_share">Поширити</string>
     <string name="crash_log_export_item_title">Експорт журналів збоїв</string>
     <string name="crash_log_export_item_subtitle">Зберегти журнали збоїв до файлу для команди розробки</string>
@@ -230,10 +226,6 @@
     <string name="reader_image_visibility_always_show">Завжди показувати зображення</string>
     <string name="reader_image_visibility_label">Зображення</string>
     <string name="end_of_feed_text">На цьому все!</string>
-    <string name="after_read_all_behavior_label">Після прочитання всіх</string>
-    <string name="after_read_all_behavior_default">Типово</string>
-    <string name="after_read_all_behavior_open_drawer">Відкрити меню</string>
-    <string name="after_read_all_behavior_open_next_feed">Наступна стрічка</string>
     <string name="full_content_error_missing_response">Не вдалося завантажити статтю</string>
     <string name="full_content_error_generic">Не вдалося розпізнати статтю</string>
     <string name="full_content_error_forbidden">Отримання заблоковано сайтом</string>
@@ -272,7 +264,6 @@
     <string name="settings_gestures_list_swipe_up">Гортання вгору</string>
     <string name="settings_gestures_enable_horizontal_pagination_subtitle">Перемикати статті гортанням ліворуч або праворуч</string>
     <string name="theme_newsprint">Газета</string>
-    <string name="filter_today">Сьогодні</string>
     <string name="settings_option_show_today_filter">Сьогодні</string>
     <string name="auth_fields_freshrss_api_password">Пароль API</string>
     <string name="freshrss_visibility_option_folder">Категорія</string>

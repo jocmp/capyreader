@@ -53,7 +53,6 @@
     <string name="theme_menu_option_light">Jasny</string>
     <string name="image_preview_menu_option_small">Mały</string>
     <string name="settings_panel_general_title">Ogólne</string>
-    <string name="settings_gestures_list_back_navigation_system_back">Domyślne</string>
     <string name="opml_import_notification_cancel">Zatrzymaj</string>
     <string name="article_font_menu_label">Czcionka</string>
     <string name="settings_section_advanced">Zaawansowane</string>
@@ -171,7 +170,6 @@
     <string name="article_vertical_swipe_full_content">Wczytaj całą zawartość</string>
     <string name="article_list_sort_newest_first">Od najnowszego</string>
     <string name="article_list_sort_oldest_first">Od najstarszego</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Otwórz menu nawigacji</string>
     <string name="crash_log_export_item_title">Udostępnij dziennik awarii</string>
     <string name="edit_feed_notifications_title">Włącz powiadomienia</string>
     <string name="settings_select_none">Odznacz wszystkie</string>
@@ -181,7 +179,6 @@
     <string name="reader_image_visibility_always_hide">Nie wyświetlaj obrazów</string>
     <string name="reader_image_visibility_always_show">Zawsze wyświetlaj obrazy</string>
     <string name="settings_donate_button">Wspomóż finansowo</string>
-    <string name="after_read_all_behavior_default">Domyślne</string>
     <string name="mark_all_read_dialog_description">Oznaczyć wszystkie artykuły jako przeczytane?</string>
     <string name="unauthorized_dialog_description">Wystąpił błąd podczas łączenia się z twoim kontem. Prosimy zalogować się ponownie.</string>
     <string name="add_account_feedbin_signup_prompt">Nie posiadasz konta Feedbin?</string>
@@ -227,15 +224,11 @@
     <string name="settings_option_full_content_title">Pełna zawartość</string>
     <string name="settings_option_full_content_subtitle">Wczytaj całą treść artykułu</string>
     <string name="full_content_error_missing_response">Nie udało się pobrać artykułu</string>
-    <string name="after_read_all_behavior_label">Po przeczytaniu wszystkiego</string>
-    <string name="after_read_all_behavior_open_next_feed">Otwórz następny kanał</string>
     <string name="crash_log_export_item_subtitle">Zapisuje dziennik awarii w pliku, który można udostępnić programiście</string>
     <string name="settings_gestures_enable_horizontal_pagination_title">Włącz przewijanie w poziomie</string>
     <string name="settings_gestures_enable_horizontal_pagination_subtitle">Przesuń w lewo lub w prawo, aby zmienić artykuł</string>
-    <string name="after_read_all_behavior_open_drawer">Otwórz menu nawigacji</string>
     <string name="article_actions_open_menu">Otwórz opcje artykułu</string>
     <string name="add_account_reader_subtitle">Samodzielnie hostowany interfejs API Google Reader</string>
-    <string name="settings_gestures_list_back_navigation_action">Działanie przycisku wstecz</string>
     <string name="end_of_feed_text">Wszystko przeczytane!</string>
     <string name="settings_enable_refresh_call_to_action">Najpierw włącz cykliczne odświeżanie</string>
     <string name="image_preview_menu_option_medium">Średni</string>
@@ -253,7 +246,6 @@
     <string name="actions_copy_link">Skopiuj link</string>
     <string name="actions_share_link">Udostępnij link</string>
     <string name="widget_receiver_headlines_title">Tytuły</string>
-    <string name="settings_gestures_list_back_navigation_navigate_to_parent">Przejdź do kategorii</string>
     <string name="widget_headlines_account_error">Najpierw dodaj konto</string>
     <string name="widget_headlines_see_more_button">Zobacz więcej artykułów</string>
     <string name="widget_headlines_title">Najnowsze tytuły</string>
@@ -273,7 +265,6 @@
     <string name="theme_default">Domyślny</string>
     <string name="theme_sunset">Zachód słońca</string>
     <string name="selected">Wybrano</string>
-    <string name="filter_today">Dzisiejsze</string>
     <string name="settings_option_show_today_filter">Dzisiejsze</string>
     <string name="add_link_title">Dodaj link</string>
     <string name="tab_add_feed">Dodaj kanał</string>

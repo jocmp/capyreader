@@ -123,7 +123,6 @@
     <string name="settings_gestures_list_row_swipe_end">Sveip til venstre</string>
     <string name="article_vertical_swipe_previous_article">Forrige artikkel</string>
     <string name="article_vertical_swipe_disabled">Deaktivert</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Åpne navigasjonsskuff</string>
     <string name="action_share">Del</string>
     <string name="crash_log_export_item_subtitle">Lagrer kræsjlogger til en fil som deles med utvikleren</string>
     <string name="add_feed_url_title">Kanal- eller nettside-URL</string>
@@ -170,7 +169,6 @@
     <string name="settings_clear_all_articles_button">Slett alle artikler</string>
     <string name="settings_reader_title">Reader</string>
     <string name="article_vertical_swipe_full_content">Last inn fullt innhold</string>
-    <string name="settings_gestures_list_back_navigation_system_back">Standard</string>
     <string name="crash_log_export_item_title">Del kræsjlogger</string>
     <string name="edit_feed_folders_section">Etiketter</string>
     <string name="settings_confirm_mark_all_read">Bekreft markering av alle som lest</string>
@@ -201,7 +199,6 @@
     <string name="settings_option_auto_delete_articles_subtitle">Slett leste artikler uten stjernemerke som er eldre enn tre måneder</string>
     <string name="settings_option_full_content_title">Husk full visning av innholdet</string>
     <string name="settings_clear_all_articles_text">Er du sikker på at du vil slette alle leste artikler uten stjernemerke fra enheten din? Denne handlingen kan ikke angres.</string>
-    <string name="settings_gestures_list_back_navigation_action">Handling for tilbakenavigering</string>
     <string name="settings_select_none">Velg ingen</string>
     <plurals name="refresh_hours">
         <item quantity="one">Hver time</item>

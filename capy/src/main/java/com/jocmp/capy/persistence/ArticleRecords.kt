@@ -18,7 +18,6 @@ import com.jocmp.capy.db.Database
 import com.jocmp.capy.persistence.articles.ByArticleStatus
 import com.jocmp.capy.persistence.articles.ByFeed
 import com.jocmp.capy.persistence.articles.BySavedSearch
-import com.jocmp.capy.persistence.articles.ByToday
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
@@ -31,7 +30,6 @@ class ArticleRecords(
     val byStatus = ByArticleStatus(database)
     val byFeed = ByFeed(database)
     val bySavedSearch = BySavedSearch(database)
-    val byToday = ByToday(database)
 
     suspend fun find(articleID: String): Article? = withIOContext {
         database.articlesQueries.findBy(
@@ -294,23 +292,9 @@ class ArticleRecords(
                 query = query,
                 since = since,
             )
-
-            is ArticleFilter.Today -> byToday.count(
-                status = filter.status,
-                query = query,
-                since = null
-            )
         }
 
         return count.asFlow().mapToOneOrDefault(0L, Dispatchers.IO)
-    }
-
-    suspend fun countToday(status: ArticleStatus): Long = withIOContext {
-        byToday.count(
-            status = status,
-            query = null,
-            since = null
-        ).executeAsOneOrNull() ?: 0L
     }
 
     /** Date in UTC */
@@ -374,14 +358,6 @@ class ArticleRecords(
                 articleID = articleID,
                 query = query,
             )
-
-            is ArticleFilter.Today -> byToday.neighbors(
-                status = filter.status,
-                sortOrder = sortOrder,
-                since = since,
-                articleID = articleID,
-                query = query,
-            )
         }
     }
 
@@ -426,14 +402,6 @@ class ArticleRecords(
                 range = range,
                 sortOrder = sortOrder,
                 query = query,
-            )
-
-            is ArticleFilter.Today -> byToday.unreadArticleIDs(
-                filter.status,
-                range = range,
-                sortOrder = sortOrder,
-                query = query,
-                since = since,
             )
         }
 

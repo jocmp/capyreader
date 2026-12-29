@@ -189,7 +189,6 @@
     <string name="article_vertical_swipe_full_content">Φόρτωση πλήρους περιεχομένου</string>
     <string name="article_vertical_open_article_in_browser">Άνοιγμα άρθρου στον περιηγητή</string>
     <string name="article_list_row_swipe_toggle_read">Εναλλαγή Αναγνωσμένου</string>
-    <string name="settings_gestures_list_back_navigation_action">Ενέργεια Πλοήγησης Πίσω</string>
     <string name="settings_enable_refresh_call_to_action">Η περιοδική ανανέωση πρέπει να ενεργοποιηθεί πρώτα</string>
     <string name="settings_select_all">Επιλογή Όλων</string>
     <string name="article_list_row_swipe_toggle_starred">Εναλλαγή αγαπημένου</string>
@@ -198,9 +197,6 @@
     <string name="article_list_sort_title">Ταξινόμηση άρθρων</string>
     <string name="article_list_sort_newest_first">Νεότερα Πρώτα</string>
     <string name="article_list_sort_oldest_first">Παλαιότερα Πρώτα</string>
-    <string name="settings_gestures_list_back_navigation_system_back">Προεπιλογή</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Άνοιγμα Συρταριού Πλοήγησης</string>
-    <string name="settings_gestures_list_back_navigation_navigate_to_parent">Πλοήγηση στο Γονικό</string>
     <string name="action_share">Κοινοποίηση</string>
     <string name="crash_log_export_item_title">Κοινοποίηση καταγραφής σφαλμάτων</string>
     <string name="crash_log_export_item_subtitle">Αποθηκεύει αρχεία καταγραφής σε ένα αρχείο για να τα κοινοποιήσεις με τον προγραμματιστή</string>
@@ -215,12 +211,8 @@
     <string name="settings_mark_read_on_scroll">Ανάγνωση κατά τη κύλιση</string>
     <string name="settings_gestures_enable_horizontal_pagination_title">Ενεργοποίηση οριζόντιας κύλισης</string>
     <string name="settings_gestures_enable_horizontal_pagination_subtitle">Κύλιση αριστερά ή δεξιά για πλοήγηση σε άρθρα</string>
-    <string name="after_read_all_behavior_label">Μετά την Ανάγνωση Όλων</string>
-    <string name="after_read_all_behavior_default">Προεπιλογή</string>
-    <string name="after_read_all_behavior_open_next_feed">Άνοιγμα Επόμενης Ροής</string>
     <string name="full_content_error_missing_response">Αποτυχία ανάκτησης άρθρου</string>
     <string name="media_save">Αποθήκευση</string>
-    <string name="after_read_all_behavior_open_drawer">Άνοιγμα Συρταριού Πλοήγησης</string>
     <string name="full_content_error_generic">Αποτυχία ανάλυσης άρθρου</string>
     <string name="full_content_error_forbidden">Η ανάκτηση αποκλείστηκε από τον ιστότοπο</string>
     <string name="add_account_miniflux_signup_prompt">Δεν έχετε οντότητα Miniflux;</string>
@@ -269,7 +261,6 @@
     <string name="settings_pure_black_dark_mode">Απόλυτα μαύρη σκοτεινή λειτουργία</string>
     <string name="open_articles_in_browser">Άνοιγμα Άρθρων στον Περιηγητή</string>
     <string name="selected">Επιλέχθηκε</string>
-    <string name="filter_today">Σήμερα</string>
     <string name="settings_option_show_today_filter">Σήμερα</string>
     <string name="auth_fields_freshrss_api_password">Κωδικός API</string>
     <string name="freshrss_visibility_option_important">Σημαντικό</string>

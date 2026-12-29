@@ -12,7 +12,6 @@
     <string name="saved_for_later_success">읽기 목록에 저장됨</string>
     <string name="filter_unread">읽지 않음</string>
     <string name="filter_all">전체</string>
-    <string name="filter_today">오늘</string>
     <string name="feed_action_unsubscribe">구독 취소</string>
     <string name="filter_action_menu_description">편집</string>
     <string name="feed_action_edit">피드 편집</string>

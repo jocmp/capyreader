@@ -173,12 +173,10 @@
     <string name="article_list_sort_newest_first">Plus récents d’abord</string>
     <string name="article_list_sort_oldest_first">Plus anciens d’abord</string>
     <string name="article_list_sort_title">Trier par articles non lus</string>
-    <string name="settings_gestures_list_back_navigation_system_back">Par défaut</string>
     <string name="action_share">Partager</string>
     <string name="crash_log_export_item_title">Partager les rapports de plantage</string>
     <string name="crash_log_export_item_subtitle">Sauvegarder les rapports de plantage dans un fichier pour partager avec le développeur</string>
     <string name="article_list_row_swipe_open_externally">Ouvrir l’article dans le navigateur</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Ouvrir le menu de navigation</string>
     <string name="notifications_permissions_disabled_call_to_action">Paramètres</string>
     <string name="settings_enable_refresh_call_to_action">Le rafraîchissement périodique doit d’abord être activé</string>
     <string name="article_view_open_externally">Ouvrir en externe</string>
@@ -188,7 +186,6 @@
     <string name="edit_feed_folders_section">Dossiers</string>
     <string name="settings_select_all">Tout sélectionner</string>
     <string name="settings_select_none">Ne rien sélectionner</string>
-    <string name="settings_gestures_list_back_navigation_action">Action de navigation retour</string>
     <string name="settings_confirm_mark_all_read">Demander confirmation avant de tout marquer comme lu</string>
     <string name="notifications_permission_disabled_title">L’autorisation de notification est désactivée</string>
     <string name="auth_fields_api_url">Serveur</string>
@@ -211,14 +208,10 @@
     <string name="settings_section_browser">Navigateur</string>
     <string name="end_of_feed_text">Tous les articles sont lus !</string>
     <string name="reader_image_visibility_label">Images</string>
-    <string name="after_read_all_behavior_default">Par défaut</string>
-    <string name="after_read_all_behavior_open_drawer">Ouvrir le menu de navigation</string>
-    <string name="after_read_all_behavior_open_next_feed">Ouvrir le flux suivant</string>
     <string name="full_content_error_generic">Impossible d\'analyser l\'article</string>
     <string name="full_content_error_forbidden">Récupération bloquée par le site</string>
     <string name="settings_donate_button">Faire un don</string>
     <string name="full_content_error_missing_response">Impossible de récupérer l\'article</string>
-    <string name="after_read_all_behavior_label">Après avoir tout lu</string>
     <string name="article_actions_copy_link">Copier le lien</string>
     <string name="freshrss_article_actions_label">Étiquette</string>
     <string name="freshrss_labels_sheet_title">Étiquettes</string>
@@ -255,7 +248,6 @@
     <string name="tag_action_edit_success">Étiquette mise à jour</string>
     <string name="tag_action_edit_error">Erreur lors de la mise à jour de l\'étiquette</string>
     <string name="tag_action_edit">Modifier l\'étiquette</string>
-    <string name="settings_gestures_list_back_navigation_navigate_to_parent">Retour à l\'écran parent</string>
     <string name="actions_share_link">Partager le lien</string>
     <string name="actions_copy_link">Copier le lien</string>
     <string name="widget_headlines_title">Derniers titres</string>
@@ -275,7 +267,6 @@
     <string name="settings_pure_black_dark_mode">Mode sombre noir pur</string>
     <string name="selected">Sélectionné</string>
     <string name="theme_sunset">Crépuscule</string>
-    <string name="filter_today">Aujourd\'hui</string>
     <string name="settings_option_show_today_filter">Aujourd\'hui</string>
     <string name="auth_fields_freshrss_api_password">Mot de passe API</string>
     <string name="freshrss_visibility_option_important">Important</string>

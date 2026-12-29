@@ -1,18 +1,15 @@
 package com.capyreader.app.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Surface
 import androidx.compose.material3.VerticalDragHandle
-import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
@@ -21,10 +18,8 @@ import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneSt
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,14 +28,17 @@ import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDe
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.scene.SceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.ui.accounts.AddAccountScreen
 import com.capyreader.app.ui.accounts.LoginScreen
 import com.capyreader.app.ui.articles.ArticleDetailScreen
+import com.capyreader.app.ui.articles.ArticlePaneExpansion
 import com.capyreader.app.ui.articles.ArticleScreen
 import com.capyreader.app.ui.articles.LocalArticlePaneExpansion
 import com.capyreader.app.ui.articles.detail.CapyPlaceholder
+import com.capyreader.app.ui.articles.feeds.FeedsScreen
 import com.capyreader.app.ui.articles.media.MediaSceneStrategy
 import com.capyreader.app.ui.articles.media.MediaScreen
 import com.capyreader.app.ui.articles.media.VideoScreen
@@ -74,22 +72,23 @@ fun App(
         navigator.openDeepLink(target)
     }
 
-    // Remembers the open list for the next launch, and moves it on if its feed or folder goes away.
+    // Moves the open list on if its feed or folder goes away.
     LaunchedEffect(navigator) {
         snapshotFlow { navigator.listFilter }.collectLatest { filter ->
             filter ?: return@collectLatest
-            appPreferences.filter.set(filter)
 
             GlobalContext.get().get<ListFollower>().replacement(filter).collect { replacement ->
-                if (navigator.listFilter == filter) {
-                    navigator.showList(replacement)
+                when {
+                    navigator.listFilter != filter -> Unit
+                    replacement is ArticleFilter.Articles -> navigator.leaveList()
+                    else -> navigator.showList(replacement)
                 }
             }
         }
     }
 
     fun openArticles() {
-        navigator.resetTo(Route.ArticleList(appPreferences.filter.get()))
+        navigator.resetTo(Route.ArticleList.Unread)
     }
 
     val windowAdaptiveInfo = currentWindowAdaptiveInfoV2()
@@ -116,20 +115,15 @@ fun App(
         },
     )
 
-    // Window-level drawer: hosting it above NavDisplay lets its scrim cover both panes (the list
-    // entry publishes the content + drives open/close through LocalAppDrawer).
-    val drawerState = rememberDrawerState(DrawerValue.Closed)
-    var drawerContent by remember { mutableStateOf<(@Composable () -> Unit)?>(null) }
-    val drawerController = remember(drawerState) {
-        AppDrawerController(state = drawerState, setContent = { drawerContent = it })
+    // NavDisplay goes first. It leaves Back to us when popping wouldn't change the visible panes,
+    // which on wide windows includes a feed on top of Feeds.
+    BackHandler(navigator.parentPage != null) {
+        navigator.parentPage?.let(navigator::resetTo)
     }
-    // Closes from this scope since a close launched by the list entry is cancelled when the
-    // entry leaves composition, which would strand an empty drawer open.
-    val hasDrawerContent = drawerContent != null
-    LaunchedEffect(hasDrawerContent) {
-        if (!hasDrawerContent && !drawerState.isClosed) {
-            drawerState.close()
-        }
+
+    val showRail = when (navigator.backStack.lastOrNull()) {
+        is Route.ArticleList, is Route.ArticleDetail, Route.Feeds -> true
+        else -> false
     }
 
     CapyTheme(appPreferences) {
@@ -137,17 +131,10 @@ fun App(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background
         ) {
-          ModalNavigationDrawer(
-              drawerState = drawerState,
-              gesturesEnabled = drawerState.isOpen,
-              drawerContent = {
-                  ModalDrawerSheet { drawerContent?.invoke() }
-              },
-          ) {
-          CompositionLocalProvider(
-              LocalArticlePaneExpansion provides paneExpansion,
-              LocalAppDrawer provides drawerController,
-          ) {
+          // Movable so the pages survive the rail coming and going. Changing panes are passed in,
+          // since a new movable content would rebuild every page.
+          val display = remember(navigator) { movableContentOf<SceneStrategy<NavKey>, ArticlePaneExpansion> { listDetail, expansion ->
+          CompositionLocalProvider(LocalArticlePaneExpansion provides expansion) {
             NavDisplay(
                 backStack = navigator.backStack,
                 onBack = navigator::goBack,
@@ -157,7 +144,7 @@ fun App(
                     rememberSaveableStateHolderNavEntryDecorator(),
                     rememberViewModelStoreNavEntryDecorator(),
                 ),
-                sceneStrategies = listOf(mediaSceneStrategy, listDetailStrategy),
+                sceneStrategies = listOf(mediaSceneStrategy, listDetail),
                 entryProvider = entryProvider {
                     entry<Route.AddAccount> {
                         AddAccountScreen(
@@ -181,6 +168,20 @@ fun App(
                             onNavigateBack = { navigator.goBack(key) }
                         )
                     }
+                    entry<Route.Feeds>(
+                        metadata = ListDetailSceneStrategy.listPane(
+                            detailPlaceholder = {
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    CapyPlaceholder()
+                                }
+                            }
+                        )
+                    ) {
+                        FeedsScreen(onSelect = navigator::openFromFeeds)
+                    }
                     entry<Route.ArticleList>(
                         clazzContentKey = { key -> key.entryID },
                         metadata = ListDetailSceneStrategy.listPane(
@@ -198,8 +199,8 @@ fun App(
                             routeFilter = key.filter,
                             onSelectFilter = navigator::showList,
                             onSelectArticle = navigator::openArticle,
-                            onNavigateToSettings = { navigator.navigate(Route.Settings) },
-                            onCloseArticle = navigator::closeArticle,
+                            onNavigateBack = if (navigator.isInFeeds) ({ navigator.resetTo(Route.Feeds) }) else null,
+                            onNavigateToFeeds = { navigator.resetTo(Route.Feeds) },
                             selectedArticleID = (navigator.backStack.lastOrNull() as? Route.ArticleDetail)?.articleID,
                         )
                     }
@@ -252,6 +253,12 @@ fun App(
                 }
             )
           }
+          } }
+
+          if (showRail) {
+              AppRail(navigator = navigator) { display(listDetailStrategy, paneExpansion) }
+          } else {
+              display(listDetailStrategy, paneExpansion)
           }
         }
     }

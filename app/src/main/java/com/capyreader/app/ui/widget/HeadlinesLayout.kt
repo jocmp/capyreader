@@ -38,7 +38,6 @@ import androidx.glance.text.TextStyle
 import com.capyreader.app.MainActivity
 import com.capyreader.app.R
 import com.capyreader.app.ui.DeepLink
-import com.jocmp.capy.ArticleStatus
 import com.jocmp.capy.Article
 import java.time.LocalDateTime
 
@@ -103,7 +102,7 @@ private fun Context.openUnread() =
     actionStartActivity(
         Intent(
             Intent.ACTION_VIEW,
-            DeepLink.articlesUri(ArticleStatus.UNREAD),
+            DeepLink.unreadUri(),
             this,
             MainActivity::class.java,
         ).apply {

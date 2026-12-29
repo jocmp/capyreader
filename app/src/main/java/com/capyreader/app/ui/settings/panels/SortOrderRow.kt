@@ -22,7 +22,6 @@ import androidx.compose.ui.unit.dp
 import com.capyreader.app.R
 import com.capyreader.app.common.RowItem
 import com.capyreader.app.ui.articles.ArticleStatusIcon
-import com.capyreader.app.ui.articles.iconSize
 import com.capyreader.app.ui.navigationTitle
 import com.capyreader.app.ui.theme.CapyTheme
 import com.jocmp.capy.ArticleStatus
@@ -121,4 +120,9 @@ private fun SortOrderRowsPreview() {
             )
         }
     }
+}
+
+private fun iconSize(status: ArticleStatus) = when (status) {
+    ArticleStatus.UNREAD -> 12.dp
+    else -> 20.dp
 }

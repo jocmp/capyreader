@@ -170,8 +170,6 @@
     <string name="article_list_sort_oldest_first">Äldst först</string>
     <string name="settings_reader_title">Läsare</string>
     <string name="article_list_row_swipe_disabled">Avaktiverat</string>
-    <string name="settings_gestures_list_back_navigation_action">Åtgärd för tillbakanavigering</string>
-    <string name="settings_gestures_list_back_navigation_system_back">Standard</string>
     <string name="article_list_sort_title">Artikelsortering</string>
     <string name="article_list_row_swipe_toggle_starred">Markera stjärnmärkt</string>
     <string name="edit_feed_notifications_title">Aktivera aviseringar</string>
@@ -180,7 +178,6 @@
     <string name="crash_log_export_item_title">Dela kraschloggar</string>
     <string name="edit_feed_folders_section">Etiketter</string>
     <string name="settings_enable_refresh_call_to_action">Periodisk uppdatering måste vara aktiverad först</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Öppna navigationsfält</string>
     <string name="notifications_permission_disabled_title">Behörighet till aviseringar avaktiverad</string>
     <string name="settings_select_all">Välj alla</string>
     <string name="article_list_row_swipe_open_externally">Öppna artikel i webbläsare</string>
@@ -190,13 +187,9 @@
     <string name="reader_image_visibility_always_hide">Blockera bilder</string>
     <string name="reader_image_visibility_always_show">Visa alltid bilder</string>
     <string name="reader_image_visibility_label">Bilder</string>
-    <string name="after_read_all_behavior_open_next_feed">Öppna nästa flöde</string>
-    <string name="after_read_all_behavior_default">Standard</string>
     <string name="settings_confirm_mark_all_read">Bekräfta markering av alla som läst</string>
     <string name="settings_mark_read_on_scroll">Markera som läst vid skrollning</string>
     <string name="reader_image_visibility_show_on_wifi">Visa bara bilder på wifi</string>
-    <string name="after_read_all_behavior_open_drawer">Öppna navigationsfält</string>
-    <string name="after_read_all_behavior_label">Efter att markerat allt som läst</string>
     <string name="full_content_error_missing_response">Artikeluppladdning misslyckad</string>
     <string name="end_of_feed_text">Du har kommit ikapp!</string>
     <string name="settings_enable_high_contrast_dark_theme">Aktivera högkontrast vid mörkt tema</string>
@@ -226,7 +219,6 @@
     <string name="article_vertical_open_article_in_browser">Öppna artikel i webbläsare</string>
     <string name="article_list_swipe_disabled">Inaktiverad</string>
     <string name="notification_mark_as_read_action">Markera som läst</string>
-    <string name="filter_today">Idag</string>
     <string name="freshrss_visibility_option_folder">Kategori</string>
     <string name="freshrss_visibility_option_feed">Flöde</string>
     <string name="freshrss_visibility_option_important">Viktigt</string>
@@ -259,7 +251,6 @@
     <string name="tag_action_edit_success">Taggen har uppdaterats</string>
     <string name="tag_action_edit_error">Fel vid uppdatering av tagg</string>
     <string name="tag_action_edit">Redigera tagg</string>
-    <string name="settings_gestures_list_back_navigation_navigate_to_parent">Navigera till överordnad</string>
     <string name="settings_options_reader_pin_top_toolbar">Fäst verktygsfält</string>
     <string name="add_account_miniflux_signup_prompt">Har du ingen Miniflux-instans?</string>
     <string name="add_account_miniflux_signup_link_text">Läs mer.</string>

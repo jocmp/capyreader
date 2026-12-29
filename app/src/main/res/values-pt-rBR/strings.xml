@@ -137,7 +137,6 @@
     <string name="article_vertical_swipe_previous_article">Artigo anterior</string>
     <string name="settings_gestures_reader_swipe_up">Deslizar para Cima</string>
     <string name="article_vertical_swipe_next_article">Próximo artigo</string>
-    <string name="settings_gestures_list_back_navigation_system_back">Padrão</string>
     <string name="edit_feed_folders_section">Etiquetas</string>
     <string name="settings_select_none">Desmarcar Todas</string>
     <string name="article_list_row_swipe_open_externally">Abrir artigo no navegador</string>
@@ -197,8 +196,6 @@
     <string name="settings_support_button">Suporte</string>
     <string name="settings_article_list_title">Lista de Artigos</string>
     <string name="settings_reader_title">Leitor</string>
-    <string name="settings_gestures_list_back_navigation_action">Ação de Voltar</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Abrir Painel de Navegação</string>
     <string name="edit_feed_notifications_title">Habilitar notificações</string>
     <string name="settings_section_mark_all_as_read">Marcar Todos como Lidos</string>
     <string name="notifications_permissions_disabled_call_to_action">Configurações</string>
@@ -208,14 +205,10 @@
     <string name="reader_image_visibility_always_show">Exibir imagens sempre</string>
     <string name="reader_image_visibility_label">Imagens</string>
     <string name="settings_panel_general_title">Geral</string>
-    <string name="after_read_all_behavior_label">Depois de Ler Tudo</string>
-    <string name="after_read_all_behavior_open_drawer">Abrir Painel de Navegação</string>
-    <string name="after_read_all_behavior_open_next_feed">Abrir Próximo Feed</string>
     <string name="full_content_error_missing_response">Falha ao buscar artigo</string>
     <string name="full_content_error_generic">Falha ao processar artigo</string>
     <string name="full_content_error_forbidden">Busca bloqueada pelo site</string>
     <string name="settings_donate_button">Doar</string>
-    <string name="after_read_all_behavior_default">Padrão</string>
     <string name="feed_nav_drawer_title">Feeds</string>
     <string name="article_vertical_open_article_in_browser">Abrir artigo no navegador</string>
     <string name="search_bar_placeholder">Pesquisar</string>
@@ -234,7 +227,6 @@
     <string name="article_list_swipe_disabled">Desabilitado</string>
     <string name="delete_folder_error">Erro ao excluir etiqueta</string>
     <string name="settings_options_reader_pin_top_toolbar">Fixar Barras de Ferramentas</string>
-    <string name="settings_gestures_list_back_navigation_navigate_to_parent">Voltar um Nível</string>
     <string name="article_list_swipe_next_feed">Ir para o próximo feed</string>
     <string name="notification_mark_as_read_action">Marcar como lido</string>
     <string name="folder_name_title">Nome</string>
@@ -265,7 +257,6 @@
     <string name="theme_newsprint">Papel jornal</string>
     <string name="theme_monochrome">Monocromático</string>
     <string name="settings_pure_black_dark_mode">Modo escuro preto puro</string>
-    <string name="filter_today">Hoje</string>
     <string name="freshrss_nav_headline_categories">Categorias</string>
     <string name="auth_fields_client_certificate">Certificado de Cliente (opcional)</string>
     <string name="auth_fields_remove_client_cert">Remover certificado de cliente</string>

@@ -10,8 +10,6 @@ import com.capyreader.app.MainActivity
 import com.capyreader.app.R
 import com.capyreader.app.testing.OfflineAccountRule
 import com.capyreader.app.testing.OfflineArticle
-import com.jocmp.capy.ArticleFilter
-import com.jocmp.capy.ArticleStatus
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -24,7 +22,6 @@ import java.time.ZonedDateTime
 class ReturnFromArticleScrollTest(markReadOnScroll: Boolean) {
     @get:Rule
     val offlineAccount = OfflineAccountRule(
-        filter = ArticleFilter.Articles(articleStatus = ArticleStatus.UNREAD),
         markReadOnScroll = markReadOnScroll,
     )
 

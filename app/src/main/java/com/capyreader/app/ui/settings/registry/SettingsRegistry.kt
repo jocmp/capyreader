@@ -85,7 +85,6 @@ object SettingsRegistry {
                         Setting.LIST_SWIPE_START,
                         Setting.LIST_SWIPE_END,
                         Setting.LIST_SWIPE_UP,
-                        Setting.BACK_ACTION,
                         Setting.MARK_READ_ON_SCROLL,
                     ),
                 ),
@@ -93,7 +92,6 @@ object SettingsRegistry {
                     title = R.string.settings_section_mark_all_as_read,
                     settings = listOf(
                         Setting.CONFIRM_MARK_ALL_READ,
-                        Setting.AFTER_READ_ALL,
                         Setting.MARK_ALL_READ_POSITION,
                     ),
                 ),
@@ -210,10 +208,8 @@ object SettingsRegistry {
             Setting.LIST_SWIPE_START -> R.string.settings_gestures_list_row_swipe_start
             Setting.LIST_SWIPE_END -> R.string.settings_gestures_list_row_swipe_end
             Setting.LIST_SWIPE_UP -> R.string.settings_gestures_list_swipe_up
-            Setting.BACK_ACTION -> R.string.settings_gestures_list_back_navigation_action
             Setting.MARK_READ_ON_SCROLL -> R.string.settings_mark_read_on_scroll
             Setting.CONFIRM_MARK_ALL_READ -> R.string.settings_confirm_mark_all_read
-            Setting.AFTER_READ_ALL -> R.string.after_read_all_behavior_label
             Setting.MARK_ALL_READ_POSITION -> R.string.mark_all_read_button_position
             Setting.FILTERS -> R.string.filters_title
             Setting.UNREAD_BADGES -> R.string.settings_panel_unread_counts_title

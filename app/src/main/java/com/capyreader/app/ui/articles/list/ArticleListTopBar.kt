@@ -1,6 +1,7 @@
 package com.capyreader.app.ui.articles.list
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -13,11 +14,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.capyreader.app.R
+import com.capyreader.app.ui.LocalOpenRail
 import com.capyreader.app.ui.articles.FilterActionMenu
 import com.capyreader.app.ui.articles.FilterAppBarTitle
 import com.capyreader.app.ui.articles.listPaneInsets
 import com.capyreader.app.ui.components.ArticleSearch
 import com.jocmp.capy.ArticleFilter
+import com.jocmp.capy.ArticleStatus
 import com.jocmp.capy.Feed
 import com.jocmp.capy.SavedSearch
 import com.jocmp.capy.accounts.Source
@@ -26,8 +29,9 @@ import com.jocmp.capy.accounts.Source
 @Composable
 fun ArticleListTopBar(
     onRequestJumpToTop: () -> Unit,
-    onNavigateToDrawer: () -> Unit,
+    onNavigateBack: (() -> Unit)?,
     onRemoveFolder: (folderTitle: String, completion: (result: Result<Unit>) -> Unit) -> Unit,
+    onChangeStatus: (status: ArticleStatus) -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
     search: ArticleSearch,
     filter: ArticleFilter,
@@ -50,13 +54,22 @@ fun ArticleListTopBar(
             )
         },
         navigationIcon = {
-            IconButton(
-                onClick = onNavigateToDrawer
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Menu,
-                    contentDescription = stringResource(R.string.feed_nav_drawer_open)
-                )
+            val openRail = LocalOpenRail.current
+
+            if (onNavigateBack != null) {
+                IconButton(onClick = onNavigateBack) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = stringResource(R.string.feed_nav_drawer_title)
+                    )
+                }
+            } else if (openRail != null) {
+                IconButton(onClick = openRail) {
+                    Icon(
+                        imageVector = Icons.Rounded.Menu,
+                        contentDescription = stringResource(R.string.feed_nav_drawer_open)
+                    )
+                }
             }
         },
         actions = {
@@ -64,6 +77,7 @@ fun ArticleListTopBar(
                 filter = filter,
                 currentFeed = currentFeed,
                 onRemoveFolder = onRemoveFolder,
+                onChangeStatus = onChangeStatus,
                 onRequestSearch = { search.start() },
                 hideSearchIcon = false,
                 source = source,
@@ -79,8 +93,9 @@ private fun FeedListTopBarPreview() {
     val scrollBehavior = pinnedScrollBehavior()
     ArticleListTopBar(
         onRequestJumpToTop = { },
-        onNavigateToDrawer = { },
+        onNavigateBack = null,
         onRemoveFolder = { _, _ -> },
+        onChangeStatus = {},
         scrollBehavior = scrollBehavior,
         search = ArticleSearch(),
         filter = ArticleFilter.default(),

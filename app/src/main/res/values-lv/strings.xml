@@ -172,7 +172,6 @@
     <string name="article_list_sort_title">Rakstu kārtošanas secība</string>
     <string name="article_list_sort_newest_first">Jaunākos augšgalā</string>
     <string name="article_list_sort_oldest_first">Vecākos augšgalā</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Atvērt pārvietošanās atvilktni</string>
     <string name="action_share">Dalīties</string>
     <string name="crash_log_export_item_title">Dalīties ar lietotnes nobrukšanas pierakstiem</string>
     <string name="crash_log_export_item_subtitle">Saglabā lietotnes nobrukšanas pierakstus datnē, lai nosūtītu to izstrādātājam</string>
@@ -192,8 +191,6 @@
     <string name="reader_image_visibility_always_hide">Nerādīt attēlus</string>
     <string name="reader_image_visibility_always_show">Rādīt attēlus</string>
     <string name="reader_image_visibility_label">Attēli</string>
-    <string name="after_read_all_behavior_label">Kad viss izlasīts</string>
-    <string name="after_read_all_behavior_open_drawer">Atvērt pārvietošanās atvilktni</string>
     <string name="article_actions_mark_after_as_read">Atzīmēt visus augšējos rakstus kā lasītus</string>
     <string name="settings_remove_account_button_service">Iziet</string>
     <string name="settings_remove_account_title_service">Iziet</string>
@@ -207,10 +204,8 @@
     <string name="feed_form_copy_feed_url_to_clipboard">Kopēt barotnes URL starpliktuvē</string>
     <string name="feed_form_feed_url_title">Barotnes URL</string>
     <string name="feed_list_top_bar_close_search">Pārtraukt meklēšanu</string>
-    <string name="settings_gestures_list_back_navigation_action">Atpakaļ navigācijas darbība</string>
     <string name="settings_enable_refresh_call_to_action">Vispirms jaiespējo regulārā atsvaidzināšana</string>
     <string name="settings_select_none">Atlasīt nevienu</string>
-    <string name="after_read_all_behavior_open_next_feed">Atvērt nākamo barotni</string>
     <string name="feed_nav_drawer_title">Barotnes</string>
     <string name="feed_nav_drawer_refresh_all">Atsvaidzināt visu</string>
     <string name="filters_add_keyword">Pievienot atslēgvārdu</string>
@@ -220,11 +215,9 @@
     <string name="notifications_channel_title_opml_import">Ievietot abonementus</string>
     <string name="opml_import_notification_cancel">Apturēt</string>
     <string name="image_preview_menu_option_none">Nerādīt</string>
-    <string name="settings_gestures_list_back_navigation_system_back">Noklusējuma</string>
     <string name="settings_gestures_enable_horizontal_pagination_subtitle">Velciet pa kreisi vai pa labi, lai pārvietotos pa rakstiem</string>
     <string name="settings_enable_high_contrast_dark_theme">Iespējot augsta kontrasta tumšo motīvu</string>
     <string name="settings_section_mark_all_as_read">Atzīmēt visus kā lasītus⁣</string>
-    <string name="after_read_all_behavior_default">Noklusējuma</string>
     <string name="full_content_error_missing_response">Neizdevās iegūt rakstu</string>
     <string name="full_content_error_generic">Neizdevās apstrādāt rakstu</string>
     <string name="full_content_error_forbidden">Vietne liedza ieguvi</string>
@@ -244,7 +237,6 @@
     <string name="tag_action_edit_success">Birkas nosaukums veiksmīgi atjaunināts</string>
     <string name="tag_action_edit_error">Birkas atjaunināšanas kļūda</string>
     <string name="tag_action_edit">Rediģēt birku</string>
-    <string name="settings_gestures_list_back_navigation_navigate_to_parent">Doties augšup par vienu līmeni</string>
     <string name="actions_copy_link">Kopēt saiti</string>
     <string name="widget_headlines_see_more_button">Skatīt vairāk rakstus</string>
     <string name="widget_headlines_account_error">Vispirms pievienojiet kontu</string>
@@ -261,7 +253,6 @@
     <string name="theme_dynamic">Dinamisks</string>
     <string name="theme_sunset">Saulriets</string>
     <string name="auth_fields_remove_client_cert">Noņemt klienta sertifikātu</string>
-    <string name="filter_today">Šodienas</string>
     <string name="theme_newsprint">Laikraksts, avīze</string>
     <string name="settings_option_show_today_filter">Rādīt šodienas raksti atlases iespēju</string>
     <string name="auth_fields_client_certificate">Klienta sertifikāts (neobligāti, pēc izvēles)</string>

@@ -45,7 +45,6 @@ import com.capyreader.app.OpenArticleInBrowserActivity.Companion.ARTICLE_URL_KEY
 import com.capyreader.app.R
 import com.capyreader.app.notifications.NotificationHelper.Companion.ARTICLE_ID_KEY
 import com.capyreader.app.ui.DeepLink
-import com.jocmp.capy.ArticleStatus
 
 @Composable
 fun SpotlightLayout(
@@ -199,7 +198,7 @@ private fun Context.openAll() =
     actionStartActivity(
         Intent(
             Intent.ACTION_VIEW,
-            DeepLink.articlesUri(ArticleStatus.ALL),
+            DeepLink.unreadUri(),
             this,
             MainActivity::class.java,
         ).apply {

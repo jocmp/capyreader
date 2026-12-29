@@ -35,6 +35,12 @@ class Navigator(val backStack: NavBackStack<NavKey>) {
         backStack.pop(route)
     }
 
+    /** Opens a feed, folder or saved search on top of the Feeds page. */
+    fun openFromFeeds(filter: ArticleFilter) {
+        resetTo(Route.Feeds)
+        navigate(Route.ArticleList(filter))
+    }
+
     /** Changes the topmost list in place, leaving any entries above it alone. */
     fun showList(filter: ArticleFilter) {
         val list = topList ?: return
@@ -78,11 +84,42 @@ class Navigator(val backStack: NavBackStack<NavKey>) {
         )
     }
 
+    /** Closes a list whose feed or folder is gone, leaving Feeds under anything above it. */
+    fun leaveList() {
+        val index = backStack.indexOf(topList ?: return)
+
+        if (isInFeeds) {
+            backStack.removeAt(index)
+        } else {
+            backStack[index] = Route.Feeds
+        }
+    }
+
     /** Replaces the entire back stack (account add/remove transitions). */
     fun resetTo(route: Route) {
         backStack.clear()
         backStack.add(route)
     }
+
+    /**
+     * Where Back goes from the open page: a list opened from Feeds returns there, and the other
+     * rail pages return to Unread. Null on Unread, and on pages outside the rail.
+     */
+    val parentPage: Route?
+        get() = when (val page = backStack.lastOrNull { it !is Route.ArticleDetail }) {
+            is Route.Feeds -> Route.ArticleList.Unread
+            is Route.ArticleList -> when {
+                isInFeeds -> Route.Feeds
+                page.filter != Route.ArticleList.Unread.filter -> Route.ArticleList.Unread
+                else -> null
+            }
+
+            else -> null
+        }
+
+    /** Whether the open list was reached from the Feeds page. */
+    val isInFeeds: Boolean
+        get() = Route.Feeds in backStack
 
     private val topList: Route.ArticleList?
         get() = backStack.filterIsInstance<Route.ArticleList>().lastOrNull()

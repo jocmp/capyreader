@@ -34,6 +34,7 @@ fun FilterActionMenu(
     filter: ArticleFilter,
     currentFeed: Feed?,
     onRemoveFolder: (folderTitle: String, completion: (result: Result<Unit>) -> Unit) -> Unit,
+    onChangeStatus: (status: ArticleStatus) -> Unit,
     onRequestSearch: () -> Unit,
     hideSearchIcon: Boolean,
     source: Source,
@@ -56,7 +57,11 @@ fun FilterActionMenu(
             }
         }
 
-        if (markReadPosition == MarkReadPosition.TOOLBAR) {
+        if (filter.supportsUnreadOnly(currentFeed)) {
+            UnreadOnlyButton(status = filter.status, onChangeStatus = onChangeStatus)
+        }
+
+        if (markReadPosition == MarkReadPosition.TOOLBAR && filter.supportsMarkAllRead) {
             MarkAllReadButton()
         }
 
@@ -94,12 +99,23 @@ fun FilterActionMenu(
     }
 }
 
+/** Unread spans every feed, where clearing it all at once is too easy to do by accident. */
+val ArticleFilter.supportsMarkAllRead: Boolean
+    get() = this != ArticleFilter.Articles(ArticleStatus.UNREAD)
+
+private fun ArticleFilter.supportsUnreadOnly(currentFeed: Feed?): Boolean = when (this) {
+    is ArticleFilter.Feeds -> currentFeed?.isReadLater != true
+    is ArticleFilter.Folders, is ArticleFilter.SavedSearches -> true
+    is ArticleFilter.Articles -> false
+}
+
 @Preview
 @Composable
 fun FeedActionsPreview(@PreviewParameter(FeedSample::class) feed: Feed) {
     PreviewKoinApplication {
         FilterActionMenu(
             onRemoveFolder = { _, _ -> },
+            onChangeStatus = {},
             onRequestSearch = {},
             currentFeed = feed,
             filter = ArticleFilter.Feeds(

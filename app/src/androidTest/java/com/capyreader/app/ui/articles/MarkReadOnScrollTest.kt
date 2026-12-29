@@ -13,8 +13,6 @@ import com.capyreader.app.MainActivity
 import com.capyreader.app.R
 import com.capyreader.app.testing.OfflineAccountRule
 import com.capyreader.app.testing.OfflineArticle
-import com.jocmp.capy.ArticleFilter
-import com.jocmp.capy.ArticleStatus
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -27,7 +25,6 @@ import java.time.ZonedDateTime
 class MarkReadOnScrollTest {
     @get:Rule
     val offlineAccount = OfflineAccountRule(
-        filter = ArticleFilter.Articles(articleStatus = ArticleStatus.UNREAD),
         markReadOnScroll = true,
     )
 
@@ -71,10 +68,8 @@ class MarkReadOnScrollTest {
             val readBeforeRefresh = readIDs(seeded)
             val release = CompletableDeferred<Unit>()
             delegate.enqueueRefresh(fresh, release)
-
-            openDrawer()
-            device.findObject(By.desc(string(R.string.feed_nav_drawer_refresh_all))).click()
-            closeDrawer()
+            jumpToTop()
+            pullToRefresh()
 
             repeat(2) { swipeUp() }
             SystemClock.sleep(SETTLE_MILLIS)
@@ -115,7 +110,7 @@ class MarkReadOnScrollTest {
 
             val release = CompletableDeferred<Unit>()
             delegate.enqueueRefresh(articles("Fresh", 1..10, now::minusMinutes), release)
-            refreshAll()
+            pullToRefresh()
 
             dragWithPause {
                 release.complete(Unit)
@@ -123,10 +118,15 @@ class MarkReadOnScrollTest {
             }
             SystemClock.sleep(SETTLE_MILLIS)
 
-            delegate.enqueueRefresh(articles("Later", 1..5, now::minusSeconds))
-            refreshAll()
+            val laterRelease = CompletableDeferred<Unit>()
+            delegate.enqueueRefresh(articles("Later", 1..5, now::minusSeconds), laterRelease)
+            jumpToTop()
+            pullToRefresh()
+            repeat(2) { swipeUp() }
+            SystemClock.sleep(SETTLE_MILLIS)
+            laterRelease.complete(Unit)
 
-            assertTrue(waitForText("Later article 1"))
+            assertTrue("Expected the second refresh to return to the top", waitForText("Later article 1"))
         }
     }
 
@@ -218,20 +218,15 @@ class MarkReadOnScrollTest {
         return articles.map { it.id }.filter(delegate::isRead)
     }
 
-    private fun refreshAll() {
-        openDrawer()
-        device.findObject(By.desc(string(R.string.feed_nav_drawer_refresh_all))).click()
-        closeDrawer()
+    private fun jumpToTop() {
+        device.findObject(By.text(string(R.string.filter_unread))).click()
+        SystemClock.sleep(SETTLE_MILLIS)
     }
 
-    private fun openDrawer() {
-        device.findObject(By.desc(string(R.string.feed_nav_drawer_open))).click()
-        waitForDescription(string(R.string.feed_nav_drawer_refresh_all))
-    }
+    private fun pullToRefresh() {
+        val x = device.displayWidth / 2
 
-    private fun closeDrawer() {
-        device.pressBack()
-        device.wait(Until.gone(By.desc(string(R.string.feed_nav_drawer_refresh_all))), TIMEOUT_MILLIS)
+        device.swipe(x, (device.displayHeight * 0.3).toInt(), x, (device.displayHeight * 0.8).toInt(), SWIPE_STEPS)
         SystemClock.sleep(SETTLE_MILLIS)
     }
 
@@ -273,10 +268,6 @@ class MarkReadOnScrollTest {
 
     private fun waitForText(text: String): Boolean {
         return device.wait(Until.hasObject(By.text(text)), TIMEOUT_MILLIS) == true
-    }
-
-    private fun waitForDescription(description: String): Boolean {
-        return device.wait(Until.hasObject(By.desc(description)), TIMEOUT_MILLIS) == true
     }
 
     private fun waitUntil(condition: () -> Boolean): Boolean {

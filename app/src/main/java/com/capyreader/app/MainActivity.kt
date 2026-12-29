@@ -13,6 +13,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation3.runtime.NavKey
 import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.preferences.EInkDevice
+import com.jocmp.capy.Account
 import com.capyreader.app.sync.SendArticleStatusWorker
 import com.capyreader.app.ui.App
 import com.capyreader.app.ui.AppMotionDurationScale
@@ -20,8 +21,6 @@ import com.capyreader.app.ui.DeepLink
 import com.capyreader.app.ui.Route
 import com.capyreader.app.ui.articles.detail.LocalPageTurnKeys
 import com.capyreader.app.ui.articles.detail.PageTurnKeys
-import com.jocmp.capy.Account
-import com.jocmp.capy.ArticleStatus
 import com.jocmp.capy.accounts.Source
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.get
@@ -97,7 +96,7 @@ class MainActivity : BaseActivity() {
         super.onNewIntent(intent)
         // A deep link must never bypass the add-account flow when no account is configured.
         if (!hasAccount) return
-        DeepLink.parse(intent.data, currentStatus)?.let { parsed ->
+        parseDeepLink(intent)?.let { parsed ->
             deepLink = parsed
         }
     }
@@ -111,13 +110,14 @@ class MainActivity : BaseActivity() {
             return listOf(Route.AddAccount)
         }
 
-        return DeepLink.parse(intent.data, currentStatus)
-            ?: listOf(Route.ArticleList(appPreferences.filter.get()))
+        return parseDeepLink(intent)
+            ?: listOf(Route.ArticleList.Unread)
+    }
+
+    private fun parseDeepLink(intent: Intent): List<NavKey>? {
+        return DeepLink.parse(intent.data, feedStatus = appPreferences.feedStatus.get())
     }
 
     private val hasAccount: Boolean
         get() = appPreferences.accountID.get().isNotBlank()
-
-    private val currentStatus: ArticleStatus
-        get() = appPreferences.filter.get().status
 }

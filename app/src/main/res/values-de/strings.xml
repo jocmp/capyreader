@@ -183,13 +183,10 @@
     <string name="settings_gestures_list_row_swipe_start">Nach rechts wischen</string>
     <string name="settings_gestures_list_row_swipe_end">Nach links wischen</string>
     <string name="action_share">Teilen</string>
-    <string name="settings_gestures_list_back_navigation_action">Aktion bei Zurück Geste</string>
-    <string name="settings_gestures_list_back_navigation_system_back">Standard</string>
     <string name="crash_log_export_item_subtitle">Speichert Absturzberichte in Datei, um sie mit dem Entwickler zu teilen</string>
     <string name="edit_feed_folders_section">Schlagwörter</string>
     <string name="settings_select_none">Nichts ausgewählt</string>
     <string name="settings_select_all">Alles auswählen</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Navigationsübersicht öffnen</string>
     <string name="add_account_local_subtitle">Auf deinem Gerät</string>
     <string name="auth_fields_api_url">Server</string>
     <string name="settings_section_account_server">Server</string>
@@ -211,13 +208,9 @@
     <string name="end_of_feed_text">Alles erledigt!</string>
     <string name="auth_fields_username">Benutzername</string>
     <string name="settings_donate_button">Spenden</string>
-    <string name="after_read_all_behavior_open_next_feed">Nächsten Feed öffnen</string>
     <string name="full_content_error_missing_response">Artikel laden fehlgeschlagen</string>
-    <string name="after_read_all_behavior_open_drawer">Navigationsleiste anzeigen</string>
-    <string name="after_read_all_behavior_label">Wenn Alles Gelesen</string>
     <string name="full_content_error_generic">Artikel verarbeiten fehlgeschlagen</string>
     <string name="full_content_error_forbidden">Abruf von Website blockiert</string>
-    <string name="after_read_all_behavior_default">Standard</string>
     <string name="article_actions_copy_link">Link kopieren</string>
     <string name="freshrss_article_actions_label">Beschriftung</string>
     <string name="freshrss_labels_sheet_title">Beschriftungen</string>
@@ -253,7 +246,6 @@
     <string name="filters_remove_keyword">Schlagwort entfernen</string>
     <string name="filters_title">Blockliste</string>
     <string name="filters_add_keyword">Schlagwort hinzufügen</string>
-    <string name="settings_gestures_list_back_navigation_navigate_to_parent">Zum übergeordneten Element wechseln</string>
     <string name="actions_share_link">Link teilen</string>
     <string name="actions_copy_link">Link kopieren</string>
     <string name="widget_headlines_see_more_button">Mehr Artikel anzeigen</string>
@@ -272,7 +264,6 @@
     <string name="settings_pure_black_dark_mode">Reiner schwarzer Dunkelmodus</string>
     <string name="open_articles_in_browser">Artikel im Browser öffnen</string>
     <string name="selected">Ausgewählt</string>
-    <string name="filter_today">Heute</string>
     <string name="theme_sunset">Sonnenuntergang</string>
     <string name="settings_option_show_today_filter">Heute</string>
     <string name="auth_fields_freshrss_api_password">API-Passwort</string>

@@ -12,6 +12,7 @@ import androidx.test.uiautomator.Until
 import com.capyreader.app.MainActivity
 import com.capyreader.app.R
 import com.capyreader.app.testing.OfflineAccountDelegate
+import com.capyreader.app.testing.launchLink
 import com.capyreader.app.testing.OfflineAccountRule
 import com.capyreader.app.testing.OfflineArticle
 import com.capyreader.app.ui.DeepLink
@@ -34,13 +35,15 @@ import java.time.ZonedDateTime
 @RunWith(AndroidJUnit4::class)
 class DeepLinkListTest {
     @get:Rule
-    val offlineAccount = OfflineAccountRule(
-        filter = ArticleFilter.Articles(articleStatus = ArticleStatus.UNREAD),
-    )
+    val offlineAccount = OfflineAccountRule()
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
 
     private val device = UiDevice.getInstance(instrumentation)
+
+    private val unread = DeepLink.unreadUri()
+
+    private val feed = DeepLink.feedUri(OfflineAccountDelegate.FEED_ID)
 
     @Before
     fun seed() {
@@ -48,24 +51,24 @@ class DeepLinkListTest {
     }
 
     @Test
-    fun drawerHasContentAfterALinkToTheOpenList() = assertDrawerHasContentAfter(ArticleStatus.UNREAD)
+    fun railHasContentAfterALinkToTheOpenList() = assertRailHasContentAfterLink(from = unread)
 
     @Test
-    fun drawerHasContentAfterALinkToAnotherList() = assertDrawerHasContentAfter(ArticleStatus.ALL)
+    fun railHasContentAfterALinkToAnotherList() = assertRailHasContentAfterLink(from = feed)
 
     @Test
-    fun refreshFinishesAfterALinkToTheOpenList() = assertRefreshFinishesAfter(ArticleStatus.UNREAD)
+    fun refreshFinishesAfterALinkToTheOpenList() = assertRefreshFinishesAfterLink(from = unread)
 
     @Test
-    fun refreshFinishesAfterALinkToAnotherList() = assertRefreshFinishesAfter(ArticleStatus.ALL)
+    fun refreshFinishesAfterALinkToAnotherList() = assertRefreshFinishesAfterLink(from = feed)
 
     @Test
     fun readerSkipsArticlesReadBeforeTheLink() {
         launchList { scenario ->
             // Starts a list session, which sets the reader's cutoff.
-            device.findObject(By.desc(string(R.string.filter_starred))).click()
+            openFromRail(R.string.filter_starred)
             assertTrue(device.wait(Until.gone(By.text("Seed article 1")), TIMEOUT_MILLIS))
-            device.findObject(By.desc(string(R.string.filter_unread))).click()
+            openFromRail(R.string.filter_unread)
             assertTrue(waitForText("Seed article 1"))
             SystemClock.sleep(SETTLE_MILLIS)
 
@@ -93,31 +96,25 @@ class DeepLinkListTest {
         }
     }
 
-    private fun assertDrawerHasContentAfter(status: ArticleStatus) {
-        launchList { scenario ->
-            scenario.open(DeepLink.articlesUri(status))
+    private fun assertRailHasContentAfterLink(from: Uri) {
+        launchList(from) { scenario ->
+            scenario.open(DeepLink.unreadUri())
             SystemClock.sleep(SETTLE_MILLIS)
 
             device.findObject(By.desc(string(R.string.feed_nav_drawer_open))).click()
 
-            assertTrue(
-                "Expected the drawer to list its feeds",
-                device.wait(
-                    Until.hasObject(By.desc(string(R.string.feed_nav_drawer_refresh_all))),
-                    TIMEOUT_MILLIS,
-                ),
-            )
+            assertTrue("Expected the rail to list its pages", waitForText(string(R.string.filter_starred)))
         }
     }
 
-    private fun assertRefreshFinishesAfter(status: ArticleStatus) {
-        launchList { scenario ->
+    private fun assertRefreshFinishesAfterLink(from: Uri) {
+        launchList(from) { scenario ->
             val release = CompletableDeferred<Unit>()
             offlineAccount.delegate.enqueueRefresh(listOf(article(9)), release = release)
             pullToRefresh()
             SystemClock.sleep(SETTLE_MILLIS)
 
-            scenario.open(DeepLink.articlesUri(status))
+            scenario.open(DeepLink.unreadUri())
             SystemClock.sleep(SETTLE_MILLIS)
             release.complete(Unit)
             SystemClock.sleep(SETTLE_MILLIS)
@@ -129,8 +126,8 @@ class DeepLinkListTest {
         }
     }
 
-    private fun launchList(block: (ActivityScenario<MainActivity>) -> Unit) {
-        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+    private fun launchList(link: Uri = unread, block: (ActivityScenario<MainActivity>) -> Unit) {
+        launchLink(link).use { scenario ->
             assertTrue(waitForText("Seed article 1"))
             block(scenario)
         }
@@ -140,6 +137,12 @@ class DeepLinkListTest {
         onActivity { activity ->
             instrumentation.callActivityOnNewIntent(activity, Intent(Intent.ACTION_VIEW, uri))
         }
+    }
+
+    private fun openFromRail(id: Int) {
+        device.findObject(By.desc(string(R.string.feed_nav_drawer_open))).click()
+        device.wait(Until.findObject(By.text(string(id)).hasAncestor(By.clickable(true))), TIMEOUT_MILLIS).click()
+        device.wait(Until.gone(By.text(string(R.string.settings_top_bar_title))), TIMEOUT_MILLIS)
     }
 
     private fun pullToRefresh() {

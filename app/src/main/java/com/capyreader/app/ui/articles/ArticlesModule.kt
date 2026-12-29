@@ -5,13 +5,22 @@ import com.capyreader.app.ui.articles.audio.AudioPlayerController
 import com.capyreader.app.ui.articles.feeds.edit.EditFeedViewModel
 import com.capyreader.app.ui.articles.reader.VideoAspectRatios
 import com.capyreader.app.ui.articles.reader.VideoPlayerViewModel
+import com.capyreader.app.ui.articles.feeds.FeedsViewModel
 import com.jocmp.capy.ArticleFilter
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
+import org.koin.dsl.onClose
 
 internal val articlesModule = module {
     single { ArticleSessionCutoff() }
     single { ListFollower(account = get()) }
+    single {
+        PageRefresher(
+            account = get(),
+            appPreferences = get(),
+            application = get(),
+        )
+    } onClose { it?.close() }
     factory {
         AddFeedViewModel(
             account = get(),
@@ -41,6 +50,17 @@ internal val articlesModule = module {
             application = get(),
             articleCutoff = get(),
             listFollower = get(),
+            refresher = get(),
+        )
+    }
+    viewModel {
+        FeedsViewModel(
+            account = get(),
+            application = get(),
+            appPreferences = get(),
+            listFollower = get(),
+            refresher = get(),
+            notificationHelper = get(),
         )
     }
     viewModel {

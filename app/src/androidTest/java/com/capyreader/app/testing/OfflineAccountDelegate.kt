@@ -14,6 +14,7 @@ data class OfflineArticle(
     val title: String,
     val publishedAt: ZonedDateTime,
     val contentHTML: String = "<p>$title</p>",
+    val feedID: String = OfflineAccountDelegate.FEED_ID,
 )
 
 class OfflineAccountDelegate(private val database: Database) : AccountDelegate {
@@ -26,24 +27,32 @@ class OfflineAccountDelegate(private val database: Database) : AccountDelegate {
 
     fun seed(articles: List<OfflineArticle>) {
         database.transaction {
-            database.feedsQueries.upsert(
-                id = FEED_ID,
-                subscription_id = FEED_ID,
-                title = FEED_TITLE,
-                feed_url = FEED_URL,
-                site_url = FEED_URL,
-                favicon_url = null,
-                priority = null,
-                itunes_image_url = null,
-                read_later = false,
-            )
-
+            seedFeed(id = FEED_ID, title = FEED_TITLE)
             articles.forEach(::insert)
         }
     }
 
-    fun seedFolder(title: String) {
-        database.taggingsQueries.upsert(id = title, feed_id = FEED_ID, name = title)
+    /** Adds a feed without any articles. */
+    fun seedFeed(id: String, title: String) {
+        database.feedsQueries.upsert(
+            id = id,
+            subscription_id = id,
+            title = title,
+            feed_url = "$FEED_URL/$id",
+            site_url = FEED_URL,
+            favicon_url = null,
+            priority = null,
+            itunes_image_url = null,
+            read_later = false,
+        )
+    }
+
+    fun seedFolder(title: String, feedID: String = FEED_ID) {
+        database.taggingsQueries.upsert(id = "$title-$feedID", feed_id = feedID, name = title)
+    }
+
+    fun seedSavedSearch(id: String, name: String) {
+        database.saved_searchesQueries.upsert(id = id, name = name, query_text = null)
     }
 
     /** Removes the feed the way a sync does, without going through the account. */
@@ -124,7 +133,7 @@ class OfflineAccountDelegate(private val database: Database) : AccountDelegate {
     private fun insert(article: OfflineArticle) {
         database.articlesQueries.create(
             id = article.id,
-            feed_id = FEED_ID,
+            feed_id = article.feedID,
             title = article.title,
             author = null,
             content_html = article.contentHTML,

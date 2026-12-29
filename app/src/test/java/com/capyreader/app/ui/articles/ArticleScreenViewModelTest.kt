@@ -5,9 +5,7 @@ import androidx.work.WorkManager
 import androidx.work.testing.WorkManagerTestInitHelper
 import app.cash.turbine.test
 import com.capyreader.app.notifications.NotificationHelper
-import com.capyreader.app.preferences.AfterReadAllBehavior
 import com.capyreader.app.preferences.AppPreferences
-import com.capyreader.app.preferences.ArticleListVerticalSwipe
 import com.capyreader.app.refresher.RefreshInterval
 import com.capyreader.app.sync.SendArticleStatusWorker
 import com.capyreader.app.ui.articles.feeds.AngleRefreshState
@@ -15,7 +13,6 @@ import com.jocmp.capy.Account
 import com.jocmp.capy.ArticleFilter
 import com.jocmp.capy.ArticleStatus
 import com.jocmp.capy.Feed
-import com.jocmp.capy.Folder
 import com.jocmp.capy.MarkRead
 import com.jocmp.capy.accounts.Source
 import com.jocmp.capy.articles.SortOrder
@@ -29,7 +26,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -186,124 +182,76 @@ class ArticleScreenViewModelTest {
     }
 
     @Test
-    fun `nextFilter is the next feed after current feed's unread count drops to zero`() = runTest {
-        val initialFilter = ArticleFilter.Feeds(
-            feedID = "1",
-            folderTitle = null,
-            feedStatus = ArticleStatus.UNREAD
-        )
-        appPreferences.articleListOptions.swipeBottom.set(ArticleListVerticalSwipe.NEXT_FEED)
-
-        val feedA = Feed(id = "1", subscriptionID = "1", title = "A", feedURL = "a", count = 3)
-        val feedB = Feed(id = "2", subscriptionID = "2", title = "B", feedURL = "b", count = 3)
-
-        val feeds = MutableStateFlow(listOf(feedA, feedB))
+    fun `nextFilter follows the counts and the unread setting`() = runTest {
         val counts = MutableStateFlow<Map<String, Long>>(mapOf("1" to 3, "2" to 3))
-
-        every { account.feeds } returns feeds
+        every { account.feeds } returns flowOf(
+            listOf("1", "2", "3").map { Feed(id = it, subscriptionID = it, title = it, feedURL = it) }
+        )
         every { account.countAll(any()) } returns counts
+        fun feed(id: String, status: ArticleStatus) = ArticleFilter.Feeds(id, folderTitle = null, feedStatus = status)
 
-        val viewModel = buildViewModel(initialFilter)
-        advanceUntilIdle()
+        val viewModel = buildViewModel(feed("1", ArticleStatus.ALL))
 
-        counts.value = mapOf("1" to 0, "2" to 3)
-        advanceUntilIdle()
+        viewModel.nextFilter.test {
+            assertEquals(feed("2", ArticleStatus.ALL), awaitItem())
 
-        val nextFilter = viewModel.nextFilter.first()?.toFilter(ArticleStatus.UNREAD)
+            viewModel.showFilter(viewModel.changeFeedStatus(ArticleStatus.UNREAD))
+            counts.value = mapOf("3" to 1)
+            advanceUntilIdle()
 
-        val expectedNext = ArticleFilter.Feeds(
-            feedID = "2",
-            folderTitle = null,
-            feedStatus = ArticleStatus.UNREAD
-        )
-        assertEquals(expectedNext, nextFilter)
+            assertEquals(feed("3", ArticleStatus.UNREAD), expectMostRecentItem())
+        }
     }
 
     @Test
-    fun `nextFilter skips empty children when current folder is marked read`() = runTest {
-        val initialFilter = ArticleFilter.Folders(
-            folderTitle = "X",
-            folderStatus = ArticleStatus.UNREAD,
-        )
-        appPreferences.articleListOptions.swipeBottom.set(ArticleListVerticalSwipe.NEXT_FEED)
-
-        val x1 = Feed(id = "x1", subscriptionID = "x1", title = "X1", feedURL = "x1", folderName = "X")
-        val x2 = Feed(id = "x2", subscriptionID = "x2", title = "X2", feedURL = "x2", folderName = "X")
-        val y1 = Feed(id = "y1", subscriptionID = "y1", title = "Y1", feedURL = "y1", folderName = "Y")
-
-        val folderX = Folder(title = "X", feeds = listOf(x1, x2), expanded = true)
-        val folderY = Folder(title = "Y", feeds = listOf(y1), expanded = true)
-
-        val folders = MutableStateFlow(listOf(folderX, folderY))
-        val counts = MutableStateFlow<Map<String, Long>>(
-            mapOf("x1" to 2L, "x2" to 2L, "y1" to 3L)
-        )
-
-        every { account.folders } returns folders
-        every { account.feeds } returns flowOf(emptyList())
-        every { account.countAll(any()) } returns counts
-
-        val viewModel = buildViewModel(initialFilter)
-        advanceUntilIdle()
-
-        counts.value = mapOf("x1" to 0L, "x2" to 0L, "y1" to 3L)
-        advanceUntilIdle()
-
-        val nextFilter = viewModel.nextFilter.first()?.toFilter(ArticleStatus.UNREAD)
-
-        assertEquals(
-            ArticleFilter.Folders(folderTitle = "Y", folderStatus = ArticleStatus.UNREAD),
-            nextFilter
-        )
-    }
-
-    @Test
-    fun `folderFilter falls back to all articles when the folder is gone`() = runTest {
-        coEvery { account.findFolder("Tech") } returns null
-        val viewModel = buildViewModel(
-            ArticleFilter.Feeds(feedID = "1", folderTitle = "Tech", feedStatus = ArticleStatus.UNREAD)
-        )
-
-        assertEquals(
-            ArticleFilter.Articles(articleStatus = ArticleStatus.UNREAD),
-            viewModel.folderFilter("Tech"),
-        )
-    }
-
-    @Test
-    fun `feedFilter and savedSearchFilter are null once a sync removes them`() = runTest {
-        coEvery { account.findFeed("1") } returns null
-        coEvery { account.findSavedSearch("1") } returns null
-        val viewModel = buildViewModel()
-
-        assertEquals(null, viewModel.feedFilter("1"))
-        assertEquals(null, viewModel.savedSearchFilter("1"))
-    }
-
-    @Test
-    fun `mark all read opens the next feed`() = runTest {
-        appPreferences.articleListOptions.swipeBottom.set(ArticleListVerticalSwipe.NEXT_FEED)
-        appPreferences.articleListOptions.afterReadAllBehavior.set(AfterReadAllBehavior.OPEN_NEXT_FEED)
+    fun `nextFilter from Starred skips a feed that would open empty`() = runTest {
+        appPreferences.feedStatus.set(ArticleStatus.UNREAD)
         every { account.feeds } returns flowOf(
             listOf("1", "2").map { Feed(id = it, subscriptionID = it, title = it, feedURL = it) }
         )
-        every { account.countAll(any()) } returns flowOf(mapOf("1" to 3L, "2" to 3L))
-        val viewModel = buildViewModel(
-            ArticleFilter.Feeds(feedID = "1", folderTitle = null, feedStatus = ArticleStatus.UNREAD)
-        )
+        every { account.countAll(any()) } returns flowOf(mapOf("2" to 1))
+
+        buildViewModel(ArticleFilter.Articles(ArticleStatus.STARRED)).nextFilter.test {
+            assertEquals(
+                ArticleFilter.Feeds("2", folderTitle = null, feedStatus = ArticleStatus.UNREAD),
+                awaitItem(),
+            )
+        }
+    }
+
+    @Test
+    fun `feedFilter is null once a sync removes the feed`() = runTest {
+        coEvery { account.findFeed("1") } returns null
+        val viewModel = buildViewModel()
+
+        assertEquals(null, viewModel.feedFilter("1"))
+    }
+
+    @Test
+    fun `only marking all as read clears the list`() = runTest {
+        val viewModel = buildViewModel()
         advanceUntilIdle()
 
-        var opened: ArticleFilter? = null
-        viewModel.markAllRead(onOpenNext = { opened = it })
-        waitFor {
-            testDispatcher.scheduler.advanceUntilIdle()
-            opened != null
-        }
+        var aboveCleared = false
+        viewModel.markAllRead(onArticlesCleared = { aboveCleared = true }, range = MarkRead.After("article"))
+        coVerify(timeout = 5_000) { account.markAllRead(any(), any(), any()) }
 
-        assertEquals(
-            ArticleFilter.Feeds(feedID = "2", folderTitle = null, feedStatus = ArticleStatus.UNREAD),
-            opened,
-        )
+        var allCleared = false
+        viewModel.markAllRead(onArticlesCleared = { allCleared = true })
+        waitFor { allCleared }
+
+        assertFalse(aboveCleared)
+    }
+
+    @Test
+    fun `a new list replaces the reader's earlier cutoff`() = runTest {
+        every { account.preferences.lastRefreshedAt.get() } returns 1L
+        val earlier = java.time.OffsetDateTime.now().minusHours(1)
+        articleCutoff.set(earlier)
+
+        buildViewModel()
+
+        assertTrue(articleCutoff.value!!.isAfter(earlier))
     }
 
     @Test
@@ -453,6 +401,7 @@ class ArticleScreenViewModelTest {
             syncFlushInterval = syncFlushInterval,
             articleCutoff = articleCutoff,
             listFollower = ListFollower(account),
+            refresher = PageRefresher(account, appPreferences, application, ioDispatcher = testDispatcher),
         )
     }
 }

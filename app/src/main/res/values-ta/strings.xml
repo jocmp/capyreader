@@ -161,9 +161,6 @@
     <string name="article_list_sort_title">கட்டுரை வரிசை</string>
     <string name="article_list_sort_newest_first">புதிய முதல்</string>
     <string name="article_list_sort_oldest_first">முதலில் பழமையானது</string>
-    <string name="settings_gestures_list_back_navigation_action">பின் வழிசெலுத்தல் நடவடிக்கை</string>
-    <string name="settings_gestures_list_back_navigation_system_back">இயல்புநிலை</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">திறந்த வழிசெலுத்தல் அலமாரியை</string>
     <string name="crash_log_export_item_title">செயலிழப்பு பதிவுகளைப் பகிரவும்</string>
     <string name="crash_log_export_item_subtitle">டெவலப்பருடன் பகிர்ந்து கொள்ள ஒரு கோப்பில் செயலிழப்பு பதிவுகளை சேமிக்கிறது</string>
     <string name="edit_feed_folders_section">குறிச்சொற்கள்</string>
@@ -216,9 +213,6 @@
     <string name="settings_gestures_enable_horizontal_pagination_subtitle">கட்டுரைகளுக்கு செல்ல இடது அல்லது வலதுபுறம் ச்வைப் செய்யவும்</string>
     <string name="settings_options_reader_pin_top_toolbar">கருவிப்பட்டிகளை பின் செய்யவும்</string>
     <string name="settings_gestures_enable_horizontal_pagination_title">கிடைமட்ட சுருளை இயக்கவும்</string>
-    <string name="after_read_all_behavior_default">இயல்புநிலை</string>
-    <string name="after_read_all_behavior_open_drawer">திறந்த வழிசெலுத்தல் அலமாரியை</string>
-    <string name="after_read_all_behavior_open_next_feed">அடுத்த ஊட்டத்தைத் திறக்கவும்</string>
     <string name="full_content_error_missing_response">கட்டுரையைப் பெறுவதில் தோல்வி</string>
     <string name="search_bar_placeholder">தேடல்</string>
     <string name="media_save_success">படம் சேமிக்கப்பட்டது</string>
@@ -228,7 +222,6 @@
     <string name="delete_folder_error">குறிச்சொல்லை நீக்குவதில் பிழை</string>
     <string name="folder_action_delete_title">நீக்கு</string>
     <string name="article_vertical_open_article_in_browser">உலாவியில் திறந்த கட்டுரை</string>
-    <string name="after_read_all_behavior_label">அனைத்தையும் படித்த பிறகு</string>
     <string name="folder_action_delete_confirm">நீக்கு</string>
     <string name="actions_copy_link">இணைப்பை நகலெடுக்கவும்</string>
     <string name="actions_share_link">இணைப்பைப் பகிரவும்</string>
@@ -239,7 +232,6 @@
     <string name="filters_supporting_text">தலைப்பு அல்லது உள்ளடக்க முக்கிய பொருத்தங்களுடன் கட்டுரைகளை அகற்று</string>
     <string name="filters_remove_keyword">முக்கிய சொல்லை அகற்று</string>
     <string name="article_list_swipe_disabled">முடக்கப்பட்டது</string>
-    <string name="settings_gestures_list_back_navigation_navigate_to_parent">பெற்றோருக்கு செல்லவும்</string>
     <string name="full_content_error_generic">கட்டுரையை அலசத் தவறிவிட்டது</string>
     <string name="full_content_error_forbidden">தளத்தால் பெறுதல் தடுக்கப்பட்டது</string>
     <string name="media_share_failure">படத்தைப் பகிரத் தவறிவிட்டது</string>
@@ -255,7 +247,6 @@
     <string name="filter_read_later">பிறகு சேமிக்கப்பட்டது</string>
     <string name="article_actions_save_for_later">பின்னர் சேமிக்கவும்</string>
     <string name="saved_for_later_success">பிறகு சேமிக்கப்பட்டது</string>
-    <string name="filter_today">இன்று</string>
     <string name="folder_action_delete_message">\"%1$s\" குறிச்சொல்லை நிச்சயமாக நீக்க விரும்புகிறீர்களா?</string>
     <string name="folder_name_title">பெயர்</string>
     <string name="add_link_title">இணைப்பைச் சேர்க்கவும்</string>

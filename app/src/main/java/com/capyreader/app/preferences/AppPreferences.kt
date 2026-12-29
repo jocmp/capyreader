@@ -18,7 +18,6 @@ import com.capyreader.app.preferences.AndroidPreferenceStore
 import com.jocmp.capy.preferences.Preference
 import com.jocmp.capy.preferences.PreferenceStore
 import com.jocmp.capy.preferences.getEnum
-import kotlinx.serialization.json.Json
 
 class AppPreferences(context: Context) {
     private val preferenceStore: PreferenceStore = AndroidPreferenceStore(
@@ -34,20 +33,6 @@ class AppPreferences(context: Context) {
 
     val accountID: Preference<String>
         get() = preferenceStore.getString("account_id")
-
-    val filter: Preference<ArticleFilter>
-        get() = preferenceStore.getObject(
-            key = "article_filter",
-            defaultValue = ArticleFilter.default(),
-            serializer = { Json.encodeToString(it) },
-            deserializer = {
-                try {
-                    Json.decodeFromString(it)
-                } catch (e: Throwable) {
-                    ArticleFilter.default()
-                }
-            }
-        )
 
     val refreshInterval: Preference<RefreshInterval>
         get() = preferenceStore.getEnum("refresh_interval", RefreshInterval.default)
@@ -88,6 +73,10 @@ class AppPreferences(context: Context) {
     fun pinFeedGroup(type: FeedGroup): Preference<Boolean> {
         return preferenceStore.getBoolean("feed_group_${type.toString().lowercase()}", true)
     }
+
+    /** Whether the Feeds page and the lists opened from it show everything or only unread. */
+    val feedStatus: Preference<ArticleStatus>
+        get() = preferenceStore.getEnum("feed_status", ArticleStatus.ALL)
 
     val badgeStyle: Preference<BadgeStyle>
         get() = preferenceStore.getEnum("badge_style", BadgeStyle.default)
@@ -156,9 +145,6 @@ class AppPreferences(context: Context) {
     }
 
     class ArticleListOptions(private val preferenceStore: PreferenceStore) {
-        val backAction: Preference<BackAction>
-            get() = preferenceStore.getEnum("article_list_back_action", BackAction.default)
-
         fun getSortOrder(status: ArticleStatus): Preference<SortOrder> {
             return preferenceStore.getEnum(
                 "article_list_sort_order_${status.name.lowercase()}",
@@ -217,12 +203,6 @@ class AppPreferences(context: Context) {
 
         val confirmMarkAllRead: Preference<Boolean>
             get() = preferenceStore.getBoolean("article_list_confirm_mark_all_read", true)
-
-        val afterReadAllBehavior: Preference<AfterReadAllBehavior>
-            get() = preferenceStore.getEnum(
-                "after_read_all_behavior",
-                AfterReadAllBehavior.default
-            )
 
         val markReadOnScroll: Preference<Boolean>
             get() = preferenceStore.getBoolean("article_list_mark_read_on_scroll", false)

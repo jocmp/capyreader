@@ -171,9 +171,6 @@
     <string name="article_list_sort_title">فرز المقالات</string>
     <string name="article_list_sort_newest_first">الأحدث أولاً</string>
     <string name="opml_exporter_success">إكتمل التصدير</string>
-    <string name="settings_gestures_list_back_navigation_action">إجراء زر العودة للخلف</string>
-    <string name="settings_gestures_list_back_navigation_system_back">الأفتراضي</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">إفتح القائمة الجانبية</string>
     <string name="action_share">مشاركة</string>
     <string name="crash_log_export_item_title">مشاركة سجلات الأعطال</string>
     <string name="crash_log_export_item_subtitle">يحفظ سجلات الأعطال في ملف لمشاركتها مع المطور</string>
@@ -211,10 +208,6 @@
     <string name="settings_enable_high_contrast_dark_theme">تمكين المظهر الداكن عالي التباين</string>
     <string name="auth_fields_username">إسم المستخدم</string>
     <string name="settings_donate_button">تبرع</string>
-    <string name="after_read_all_behavior_label">بعد قراءة الكل</string>
-    <string name="after_read_all_behavior_default">إفتراضي</string>
-    <string name="after_read_all_behavior_open_drawer">إفتح درج التنقل</string>
-    <string name="after_read_all_behavior_open_next_feed">إفتح المقالة التالية</string>
     <string name="full_content_error_missing_response">فشل في جلب المقالة</string>
     <string name="full_content_error_generic">فشل تحليل المقالة</string>
     <string name="full_content_error_forbidden">تم حظر الجلب بواسطة الموقع</string>
@@ -246,7 +239,6 @@
     <string name="notification_mark_as_read_action">وضع علامة كمقروءة</string>
     <string name="settings_options_reader_pin_top_toolbar">ثبّت أشرطة الأدوات</string>
     <string name="widget_headlines_account_error">أضف حسابًا أولاً</string>
-    <string name="settings_gestures_list_back_navigation_navigate_to_parent">إنتقل إلى قائمة الكل</string>
     <string name="filters_remove_keyword">إزالة الكلمة المفتاحية</string>
     <string name="filters_add_keyword">إضافة كلمة مفتاحية</string>
     <string name="tag_action_delete_title">حذف</string>
@@ -279,7 +271,6 @@
     <string name="theme_default">المبدئي</string>
     <string name="selected">محدّدة</string>
     <string name="theme_sunset">الغروب</string>
-    <string name="filter_today">اليوم</string>
     <string name="settings_option_show_today_filter">اليوم</string>
     <string name="auth_fields_freshrss_api_password">كلمة مرور API</string>
     <string name="freshrss_visibility_option_important">مهم</string>

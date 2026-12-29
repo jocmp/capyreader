@@ -73,7 +73,6 @@
     <string name="settings_article_list_title">Список статей</string>
     <string name="opml_exporter_failure">Экспорт не удался</string>
     <string name="article_list_sort_title">Сортировка статей</string>
-    <string name="settings_gestures_list_back_navigation_system_back">По умолчанию</string>
     <string name="crash_log_export_item_title">Поделитесь отчетами о сбоях</string>
     <string name="crash_log_export_item_subtitle">Сохраняет отчеты о сбоях в файл для передачи разработчику</string>
     <string name="notifications_permission_disabled_title">Разрешение на уведомления отключено</string>
@@ -184,8 +183,6 @@
     <string name="settings_gestures_list_row_swipe_end">Провести влево</string>
     <string name="article_list_row_swipe_toggle_read">Перейти к чтению</string>
     <string name="article_list_row_swipe_toggle_starred">Перейти на избранное</string>
-    <string name="settings_gestures_list_back_navigation_action">Действие возврата назад</string>
-    <string name="settings_gestures_list_back_navigation_open_drawer">Открыть навигационную панель</string>
     <string name="settings_enable_refresh_call_to_action">Сначала включите периодическое обновление</string>
     <string name="settings_select_none">Не выбрано</string>
     <string name="settings_confirm_mark_all_read">Запрашивать подтверждение</string>
@@ -212,14 +209,10 @@
     <string name="reader_image_visibility_label">Картинки</string>
     <string name="auth_fields_username">Имя пользователя</string>
     <string name="full_content_error_missing_response">Не удалось получить статью</string>
-    <string name="after_read_all_behavior_default">По умолчанию</string>
     <string name="settings_donate_button">Пожертвовать</string>
-    <string name="after_read_all_behavior_open_next_feed">Открыть следующую ленту</string>
     <string name="full_content_error_generic">Не удалось разобрать статью</string>
     <string name="full_content_error_forbidden">Получение заблокировано сайтом</string>
     <string name="end_of_feed_text">Все статьи прочитаны!</string>
-    <string name="after_read_all_behavior_label">После прочтения всего</string>
-    <string name="after_read_all_behavior_open_drawer">Открыть боковое меню</string>
     <string name="article_actions_copy_link">Копировать ссылку</string>
     <string name="freshrss_article_actions_label">Метка</string>
     <string name="freshrss_labels_sheet_title">Метки</string>
@@ -256,7 +249,6 @@
     <string name="filters_remove_keyword">Убрать ключевое слово</string>
     <string name="filters_add_keyword">Добавить ключевое слово</string>
     <string name="tag_action_delete_message">Вы уверены, что хотите удалить тег \"%1$s\"?</string>
-    <string name="settings_gestures_list_back_navigation_navigate_to_parent">На уровень выше</string>
     <string name="actions_copy_link">Копировать ссылку</string>
     <string name="actions_share_link">Поделиться ссылкой</string>
     <string name="widget_receiver_headlines_title">Рубрики</string>
@@ -270,7 +262,6 @@
     <string name="theme_newsprint">Газетная бумага</string>
     <string name="theme_monochrome">Монохромная</string>
     <string name="settings_pure_black_dark_mode">Режим чистого чёрного</string>
-    <string name="filter_today">Сегодня</string>
     <string name="auth_fields_client_certificate">Сертификат клиента (необязательно)</string>
     <string name="auth_fields_remove_client_cert">Удалить сертификат клиента</string>
     <string name="theme_mode_system">Как в системе</string>

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MaterialTheme.motionScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -93,22 +94,24 @@ fun FolderRow(
         ) {
             Column {
                 folder.feeds.forEach { feed ->
-                    Row(Modifier.padding(start = 16.dp)) {
-                        FeedRow(
-                            feed = feed,
-                            onSelect = { onFeedSelect(feed) },
-                            onMarkAllRead = {
-                                onMarkAllRead(
-                                    ArticleFilter.Feeds(
-                                        feedID = feed.id,
-                                        folderTitle = folder.title,
-                                        feedStatus = filter.status,
+                    key(feed.id) {
+                        Row(Modifier.padding(start = 16.dp)) {
+                            FeedRow(
+                                feed = feed,
+                                onSelect = { onFeedSelect(feed) },
+                                onMarkAllRead = {
+                                    onMarkAllRead(
+                                        ArticleFilter.Feeds(
+                                            feedID = feed.id,
+                                            folderTitle = folder.title,
+                                            feedStatus = filter.status,
+                                        )
                                     )
-                                )
-                            },
-                            selected = filter.isFeedSelected(feed),
-                            source = source,
-                        )
+                                },
+                                selected = filter.isFeedSelected(feed),
+                                source = source,
+                            )
+                        }
                     }
                 }
             }
