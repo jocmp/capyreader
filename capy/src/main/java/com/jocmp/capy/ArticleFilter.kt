@@ -34,6 +34,14 @@ sealed class ArticleFilter(open val status: ArticleStatus) {
         }
     }
 
+    fun withRenamedFolder(previousTitle: String, title: String): ArticleFilter {
+        return when {
+            this is Folders && folderTitle == previousTitle -> copy(folderTitle = title)
+            this is Feeds && folderTitle == previousTitle -> copy(folderTitle = title)
+            else -> this
+        }
+    }
+
     @Serializable
     data class Articles(val articleStatus: ArticleStatus) : ArticleFilter(articleStatus) {
         override val status: ArticleStatus

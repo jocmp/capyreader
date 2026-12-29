@@ -25,14 +25,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
-import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
-import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.capyreader.app.preferences.AppPreferences
@@ -51,6 +50,8 @@ import com.capyreader.app.ui.shared.materialSharedAxisXOut
 import com.capyreader.app.ui.settings.SettingsScreen
 import com.capyreader.app.ui.theme.CapyTheme
 import com.capyreader.app.unloadAccountModules
+import com.jocmp.capy.ArticleFilter
+import kotlinx.coroutines.flow.filterNotNull
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -62,14 +63,24 @@ fun App(
     deepLink: List<NavKey>? = null,
     onDeepLinkConsumed: () -> Unit = {},
 ) {
-    val backStack = rememberNavBackStack(*startBackStack.toTypedArray())
+    val navigator = rememberNavigator(startBackStack)
 
     // Warm-start deep links (onNewIntent): replace the back stack with the link's synthetic stack.
     LaunchedEffect(deepLink) {
         val target = deepLink ?: return@LaunchedEffect
         onDeepLinkConsumed()
-        backStack.clear()
-        backStack.addAll(target)
+        navigator.openDeepLink(target)
+    }
+
+    // Remembers the open list for the next launch.
+    LaunchedEffect(navigator) {
+        snapshotFlow { navigator.listFilter }
+            .filterNotNull()
+            .collect { appPreferences.filter.set(it) }
+    }
+
+    fun openArticles() {
+        navigator.resetTo(Route.ArticleList(appPreferences.filter.get()))
     }
 
     val windowAdaptiveInfo = currentWindowAdaptiveInfoV2()
@@ -129,8 +140,8 @@ fun App(
               LocalAppDrawer provides drawerController,
           ) {
             NavDisplay(
-                backStack = backStack,
-                onBack = { backStack.pop() },
+                backStack = navigator.backStack,
+                onBack = navigator::goBack,
                 // Scope a ViewModelStore per NavEntry so each route instance gets its own
                 // ViewModel (Login per source, ArticleDetail per article id).
                 entryDecorators = listOf(
@@ -141,27 +152,28 @@ fun App(
                 entryProvider = entryProvider {
                     entry<Route.AddAccount> {
                         AddAccountScreen(
-                            onAddSuccess = { backStack.resetToArticles(appPreferences) },
-                            onNavigateToLogin = { source -> backStack.add(Route.Login(source)) }
+                            onAddSuccess = { openArticles() },
+                            onNavigateToLogin = { source -> navigator.navigate(Route.Login(source)) }
                         )
                     }
                     entry<Route.Login> { key ->
                         LoginScreen(
                             viewModel = koinViewModel { parametersOf(key.source) },
-                            onNavigateBack = { backStack.pop(key) },
-                            onSuccess = { backStack.resetToArticles(appPreferences) },
+                            onNavigateBack = { navigator.goBack(key) },
+                            onSuccess = { openArticles() },
                         )
                     }
                     entry<Route.Settings> { key ->
                         SettingsScreen(
                             onRemoveAccount = {
-                                backStack.resetTo(Route.AddAccount)
+                                navigator.resetTo(Route.AddAccount)
                                 unloadAccountModules()
                             },
-                            onNavigateBack = { backStack.pop(key) }
+                            onNavigateBack = { navigator.goBack(key) }
                         )
                     }
                     entry<Route.ArticleList>(
+                        clazzContentKey = { key -> key.entryID },
                         metadata = ListDetailSceneStrategy.listPane(
                             detailPlaceholder = {
                                 Box(
@@ -172,14 +184,15 @@ fun App(
                                 }
                             }
                         )
-                    ) {
+                    ) { key ->
                         ArticleScreen(
-                            onSelectArticle = { id, searchQuery ->
-                                backStack.openArticle(id, searchQuery)
-                            },
-                            onNavigateToSettings = { backStack.add(Route.Settings) },
-                            onCloseArticle = { backStack.closeArticle() },
-                            selectedArticleID = (backStack.lastOrNull() as? Route.ArticleDetail)?.articleID,
+                            routeFilter = key.filter,
+                            onSelectFilter = navigator::showList,
+                            onFolderRenamed = navigator::renameFolder,
+                            onSelectArticle = navigator::openArticle,
+                            onNavigateToSettings = { navigator.navigate(Route.Settings) },
+                            onCloseArticle = navigator::closeArticle,
+                            selectedArticleID = (navigator.backStack.lastOrNull() as? Route.ArticleDetail)?.articleID,
                         )
                     }
                     entry<Route.ArticleDetail>(
@@ -206,11 +219,12 @@ fun App(
                     ) { key ->
                         ArticleDetailScreen(
                             articleID = key.articleID,
+                            filter = navigator.listFilter ?: ArticleFilter.default(),
                             searchQuery = key.searchQuery,
-                            onBackPressed = { backStack.popIf { it is Route.ArticleDetail } },
-                            onSelectArticle = { id -> backStack.openArticle(id, key.searchQuery) },
-                            onSelectMedia = { media -> backStack.add(Route.MediaViewer(media)) },
-                            onFullscreenVideo = { uri -> backStack.add(Route.VideoViewer(uri)) },
+                            onBackPressed = navigator::leaveArticle,
+                            onSelectArticle = { id -> navigator.openArticle(id, key.searchQuery) },
+                            onSelectMedia = { media -> navigator.navigate(Route.MediaViewer(media)) },
+                            onFullscreenVideo = { uri -> navigator.navigate(Route.VideoViewer(uri)) },
                         )
                     }
                     entry<Route.MediaViewer>(
@@ -218,13 +232,13 @@ fun App(
                     ) { key ->
                         MediaScreen(
                             media = key.media,
-                            onDismiss = { backStack.pop(key) },
+                            onDismiss = { navigator.goBack(key) },
                         )
                     }
                     entry<Route.VideoViewer> { key ->
                         VideoScreen(
                             uri = key.uri,
-                            onDismiss = { backStack.pop(key) },
+                            onDismiss = { navigator.goBack(key) },
                         )
                     }
                 }
@@ -253,29 +267,3 @@ private fun sharedAxisXExit(forward: Boolean) =
     })
 
 private val HandleEdgeInset = 16.dp
-
-/**
- * Opens an article in the detail pane. If a detail is already on top (reader next/previous), the
- * top entry is replaced so the back stack stays [list, detail] rather than growing per article.
- */
-private fun NavBackStack<NavKey>.openArticle(articleID: String, searchQuery: String? = null) {
-    if (lastOrNull() is Route.ArticleDetail) {
-        this[lastIndex] = Route.ArticleDetail(articleID, searchQuery)
-    } else {
-        add(Route.ArticleDetail(articleID, searchQuery))
-    }
-}
-
-private fun NavBackStack<NavKey>.closeArticle() {
-    removeAll { it is Route.ArticleDetail }
-}
-
-/** Replaces the entire back stack with [key] (account add/remove transitions). */
-private fun NavBackStack<NavKey>.resetTo(key: NavKey) {
-    clear()
-    add(key)
-}
-
-private fun NavBackStack<NavKey>.resetToArticles(appPreferences: AppPreferences) {
-    resetTo(Route.ArticleList(appPreferences.filter.get()))
-}

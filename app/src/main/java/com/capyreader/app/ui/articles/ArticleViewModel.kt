@@ -13,6 +13,7 @@ import com.capyreader.app.notifications.NotificationHelper
 import com.capyreader.app.preferences.AppPreferences
 import com.jocmp.capy.Account
 import com.jocmp.capy.Article
+import com.jocmp.capy.ArticleFilter
 import com.jocmp.capy.SavedSearch
 import com.jocmp.capy.articles.flatten
 import com.jocmp.mallet.LinearArticle
@@ -71,9 +72,10 @@ class ArticleViewModel(
     /**
      * Loads [articleID] into the persistent reader surface. The previously loaded [article] is kept
      * until the new one resolves so the reader chrome stays present while the content swaps.
+     * [filter] is the list the article was opened from, which the neighbors are drawn from.
      * [searchQuery] scopes the neighbor query to the search results the article was opened from.
      */
-    fun load(articleID: String, searchQuery: String? = null) {
+    fun load(articleID: String, filter: ArticleFilter, searchQuery: String? = null) {
         if (currentArticleID == articleID) {
             return
         }
@@ -97,7 +99,6 @@ class ArticleViewModel(
         }
 
         viewModelScope.launchIO {
-            val filter = appPreferences.filter.get()
             val (previous, next) = account.neighbors(
                 filter = filter,
                 sortOrder = appPreferences.articleListOptions.getSortOrder(filter).get(),
