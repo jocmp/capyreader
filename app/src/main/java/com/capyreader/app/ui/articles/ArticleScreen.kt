@@ -125,7 +125,6 @@ fun ArticleScreen(
     val feeds by viewModel.topLevelFeeds.collectAsStateWithLifecycle(initialValue = emptyList())
     val readLaterFeed by viewModel.readLaterFeed.collectAsStateWithLifecycle(initialValue = null)
     val allFeeds by viewModel.allFeeds.collectAsStateWithLifecycle(initialValue = emptyList())
-    val allFolders by viewModel.allFolders.collectAsStateWithLifecycle(initialValue = emptyList())
     val folders by viewModel.folders.collectAsStateWithLifecycle(initialValue = emptyList())
     val savedSearches by viewModel.savedSearches.collectAsStateWithLifecycle(initialValue = emptyList())
     val allSavedSearches by viewModel.allSavedSearches.collectAsStateWithLifecycle(initialValue = emptyList())
@@ -552,7 +551,6 @@ fun ArticleScreen(
                                 currentFeed = currentFeed,
                                 feeds = allFeeds,
                                 savedSearches = savedSearches,
-                                folders = allFolders,
                                 source = viewModel.source,
                             )
                         },
