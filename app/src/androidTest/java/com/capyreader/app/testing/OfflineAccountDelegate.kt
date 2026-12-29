@@ -19,6 +19,11 @@ data class OfflineArticle(
 class OfflineAccountDelegate(private val database: Database) : AccountDelegate {
     private val pendingRefreshes = ConcurrentLinkedQueue<PendingRefresh>()
 
+    /** Holds folder and feed edits until completed, to stand in for a slow server. */
+    var editRelease: CompletableDeferred<Unit> = CompletableDeferred(Unit)
+
+    var folderEditResult: Result<Unit> = Result.success(Unit)
+
     fun seed(articles: List<OfflineArticle>) {
         database.transaction {
             database.feedsQueries.upsert(
@@ -36,6 +41,15 @@ class OfflineAccountDelegate(private val database: Database) : AccountDelegate {
             articles.forEach(::insert)
         }
     }
+
+    fun seedFolder(title: String) {
+        database.taggingsQueries.upsert(id = title, feed_id = FEED_ID, name = title)
+    }
+
+    /** Removes the feed the way a sync does, without going through the account. */
+    fun dropFeed() = database.feedsQueries.delete(listOf(FEED_ID))
+
+    fun dropFolder(title: String) = database.taggingsQueries.deleteByFolderTitle(title)
 
     fun enqueueRefresh(
         articles: List<OfflineArticle>,
@@ -92,14 +106,20 @@ class OfflineAccountDelegate(private val database: Database) : AccountDelegate {
         folderTitles: List<String>
     ): Result<Feed> = Result.failure(UnsupportedOperationException())
 
-    override suspend fun updateFolder(oldTitle: String, newTitle: String): Result<Unit> =
-        Result.failure(UnsupportedOperationException())
+    override suspend fun updateFolder(oldTitle: String, newTitle: String): Result<Unit> {
+        editRelease.await()
+        return folderEditResult
+    }
 
-    override suspend fun removeFeed(feed: Feed): Result<Unit> =
-        Result.failure(UnsupportedOperationException())
+    override suspend fun removeFeed(feed: Feed): Result<Unit> {
+        editRelease.await()
+        return Result.success(Unit)
+    }
 
-    override suspend fun removeFolder(folderTitle: String): Result<Unit> =
-        Result.failure(UnsupportedOperationException())
+    override suspend fun removeFolder(folderTitle: String): Result<Unit> {
+        editRelease.await()
+        return Result.success(Unit)
+    }
 
     private fun insert(article: OfflineArticle) {
         database.articlesQueries.create(

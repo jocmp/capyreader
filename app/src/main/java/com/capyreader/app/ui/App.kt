@@ -50,8 +50,10 @@ import com.capyreader.app.ui.shared.materialSharedAxisXOut
 import com.capyreader.app.ui.settings.SettingsScreen
 import com.capyreader.app.ui.theme.CapyTheme
 import com.capyreader.app.unloadAccountModules
+import com.capyreader.app.ui.articles.ListFollower
 import com.jocmp.capy.ArticleFilter
-import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.collectLatest
+import org.koin.core.context.GlobalContext
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -72,11 +74,18 @@ fun App(
         navigator.openDeepLink(target)
     }
 
-    // Remembers the open list for the next launch.
+    // Remembers the open list for the next launch, and moves it on if its feed or folder goes away.
     LaunchedEffect(navigator) {
-        snapshotFlow { navigator.listFilter }
-            .filterNotNull()
-            .collect { appPreferences.filter.set(it) }
+        snapshotFlow { navigator.listFilter }.collectLatest { filter ->
+            filter ?: return@collectLatest
+            appPreferences.filter.set(filter)
+
+            GlobalContext.get().get<ListFollower>().replacement(filter).collect { replacement ->
+                if (navigator.listFilter == filter) {
+                    navigator.showList(replacement)
+                }
+            }
+        }
     }
 
     fun openArticles() {
@@ -188,7 +197,6 @@ fun App(
                         ArticleScreen(
                             routeFilter = key.filter,
                             onSelectFilter = navigator::showList,
-                            onFolderRenamed = navigator::renameFolder,
                             onSelectArticle = navigator::openArticle,
                             onNavigateToSettings = { navigator.navigate(Route.Settings) },
                             onCloseArticle = navigator::closeArticle,
