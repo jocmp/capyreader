@@ -757,7 +757,7 @@ fun ArticleScreen(
             onRequestFilter = selectFilter,
             onRequestFolder = selectFolder,
             enabled = selectedArticleID == null && !search.isActive,
-            isDrawerOpen = drawerState.isOpen,
+            isDrawerOpen = drawerState.isOpen || drawerState.targetValue == DrawerValue.Open,
             toggleDrawer = {
                 toggleDrawer()
             },
