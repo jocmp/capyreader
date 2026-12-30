@@ -54,7 +54,6 @@
     <string name="media_save_failure">Falha ao gravar imagem</string>
     <string name="media_share_failure">Falha ao partilhar imagem</string>
     <string name="media_share">Partilhar</string>
-    <string name="feed_nav_drawer_refresh_all">Atualizar tudo</string>
     <string name="article_view_mark_as_read">Marcar como lido</string>
     <string name="feed_action_unsubscribe_title">Desinscrever</string>
     <string name="settings">Abrir configurações</string>
@@ -300,4 +299,9 @@
     <string name="mark_read_position_toolbar">Barra de ferramentas</string>
     <string name="mark_read_position_floating_action_button">Botão de ação flutuante</string>
     <string name="mark_all_read_button_position">Posição do botão \"Marcar todos como lido\"</string>
+    <string name="filter_today">Hoje</string>
+    <string name="after_read_all_behavior_label">Depois de Ler Tudo</string>
+    <string name="after_read_all_behavior_default">Padrão</string>
+    <string name="after_read_all_behavior_open_drawer">Abrir Painel de Navegação</string>
+    <string name="after_read_all_behavior_open_next_feed">Abrir Próximo Feed</string>
 </resources>

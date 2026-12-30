@@ -12,7 +12,7 @@ import androidx.compose.ui.res.stringResource
 import com.capyreader.app.R
 import com.jocmp.capy.ArticleStatus
 
-/** Switches the Feeds page, and every list opened from it, between everything and unread only. */
+/** Switches the rail's feeds, the lists opened from them and Today between everything and unread only. */
 @Composable
 fun UnreadOnlyButton(
     status: ArticleStatus,

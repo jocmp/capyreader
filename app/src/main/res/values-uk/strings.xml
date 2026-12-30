@@ -228,7 +228,6 @@
     <string name="media_save_failure">Не вдалося зберегти зображення</string>
     <string name="media_share_failure">Не вдалося поширити зображення</string>
     <string name="media_share">Поширити</string>
-    <string name="feed_nav_drawer_refresh_all">Оновити всі</string>
     <string name="filters_title">Блокування</string>
     <string name="filters_supporting_text">Видаляти статті, заголовок чи текст яких містить</string>
     <string name="filters_remove_keyword">Вилучити ключове слово</string>
@@ -358,4 +357,9 @@
     <string name="reader_article_truncated">Стаття задовга для повного показу.</string>
     <string name="reader_open_in_browser">Відкрити в браузері</string>
     <string name="article_list_row_swipe_share">Поширити статтю</string>
+    <string name="filter_today">Сьогодні</string>
+    <string name="after_read_all_behavior_label">Після прочитання всіх</string>
+    <string name="after_read_all_behavior_default">Типово</string>
+    <string name="after_read_all_behavior_open_drawer">Відкрити меню</string>
+    <string name="after_read_all_behavior_open_next_feed">Наступна стрічка</string>
 </resources>

@@ -228,7 +228,6 @@
     <string name="media_save_success">Изображение сохранено</string>
     <string name="media_share_failure">Не удалось поделиться изображением</string>
     <string name="media_share">Поделиться</string>
-    <string name="feed_nav_drawer_refresh_all">Обновить все</string>
     <string name="image_preview_menu_option_medium">Средний</string>
     <string name="tag_action_delete_title">Удалить</string>
     <string name="tag_action_delete_confirm">Удалить</string>
@@ -332,4 +331,9 @@
     <string name="mark_read_position_toolbar">Панель инструментов</string>
     <string name="mark_read_position_floating_action_button">Плавающая кнопка действия</string>
     <string name="mark_all_read_button_position">Положение кнопки «Отметить всё прочитанным»</string>
+    <string name="filter_today">Сегодня</string>
+    <string name="after_read_all_behavior_label">После прочтения всего</string>
+    <string name="after_read_all_behavior_default">По умолчанию</string>
+    <string name="after_read_all_behavior_open_drawer">Открыть боковое меню</string>
+    <string name="after_read_all_behavior_open_next_feed">Открыть следующую ленту</string>
 </resources>

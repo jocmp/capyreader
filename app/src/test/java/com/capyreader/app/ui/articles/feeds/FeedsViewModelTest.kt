@@ -8,27 +8,21 @@ import androidx.work.WorkQuery
 import androidx.work.testing.WorkManagerTestInitHelper
 import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.notifications.NotificationHelper
+import com.capyreader.app.ui.articles.ArticleSessionCutoff
 import com.capyreader.app.ui.articles.ListFollower
-import com.capyreader.app.ui.articles.PageRefresher
 import com.jocmp.capy.Account
 import com.jocmp.capy.ArticleFilter
-import com.jocmp.capy.ArticleStatus
-import com.jocmp.capy.common.UnauthorizedError
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -54,8 +48,6 @@ class FeedsViewModelTest {
 
     private val notificationHelper = mockk<NotificationHelper>(relaxed = true)
 
-    private val refresher by lazy { PageRefresher(account, appPreferences, application) }
-
     @Before
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -66,16 +58,6 @@ class FeedsViewModelTest {
     fun tearDown() {
         Dispatchers.resetMain()
         stopKoin()
-    }
-
-    @Test
-    fun `refresh waits for Wi-Fi when set to`() {
-        appPreferences.refreshOnWiFiOnly.set(true)
-
-        buildViewModel().refresh()
-        Thread.sleep(500)
-
-        coVerify(exactly = 0) { account.refresh(any()) }
     }
 
     @Test
@@ -97,31 +79,6 @@ class FeedsViewModelTest {
         buildViewModel().markAllRead(ArticleFilter.default())
 
         coVerify(timeout = 5_000) { notificationHelper.dismissNotifications(listOf("1")) }
-    }
-
-    @Test
-    fun `refresh asks for a password when the account is unauthorized`() {
-        coEvery { account.refresh(any()) } returns Result.failure(UnauthorizedError())
-        val viewModel = buildViewModel()
-
-        viewModel.refresh()
-        Thread.sleep(500)
-
-        assertTrue(viewModel.refreshMessages.isUnauthorized)
-    }
-
-    @Test
-    fun `refresh works again after another refresh replaces it`() = runBlocking {
-        coEvery { account.refresh(ArticleFilter.default()) } coAnswers { awaitCancellation() }
-        val viewModel = buildViewModel()
-        viewModel.refresh()
-        Thread.sleep(300)
-        assertEquals(AngleRefreshState.RUNNING, viewModel.refreshState.value)
-
-        refresher.refresh(ArticleFilter.Folders("Tech", folderStatus = ArticleStatus.ALL))
-        Thread.sleep(300)
-
-        assertNotEquals(AngleRefreshState.RUNNING, viewModel.refreshState.value)
     }
 
     @Test
@@ -170,8 +127,8 @@ class FeedsViewModelTest {
         account = account,
         application = application,
         appPreferences = appPreferences,
-        listFollower = ListFollower(account),
-        refresher = refresher,
+        listFollower = ListFollower(account, appPreferences),
         notificationHelper = notificationHelper,
+        articleCutoff = ArticleSessionCutoff(),
     )
 }

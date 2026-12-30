@@ -10,6 +10,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,10 +26,27 @@ import com.capyreader.app.ui.theme.CapyTheme
 
 @Composable
 fun ArticleListEmptyView() {
+    EmptyView(message = stringResource(R.string.article_list_empty))
+}
+
+@Composable
+fun TodayEmptyView(onOpenUnread: () -> Unit) {
+    EmptyView(message = stringResource(R.string.article_list_empty_today)) {
+        TextButton(onClick = onOpenUnread) {
+            Text(stringResource(R.string.article_list_empty_today_action))
+        }
+    }
+}
+
+/** Scrolls so it can still be pulled to refresh. */
+@Composable
+private fun EmptyView(message: String, action: @Composable () -> Unit = {}) {
     val tint = colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
 
     Box(
-        Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -43,18 +61,13 @@ fun ArticleListEmptyView() {
                 )
             }
             Text(
-                text = stringResource(R.string.article_list_empty),
+                text = message,
                 color = tint,
                 fontStyle = FontStyle.Italic,
             )
+            action()
         }
     }
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
-    )
 }
 
 @Preview

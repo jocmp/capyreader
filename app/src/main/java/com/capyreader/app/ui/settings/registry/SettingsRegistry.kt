@@ -92,6 +92,7 @@ object SettingsRegistry {
                     title = R.string.settings_section_mark_all_as_read,
                     settings = listOf(
                         Setting.CONFIRM_MARK_ALL_READ,
+                        Setting.AFTER_READ_ALL,
                         Setting.MARK_ALL_READ_POSITION,
                     ),
                 ),
@@ -209,6 +210,7 @@ object SettingsRegistry {
             Setting.LIST_SWIPE_END -> R.string.settings_gestures_list_row_swipe_end
             Setting.LIST_SWIPE_UP -> R.string.settings_gestures_list_swipe_up
             Setting.MARK_READ_ON_SCROLL -> R.string.settings_mark_read_on_scroll
+            Setting.AFTER_READ_ALL -> R.string.after_read_all_behavior_label
             Setting.CONFIRM_MARK_ALL_READ -> R.string.settings_confirm_mark_all_read
             Setting.MARK_ALL_READ_POSITION -> R.string.mark_all_read_button_position
             Setting.FILTERS -> R.string.filters_title

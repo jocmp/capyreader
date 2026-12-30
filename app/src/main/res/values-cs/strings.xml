@@ -222,7 +222,6 @@
     <string name="media_save_success">Obrázek uložen</string>
     <string name="media_share_failure">Sdílení obrázku selhalo</string>
     <string name="media_share">Sdílet</string>
-    <string name="feed_nav_drawer_refresh_all">Obnovit vše</string>
     <string name="notification_mark_as_read_action">Označit jako přečtené</string>
     <string name="theme_dynamic">Dynamický</string>
     <string name="theme_newsprint">Novinový papír</string>
@@ -328,4 +327,9 @@
     <string name="mark_read_position_toolbar">Panel</string>
     <string name="mark_read_position_floating_action_button">Plovoucí akční tlačítko</string>
     <string name="mark_all_read_button_position">Pozice tlačítka Označit vše jako přečtené</string>
+    <string name="filter_today">Dnešní</string>
+    <string name="after_read_all_behavior_label">Po přečtení všeho</string>
+    <string name="after_read_all_behavior_default">Výchozí</string>
+    <string name="after_read_all_behavior_open_drawer">Otevřít navigační šuplík</string>
+    <string name="after_read_all_behavior_open_next_feed">Otevřít další kanál</string>
 </resources>

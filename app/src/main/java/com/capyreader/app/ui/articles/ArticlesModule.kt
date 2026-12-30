@@ -13,7 +13,7 @@ import org.koin.dsl.onClose
 
 internal val articlesModule = module {
     single { ArticleSessionCutoff() }
-    single { ListFollower(account = get()) }
+    single { ListFollower(account = get(), appPreferences = get()) }
     single {
         PageRefresher(
             account = get(),
@@ -59,7 +59,7 @@ internal val articlesModule = module {
             application = get(),
             appPreferences = get(),
             listFollower = get(),
-            refresher = get(),
+            articleCutoff = get(),
             notificationHelper = get(),
         )
     }

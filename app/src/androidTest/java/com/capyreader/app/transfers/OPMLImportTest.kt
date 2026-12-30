@@ -103,7 +103,6 @@ class OPMLImportTest {
             find(By.text("Article from $UNTITLED_PATH"))
 
             tap(By.desc(string(R.string.feed_nav_drawer_open)))
-            tap(By.text(string(R.string.feed_nav_drawer_title)))
 
             find(By.text(FOLDER_TITLE))
             // Untitled in the file, so this name can only come from the refresh

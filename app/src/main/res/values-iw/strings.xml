@@ -230,7 +230,6 @@
     <string name="media_save_failure">שגיאה בשמירת תמונה</string>
     <string name="media_share_failure">שגיאה בשיתוף תמונה</string>
     <string name="media_share">שיתוף</string>
-    <string name="feed_nav_drawer_refresh_all">רענן הכל</string>
     <string name="filters_title">רשימת חסימה</string>
     <string name="filters_supporting_text">הסר מאמרים עם כותרת או תוכן שמכיל</string>
     <string name="filters_remove_keyword">הסר מילה שמורה</string>
@@ -303,4 +302,9 @@
     <string name="mark_read_position_toolbar">תפריט כלים</string>
     <string name="mark_read_position_floating_action_button">כפתור פעולה מרחף</string>
     <string name="mark_all_read_button_position">מיקום כפתור סמן הכל כנקרא</string>
+    <string name="filter_today">היום</string>
+    <string name="after_read_all_behavior_label">אחרי קריאת הכל</string>
+    <string name="after_read_all_behavior_default">ברירת מחדל</string>
+    <string name="after_read_all_behavior_open_drawer">פתח תפריט ניווט</string>
+    <string name="after_read_all_behavior_open_next_feed">פתח פיד הבא</string>
 </resources>

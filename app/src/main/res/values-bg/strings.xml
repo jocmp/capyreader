@@ -218,7 +218,6 @@
     <string name="settings_gestures_enable_horizontal_pagination_title">Активирай хоризонтално превъртане</string>
     <string name="media_save_success">Запазено изображение</string>
     <string name="notification_mark_as_read_action">Маркирай като прочетено</string>
-    <string name="feed_nav_drawer_refresh_all">Обновяване на всички</string>
     <string name="settings_gestures_list_swipe_up">Плъзнете нагоре</string>
     <string name="article_list_swipe_next_feed">Отиди на следваща емисия</string>
     <string name="article_list_swipe_disabled">Деактивирано</string>
@@ -365,4 +364,9 @@
     <string name="settings_e_ink_keep_screen_on_title">Дръжте екрана включен</string>
     <string name="settings_e_ink_keep_screen_on_subtitle">Предотвратяване на изключването на екрана по време на четене на статия</string>
     <string name="article_list_row_swipe_share">Споделяне на статия</string>
+    <string name="filter_today">Днес</string>
+    <string name="after_read_all_behavior_label">След прочитане на всички</string>
+    <string name="after_read_all_behavior_default">По подразбиране</string>
+    <string name="after_read_all_behavior_open_drawer">Отвори чекмеджето за навигация</string>
+    <string name="after_read_all_behavior_open_next_feed">Отвори следваща емисия</string>
 </resources>

@@ -227,7 +227,6 @@
     <string name="full_content_error_generic">கட்டுரையை அலசத் தவறிவிட்டது</string>
     <string name="full_content_error_forbidden">தளத்தால் பெறுதல் தடுக்கப்பட்டது</string>
     <string name="media_share_failure">படத்தைப் பகிரத் தவறிவிட்டது</string>
-    <string name="feed_nav_drawer_refresh_all">அனைத்தையும் புதுப்பிக்கவும்</string>
     <string name="filters_add_keyword">முக்கிய சொல்லைச் சேர்க்கவும்</string>
     <string name="tag_action_delete_message">\"%1$s\" என்ற குறிச்சொல்லை நீக்க விரும்புகிறீர்களா?</string>
     <string name="tag_name_title">பெயர்</string>
@@ -324,4 +323,9 @@
     <string name="mark_read_position_toolbar">கருவிப்பட்டி</string>
     <string name="mark_read_position_floating_action_button">Floating செயல் Button</string>
     <string name="mark_all_read_button_position">அனைத்தையும் படிக்கும் பொத்தான் நிலையைக் குறிக்கவும்</string>
+    <string name="filter_today">இன்று</string>
+    <string name="after_read_all_behavior_label">அனைத்தையும் படித்த பிறகு</string>
+    <string name="after_read_all_behavior_default">இயல்புநிலை</string>
+    <string name="after_read_all_behavior_open_drawer">திறந்த வழிசெலுத்தல் அலமாரியை</string>
+    <string name="after_read_all_behavior_open_next_feed">அடுத்த ஊட்டத்தைத் திறக்கவும்</string>
 </resources>

@@ -226,7 +226,6 @@
     <string name="article_list_swipe_next_feed">Gehe zum nächsten Feed</string>
     <string name="media_save_failure">Bild speichern fehlgeschlagen</string>
     <string name="media_share_failure">Bild teilen fehlgeschlagen</string>
-    <string name="feed_nav_drawer_refresh_all">Alle aktualisieren</string>
     <string name="delete_folder_error">Fehler beim Löschen</string>
     <string name="folder_action_delete_message">Bist Du sicher, dass Du \"%1$s\" löschen möchtest?</string>
     <string name="folder_name_title">Name</string>
@@ -361,4 +360,9 @@
     <string name="article_list_row_swipe_share">Artikel teilen</string>
     <string name="settings_e_ink_keep_screen_on_title">Bildschirm aktiv halten</string>
     <string name="settings_e_ink_keep_screen_on_subtitle">Ausschalten des Bildschirms beim Lesen eines Artikels verhindern</string>
+    <string name="filter_today">Heute</string>
+    <string name="after_read_all_behavior_label">Wenn Alles Gelesen</string>
+    <string name="after_read_all_behavior_default">Standard</string>
+    <string name="after_read_all_behavior_open_drawer">Navigationsleiste anzeigen</string>
+    <string name="after_read_all_behavior_open_next_feed">Nächsten Feed öffnen</string>
 </resources>

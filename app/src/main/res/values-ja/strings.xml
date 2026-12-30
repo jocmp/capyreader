@@ -214,7 +214,6 @@
     <string name="media_save_failure">画像の保存に失敗しました</string>
     <string name="media_share_failure">画像の共有に失敗しました</string>
     <string name="media_share">共有</string>
-    <string name="feed_nav_drawer_refresh_all">すべて更新</string>
     <string name="filters_title">ブロックリスト</string>
     <string name="filters_supporting_text">タイトルや内容にキーワードがマッチする記事を削除します</string>
     <string name="filters_remove_keyword">キーワードを削除</string>
@@ -239,4 +238,6 @@
     <string name="mark_read_position_toolbar">ツールバー</string>
     <string name="mark_read_position_floating_action_button">フローティングアクションボタン</string>
     <string name="mark_all_read_button_position">すべてを既読にするボタンの位置</string>
+    <string name="filter_today">今日</string>
+    <string name="after_read_all_behavior_open_next_feed">次のフィードを開く</string>
 </resources>

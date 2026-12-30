@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +32,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.capyreader.app.R
+import com.capyreader.app.preferences.AfterReadAllBehavior
 import com.capyreader.app.common.ImagePreview
 import com.capyreader.app.common.RowItem
 import com.capyreader.app.preferences.AppTheme
@@ -219,6 +218,19 @@ fun ConfirmMarkAllReadRow(viewModel: GeneralSettingsViewModel = koinViewModel())
             title = stringResource(R.string.settings_confirm_mark_all_read),
         )
     }
+}
+
+@Composable
+fun AfterReadAllRow(viewModel: GeneralSettingsViewModel = koinViewModel()) {
+    PreferenceSelect(
+        selected = viewModel.afterReadAll,
+        update = viewModel::updateAfterReadAll,
+        options = AfterReadAllBehavior.entries,
+        label = R.string.after_read_all_behavior_label,
+        optionText = {
+            stringResource(id = it.translationKey)
+        }
+    )
 }
 
 @Composable

@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.capyreader.app.preferences.AfterReadAllBehavior
 import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.refresher.RefreshInterval
 import com.capyreader.app.refresher.RefreshScheduler
@@ -24,6 +25,9 @@ class GeneralSettingsViewModel(
     val source = account.source
 
     var refreshInterval by mutableStateOf(refreshScheduler.refreshInterval)
+        private set
+
+    var afterReadAll by mutableStateOf(appPreferences.articleListOptions.afterReadAllBehavior.get())
         private set
 
     var canOpenLinksInternally by mutableStateOf(appPreferences.openLinksInternally.get())
@@ -71,6 +75,12 @@ class GeneralSettingsViewModel(
         appPreferences.articleListOptions.getSortOrder(status).set(sort)
 
         this.sortOrders += status to sort
+    }
+
+    fun updateAfterReadAll(behavior: AfterReadAllBehavior) {
+        appPreferences.articleListOptions.afterReadAllBehavior.set(behavior)
+
+        afterReadAll = behavior
     }
 
     fun updateOpenLinksInternally(openLinksInternally: Boolean) {

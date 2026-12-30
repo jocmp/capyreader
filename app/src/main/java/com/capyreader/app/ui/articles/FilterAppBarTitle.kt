@@ -39,6 +39,8 @@ fun FilterAppBarTitle(
         is ArticleFilter.SavedSearches ->
             allSavedSearches.find { it.id == filter.savedSearchID }?.name
 
+        is ArticleFilter.Today -> stringResource(R.string.filter_today)
+
     }.orEmpty()
 
     Box(

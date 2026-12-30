@@ -63,7 +63,7 @@ internal class ReaderAccountDelegate(
 
     override suspend fun refresh(filter: ArticleFilter, cutoffDate: ZonedDateTime?): Result<Unit> {
         return withErrorHandling {
-            if (filter.hasArticlesSelected()) {
+            if (filter.hasArticlesSelected() || filter is ArticleFilter.Today) {
                 refreshTopLevelArticles(cutoffDate = cutoffDate)
             } else {
                 refreshArticles(filter.toStream(source), cutoffDate = cutoffDate)
@@ -696,7 +696,7 @@ private val SubscriptionQuickAddResult.toSubscription: Subscription?
 
 private fun ArticleFilter.toStream(source: Source): Stream {
     return when (this) {
-        is ArticleFilter.Articles -> Read()
+        is ArticleFilter.Articles, is ArticleFilter.Today -> Read()
         is ArticleFilter.Feeds -> Stream.Feed(feedID)
         is ArticleFilter.Folders -> folderStream(this, source)
         is ArticleFilter.SavedSearches -> UserLabel(savedSearchID)

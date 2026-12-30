@@ -3,11 +3,13 @@ package com.jocmp.capy
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
-/** Everything on the Feeds page, in order, with unread counts. */
+/** The rail's feeds, in order, with unread counts. */
 data class FeedList(
     val savedSearches: List<SavedSearch> = emptyList(),
     val folders: List<Folder> = emptyList(),
     val feeds: List<Feed> = emptyList(),
+    /** Where saved pages go, on accounts that support it. */
+    val savedFeed: Feed? = null,
 ) {
     val isEmpty: Boolean
         get() = savedSearches.isEmpty() && folders.isEmpty() && feeds.isEmpty()
@@ -18,7 +20,7 @@ data class FeedList(
             return this
         }
 
-        return FeedList(
+        return copy(
             savedSearches = savedSearches.filter { it.count > 0 },
             folders = folders.filter { it.count > 0 }
                 .map { folder -> folder.copy(feeds = folder.feeds.filter { it.count > 0 }) },
@@ -27,22 +29,30 @@ data class FeedList(
     }
 
     /**
-     * The list below [current] on the page, or the first one when [current] isn't on it, such as
-     * Unread, opened with [status]. Skips anything completely read when either only shows unread
-     * articles.
+     * The list below [current] on the rail, opened with [status]. Skips feeds, folders and saved
+     * searches that are completely read when either list only shows unread articles.
      */
     fun next(current: ArticleFilter, status: ArticleStatus): ArticleFilter? {
         val skipsRead = ArticleStatus.UNREAD in listOf(current.status, status)
-        val rows = rows()
-        val index = rows.indexOfFirst { it.filter == current.withStatus(ArticleStatus.ALL) }
+        val rows = pages() + rows()
+        val index = rows.indexOfFirst { it.isSameList(current) }
             .takeIf { it >= 0 }
             ?: rows.indexOfFirst { it.filter.hasSameFeed(current) }
 
         return rows.drop(index + 1)
-            .find { it.isVisible && (!skipsRead || it.count > 0) }
-            ?.filter
-            ?.withStatus(status)
+            .find { it.isVisible && (!skipsRead || it.count == null || it.count > 0) }
+            ?.let { if (it.isFixed) it.filter else it.filter.withStatus(status) }
     }
+
+    /** The rail's own pages. They're never skipped, since what they show isn't up to their unread count. */
+    private fun pages(): List<Row> = listOfNotNull(
+        Row(ArticleFilter.Today(ArticleStatus.ALL), count = null),
+        Row(ArticleFilter.Articles(ArticleStatus.UNREAD), count = null, isFixed = true),
+        Row(ArticleFilter.Articles(ArticleStatus.STARRED), count = null, isFixed = true),
+        savedFeed?.let {
+            Row(ArticleFilter.Feeds(it.id, folderTitle = null, ArticleStatus.ALL), count = null, isFixed = true)
+        },
+    )
 
     private fun rows(): List<Row> =
         savedSearches.map { Row(ArticleFilter.SavedSearches(it.id, ArticleStatus.ALL), it.count) } +
@@ -59,7 +69,16 @@ data class FeedList(
     private fun ArticleFilter.hasSameFeed(other: ArticleFilter) =
         this is ArticleFilter.Feeds && other is ArticleFilter.Feeds && feedID == other.feedID
 
-    private class Row(val filter: ArticleFilter, val count: Long, val isVisible: Boolean = true)
+    /** [isFixed] rows always open with their own status. */
+    private class Row(
+        val filter: ArticleFilter,
+        val count: Long?,
+        val isVisible: Boolean = true,
+        val isFixed: Boolean = false,
+    ) {
+        fun isSameList(other: ArticleFilter) =
+            filter == if (isFixed) other else other.withStatus(ArticleStatus.ALL)
+    }
 }
 
 val Account.feedList: Flow<FeedList>
@@ -78,6 +97,7 @@ val Account.feedList: Flow<FeedList>
                 folder.copy(feeds = children, count = children.sumOf { it.count })
             },
             feeds = feeds.filterNot { it.isReadLater }.map { it.withCount(counts) },
+            savedFeed = (feeds + folders.flatMap { it.feeds }).find { it.isReadLater },
         )
     }
 

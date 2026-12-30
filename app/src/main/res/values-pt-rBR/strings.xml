@@ -224,7 +224,6 @@
     <string name="folder_name_title">Nome</string>
     <string name="media_share_failure">Falha ao compartilhar imagem</string>
     <string name="settings_gestures_enable_horizontal_pagination_subtitle">Deslize para a esquerda ou a direita para navegar entre artigos</string>
-    <string name="feed_nav_drawer_refresh_all">Atualizar tudo</string>
     <string name="media_save">Salvar</string>
     <string name="media_save_success">Imagem salva</string>
     <string name="folder_action_delete_confirm">Excluir</string>
@@ -292,4 +291,9 @@
     <string name="mark_all_read_button_position">Posição do Botão \"Marcar Todos como Lidos\"</string>
     <string name="show_unread_badge">Mostrar Selo Não-lido</string>
     <string name="settings_panel_unread_counts_title">Selos Não-lidos</string>
+    <string name="filter_today">Hoje</string>
+    <string name="after_read_all_behavior_label">Depois de Ler Tudo</string>
+    <string name="after_read_all_behavior_default">Padrão</string>
+    <string name="after_read_all_behavior_open_drawer">Abrir Painel de Navegação</string>
+    <string name="after_read_all_behavior_open_next_feed">Abrir Próximo Feed</string>
 </resources>

@@ -206,7 +206,6 @@
     <string name="article_vertical_open_article_in_browser">Otwórz artykuł w przeglądarce</string>
     <string name="article_list_swipe_next_feed">Następny kanał</string>
     <string name="article_list_swipe_disabled">Wyłączone</string>
-    <string name="feed_nav_drawer_refresh_all">Odśwież wszystkie</string>
     <string name="media_share">Udostępnij</string>
     <string name="settings_clear_all_articles_text">Czy na pewno chcesz usunąć wszystkie przeczytane i niezapisane artykuły ze swojego urządzenia? Nie można tego cofnąć.</string>
     <string name="settings_confirm_mark_all_read">Potwierdź oznaczenie wszystkich jako przeczytane</string>
@@ -360,4 +359,9 @@
     <string name="settings_e_ink_keep_screen_on_subtitle">Zapobieganie wyłączaniu się ekranu podczas czytania artykułu</string>
     <string name="reader_video_enter_fullscreen">Włącz tryb pełnoekranowy</string>
     <string name="reader_video_exit_fullscreen">Wyjdź z trybu pełnoekranowego</string>
+    <string name="filter_today">Dzisiejsze</string>
+    <string name="after_read_all_behavior_label">Po przeczytaniu wszystkiego</string>
+    <string name="after_read_all_behavior_default">Domyślne</string>
+    <string name="after_read_all_behavior_open_drawer">Otwórz menu nawigacji</string>
+    <string name="after_read_all_behavior_open_next_feed">Otwórz następny kanał</string>
 </resources>

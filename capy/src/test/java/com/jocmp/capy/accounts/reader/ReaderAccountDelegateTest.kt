@@ -19,6 +19,7 @@ import com.jocmp.capy.fixtures.FolderFixture
 import com.jocmp.capy.logging.CapyLog
 import com.jocmp.capy.persistence.ArticleRecords
 import com.jocmp.capy.persistence.EnclosureRecords
+import com.jocmp.capy.persistence.SavedSearchRecords
 import com.jocmp.capy.persistence.SyncStatusRecords
 import com.jocmp.readerclient.Category
 import com.jocmp.readerclient.GoogleReader
@@ -256,6 +257,19 @@ class ReaderAccountDelegateTest {
             .executeAsList()
 
         assertEquals(expected = listOf(keptItemRef.hexID), actual = articleIDs)
+    }
+
+    @Test
+    fun refresh_todayUpdatesSavedSearches() = runTest {
+        stubSubscriptions()
+        stubTags()
+        stubStarred()
+        stubUnread()
+        stubSavedSearchItemIDs(savedSearchID = chicagoTag.id)
+
+        delegate.refresh(ArticleFilter.Today(ArticleStatus.ALL))
+
+        assertEquals(expected = listOf(chicagoTag.id), actual = SavedSearchRecords(database).allIDs())
     }
 
     @Test

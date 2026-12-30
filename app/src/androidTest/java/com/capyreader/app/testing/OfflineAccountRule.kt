@@ -4,8 +4,9 @@ import com.capyreader.app.loadAccountModules
 import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.unloadAccountModules
 import com.jocmp.capy.Account
-import com.jocmp.capy.ArticleStatus
 import com.jocmp.capy.AccountManager
+import com.jocmp.capy.ArticleFilter
+import com.jocmp.capy.ArticleStatus
 import com.jocmp.capy.accounts.Source
 import com.jocmp.capy.common.TimeHelpers.nowUTC
 import com.jocmp.capy.db.Database
@@ -41,6 +42,7 @@ class OfflineAccountRule(
     private var previousAccountID = ""
     private var previousMarkReadOnScroll = false
     private var previousFeedStatus = ArticleStatus.ALL
+    private var previousLastList: ArticleFilter = Unread
     private var overrides: Module? = null
 
     fun star(articleID: String) {
@@ -51,12 +53,14 @@ class OfflineAccountRule(
         previousAccountID = appPreferences.accountID.get()
         previousMarkReadOnScroll = appPreferences.articleListOptions.markReadOnScroll.get()
         previousFeedStatus = appPreferences.feedStatus.get()
+        previousLastList = appPreferences.lastList.get()
 
         accountID = accountManager.createAccount(source = Source.LOCAL)
 
         appPreferences.accountID.set(accountID)
         appPreferences.articleListOptions.markReadOnScroll.set(markReadOnScroll)
         appPreferences.feedStatus.set(ArticleStatus.ALL)
+        appPreferences.lastList.set(Unread)
 
         unloadAccountModules()
         loadAccountModules()
@@ -87,9 +91,14 @@ class OfflineAccountRule(
         appPreferences.accountID.set(previousAccountID)
         appPreferences.articleListOptions.markReadOnScroll.set(previousMarkReadOnScroll)
         appPreferences.feedStatus.set(previousFeedStatus)
+        appPreferences.lastList.set(previousLastList)
 
         if (previousAccountID.isNotBlank()) {
             loadAccountModules()
         }
+    }
+
+    companion object {
+        private val Unread = ArticleFilter.Articles(ArticleStatus.UNREAD)
     }
 }

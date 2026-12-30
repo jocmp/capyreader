@@ -1,5 +1,6 @@
 package com.capyreader.app.ui.articles
 
+import com.capyreader.app.preferences.AppPreferences
 import com.jocmp.capy.Account
 import com.jocmp.capy.ArticleFilter
 import com.jocmp.capy.ArticleStatus
@@ -10,19 +11,24 @@ import com.jocmp.capy.common.withIOContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * Finds where a list goes when its feed or folder is removed or renamed, or its filter doesn't apply. Checked against the
- * database, so it doesn't matter whether a sync or a screen made the change, or if that screen is
- * still around.
+ * Finds where a list goes when its feed or folder is removed or renamed, or the unread-only switch
+ * changes. Checked against the database, so it doesn't matter whether a sync or a screen made the
+ * change, or if that screen is still around.
  */
-class ListFollower(private val account: Account) {
+class ListFollower(
+    private val account: Account,
+    private val appPreferences: AppPreferences,
+) {
     private val renames = mutableMapOf<String, String>()
 
     /** Held for a whole rename, so its old title isn't mistaken for a removed folder. */
@@ -30,13 +36,25 @@ class ListFollower(private val account: Account) {
 
     /** Emits once [filter] points at something that no longer exists or can't be shown that way. */
     fun replacement(filter: ArticleFilter): Flow<ArticleFilter> {
-        if (filter !is ArticleFilter.Feeds && filter !is ArticleFilter.Folders) {
-            return emptyFlow()
+        val status = appPreferences.feedStatus.changes()
+
+        val replacements = when (filter) {
+            is ArticleFilter.Articles -> emptyFlow()
+            is ArticleFilter.Today -> status.map(filter::withStatus)
+
+            is ArticleFilter.SavedSearches -> combine(account.savedSearches, status) { savedSearches, status ->
+                val exists = savedSearches.any { it.id == filter.savedSearchID }
+
+                if (exists) filter.withStatus(status) else ArticleFilter.Today(status)
+            }
+
+            is ArticleFilter.Feeds, is ArticleFilter.Folders ->
+                combine(account.taggedFeeds.flowOn(Dispatchers.Default), status) { feeds, status ->
+                    mutex.withLock { follow(filter, feeds, status) }
+                }
         }
 
-        return account.taggedFeeds
-            .flowOn(Dispatchers.Default)
-            .mapNotNull { feeds -> mutex.withLock { findReplacement(filter, feeds) } }
+        return replacements.filter { it != filter }
     }
 
     suspend fun renameFolder(form: EditFolderFormEntry): Result<Folder> = withContext(NonCancellable) {
@@ -46,25 +64,30 @@ class ListFollower(private val account: Account) {
         }
     }
 
-    private suspend fun findReplacement(filter: ArticleFilter, feeds: List<Feed>): ArticleFilter? {
-        val everything = ArticleFilter.Articles(articleStatus = filter.status)
-        val feed = (filter as? ArticleFilter.Feeds)?.let { withIOContext { account.findFeed(it.feedID) } }
+    private suspend fun follow(filter: ArticleFilter, feeds: List<Feed>, status: ArticleStatus): ArticleFilter {
+        val today = ArticleFilter.Today(status)
 
         return when (filter) {
-            is ArticleFilter.Feeds -> when {
-                feed == null -> everything
-                // Links carry the unread-only filter, which doesn't apply to Saved.
-                feed.isReadLater && filter.status == ArticleStatus.UNREAD -> filter.withStatus(ArticleStatus.ALL)
-                filter.folderTitle == null -> null
-                else -> followFolder(
-                    filter = filter,
-                    title = filter.folderTitle.orEmpty(),
-                    removed = filter.copy(folderTitle = feeds.findFolderTitle(filter.feedID)),
-                )
+            is ArticleFilter.Feeds -> {
+                val feed = withIOContext { account.findFeed(filter.feedID) }
+
+                when {
+                    feed == null -> today
+                    // The switch doesn't apply to Saved.
+                    feed.isReadLater -> filter.withStatus(ArticleStatus.ALL)
+                    filter.folderTitle == null -> filter.withStatus(status)
+                    else -> followFolder(
+                        filter = filter,
+                        title = filter.folderTitle.orEmpty(),
+                        removed = filter.copy(folderTitle = feeds.findFolderTitle(filter.feedID)),
+                    ).withStatus(status)
+                }
             }
 
-            is ArticleFilter.Folders -> followFolder(filter, title = filter.folderTitle, removed = everything)
-            else -> null
+            is ArticleFilter.Folders ->
+                followFolder(filter, title = filter.folderTitle, removed = today).withStatus(status)
+
+            else -> filter
         }
     }
 
@@ -72,10 +95,10 @@ class ListFollower(private val account: Account) {
         filter: ArticleFilter,
         title: String,
         removed: ArticleFilter,
-    ): ArticleFilter? {
+    ): ArticleFilter {
         if (hasFolder(title)) {
             renames.remove(title)
-            return null
+            return filter
         }
 
         val renamed = findRenamed(title) ?: return removed

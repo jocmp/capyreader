@@ -55,33 +55,38 @@ class WideWindowTest {
     }
 
     @Test
-    fun backFromAFeedReturnsToFeeds() {
+    fun theCollapsedRailShowsOnlyItsMainPages() {
         resizeWindow(TABLET)
 
-        launchLink(DeepLink.feedUri(OfflineAccountDelegate.FEED_ID)).use {
-            find("Seed article 1")
+        launchLink(DeepLink.starredUri()).use {
+            find(string(R.string.filter_today))
+            find(string(R.string.filter_unread))
             SystemClock.sleep(SETTLE_MILLIS)
+            assertFalse(device.hasObject(By.text(string(R.string.settings_top_bar_title))))
+            assertFalse(device.hasObject(By.text(OfflineAccountDelegate.FEED_TITLE)))
 
-            device.pressBack()
+            device.findObject(By.desc(string(R.string.nav_toggle_rail))).click()
 
-            val refresh = By.desc(string(R.string.feed_nav_drawer_refresh_all))
-            assertTrue("Expected the Feeds page", device.wait(Until.hasObject(refresh), TIMEOUT_MILLIS))
+            find(string(R.string.settings_top_bar_title))
+            find(OfflineAccountDelegate.FEED_TITLE).click()
+            find("Seed article 1")
         }
     }
 
     @Test
-    fun backFromAnArticleInStarredReturnsToUnread() {
+    fun theRailStaysExpandedAfterVisitingSettings() {
         resizeWindow(TABLET)
-        offlineAccount.star("seed-1")
 
         launchLink(DeepLink.starredUri()).use {
-            find("Seed article 1").click()
-            find("Paragraph 1")
+            find(string(R.string.filter_today))
+            device.findObject(By.desc(string(R.string.nav_toggle_rail))).click()
+            SystemClock.sleep(SETTLE_MILLIS)
+            find(string(R.string.settings_top_bar_title)).click()
+            find(string(R.string.settings_account_title))
 
             device.pressBack()
-            SystemClock.sleep(SETTLE_MILLIS)
 
-            assertTrue("Expected the app to stay open", device.currentPackageName == PACKAGE)
+            find(OfflineAccountDelegate.FEED_TITLE)
         }
     }
 
@@ -114,21 +119,6 @@ class WideWindowTest {
     }
 
     @Test
-    fun theBackArrowReturnsToFeedsWithAnArticleOpen() {
-        resizeWindow(TABLET)
-
-        launchLink(DeepLink.feedUri(OfflineAccountDelegate.FEED_ID)).use {
-            find("Seed article 1").click()
-            find("Paragraph 1")
-
-            device.findObject(By.desc(string(R.string.feed_nav_drawer_title))).click()
-
-            val refresh = By.desc(string(R.string.feed_nav_drawer_refresh_all))
-            assertTrue("Expected the Feeds page", device.wait(Until.hasObject(refresh), TIMEOUT_MILLIS))
-        }
-    }
-
-    @Test
     fun anExpandedRailDoesNotCoverANarrowerWindow() {
         resizeWindow(TABLET)
 
@@ -155,15 +145,6 @@ class WideWindowTest {
 
             device.findObject(By.desc(string(R.string.feed_nav_drawer_open)))?.click()
             SystemClock.sleep(SETTLE_MILLIS)
-
-            repeat(2) {
-                device.swipe(120, (device.displayHeight * 0.8).toInt(), 120, (device.displayHeight * 0.4).toInt(), 40)
-            }
-            SystemClock.sleep(SETTLE_MILLIS)
-
-            val starred = find(string(R.string.filter_starred)).visibleBounds
-            val settings = find(string(R.string.settings_top_bar_title)).visibleBounds
-            assertTrue("Settings $settings overlaps Starred $starred", settings.top >= starred.bottom)
 
             find(string(R.string.settings_top_bar_title)).click()
             find(string(R.string.settings_account_title))

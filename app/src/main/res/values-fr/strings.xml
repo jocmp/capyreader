@@ -225,7 +225,6 @@
     <string name="media_save_success">Image enregistrée</string>
     <string name="media_save_failure">Impossible d\'enregistrer l\'image</string>
     <string name="media_share_failure">Impossible de partager l\'image</string>
-    <string name="feed_nav_drawer_refresh_all">Tout actualiser</string>
     <string name="media_share">Partager</string>
     <string name="notification_mark_as_read_action">Marquer comme lu</string>
     <string name="image_preview_menu_option_medium">Moyen</string>
@@ -362,4 +361,9 @@
     <string name="settings_e_ink_keep_screen_on_title">Garder l\'écran allumé</string>
     <string name="settings_e_ink_keep_screen_on_subtitle">Empêcher l\'écran de s\'éteindre lors de la lecture d\'un article</string>
     <string name="article_list_row_swipe_share">Partager l\'article</string>
+    <string name="filter_today">Aujourd\'hui</string>
+    <string name="after_read_all_behavior_label">Après avoir tout lu</string>
+    <string name="after_read_all_behavior_default">Par défaut</string>
+    <string name="after_read_all_behavior_open_drawer">Ouvrir le menu de navigation</string>
+    <string name="after_read_all_behavior_open_next_feed">Ouvrir le flux suivant</string>
 </resources>

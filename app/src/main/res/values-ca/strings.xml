@@ -16,4 +16,5 @@
     <string name="feed_action_unsubscribe_message">Esteu segur que voleu cancel·lar la subscripció de \"%1$s\"?</string>
     <string name="feed_action_unsubscribe_confirm">Cancel·la la subscripció</string>
     <string name="edit_feed_submit">Desa</string>
+    <string name="filter_today">Avui</string>
 </resources>

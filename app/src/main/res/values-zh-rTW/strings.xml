@@ -220,7 +220,6 @@
     <string name="notification_mark_as_read_action">標為已讀</string>
     <string name="settings_gestures_list_swipe_up">向上滑動</string>
     <string name="article_list_swipe_disabled">停用</string>
-    <string name="feed_nav_drawer_refresh_all">重新整理全部</string>
     <string name="media_save_failure">儲存圖片失敗</string>
     <string name="media_save_success">圖片已儲存</string>
     <string name="media_save">儲存</string>
@@ -349,4 +348,9 @@
     <string name="article_list_row_swipe_share">分享文章</string>
     <string name="settings_reduce_motion_subtitle">略過轉場與動作效果</string>
     <string name="settings_e_ink_keep_screen_on_title">保持螢幕開啟</string>
+    <string name="filter_today">今天</string>
+    <string name="after_read_all_behavior_label">全部已讀後的操作</string>
+    <string name="after_read_all_behavior_default">預設</string>
+    <string name="after_read_all_behavior_open_drawer">開啟導覽匣</string>
+    <string name="after_read_all_behavior_open_next_feed">開啟下個訂閱源</string>
 </resources>

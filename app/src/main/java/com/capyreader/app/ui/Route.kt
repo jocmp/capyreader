@@ -17,10 +17,6 @@ sealed class Route : NavKey {
     @Serializable
     data object Settings : Route()
 
-    /** Saved searches, folders and feeds. */
-    @Serializable
-    data object Feeds : Route()
-
     /**
      * The article list. [filter] is the source of truth for what the list shows and what the
      * reader above it pages through.

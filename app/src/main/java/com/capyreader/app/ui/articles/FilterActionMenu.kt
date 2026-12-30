@@ -103,7 +103,7 @@ val ArticleFilter.supportsMarkAllRead: Boolean
 
 private fun ArticleFilter.supportsUnreadOnly(currentFeed: Feed?): Boolean = when (this) {
     is ArticleFilter.Feeds -> currentFeed?.isReadLater != true
-    is ArticleFilter.Folders, is ArticleFilter.SavedSearches -> true
+    is ArticleFilter.Folders, is ArticleFilter.SavedSearches, is ArticleFilter.Today -> true
     is ArticleFilter.Articles -> false
 }
 

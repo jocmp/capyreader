@@ -224,7 +224,6 @@
     <string name="media_save_failure">Nem sikerült menteni a képet</string>
     <string name="media_share_failure">Nem sikerült megosztani a képet</string>
     <string name="media_share">Megosztás</string>
-    <string name="feed_nav_drawer_refresh_all">Összes frissítése</string>
     <string name="filters_title">Tiltólista</string>
     <string name="filters_supporting_text">Eltávolítja azokat a cikkeket, amelyeknek a címe vagy tartalma illeszkedik a kulcsszavakhoz</string>
     <string name="filters_remove_keyword">Kulcsszó eltávolítása</string>
@@ -353,4 +352,9 @@
     <string name="reader_play_audio">Hang lejátszása</string>
     <string name="reader_article_truncated">Ez a cikk túl hosszú ahhoz, hogy teljes egészében megjelenjen.</string>
     <string name="reader_open_in_browser">Megnyitás böngészőben</string>
+    <string name="filter_today">Ma</string>
+    <string name="after_read_all_behavior_label">Az Összes Elolvasása után</string>
+    <string name="after_read_all_behavior_default">Alapértelmezett</string>
+    <string name="after_read_all_behavior_open_drawer">Navigációs fiók megnyitása</string>
+    <string name="after_read_all_behavior_open_next_feed">Következő hírfolyam megnyitása</string>
 </resources>

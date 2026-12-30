@@ -58,6 +58,8 @@ import com.capyreader.app.ui.LocalConnectivity
 import com.capyreader.app.ui.LocalLinkOpener
 import com.capyreader.app.ui.LocalMarkAllReadButtonPosition
 import com.capyreader.app.ui.LocalTimeFormats
+import com.capyreader.app.ui.LocalRail
+import com.capyreader.app.ui.Route
 import com.capyreader.app.ui.LocalUnreadCount
 import com.capyreader.app.ui.articles.audio.AudioMiniPlayer
 import com.capyreader.app.ui.articles.audio.AudioPlayerController
@@ -111,8 +113,6 @@ fun ArticleScreen(
     routeFilter: ArticleFilter,
     onSelectFilter: (filter: ArticleFilter) -> Unit,
     onSelectArticle: (articleID: String, searchQuery: String?) -> Unit,
-    onNavigateToFeeds: () -> Unit,
-    onNavigateBack: (() -> Unit)? = null,
     viewModel: ArticleScreenViewModel = koinViewModel { parametersOf(routeFilter) },
     appPreferences: AppPreferences = koinInject(),
     selectedArticleID: String? = null,
@@ -153,9 +153,12 @@ fun ArticleScreen(
     val articles = presentedArticles.items
     val searchResults = viewModel.searchResults.collectAsLazyPagingItems()
 
+    val rail = LocalRail.current
+
     val onMarkAllRead = { range: MarkRead ->
         viewModel.markAllRead(
-            onArticlesCleared = { scope.launchUI { onNavigateToFeeds() } },
+            onOpenRail = { scope.launchUI { rail?.open?.invoke() } },
+            onOpenNext = { next -> scope.launchUI { onSelectFilter(next) } },
             range = range,
         )
     }
@@ -341,8 +344,7 @@ fun ArticleScreen(
                         topBar = {
                             ArticleListTopBar(
                                 onRequestJumpToTop = { scrollToTop() },
-                                onNavigateBack = onNavigateBack,
-                                onChangeStatus = { onSelectFilter(viewModel.changeFeedStatus(it)) },
+                                onChangeStatus = viewModel::changeFeedStatus,
                                 scrollBehavior = scrollBehavior,
                                 search = search,
                                 filter = filter,
@@ -407,7 +409,13 @@ fun ArticleScreen(
                                     val listLoaded = rememberInitialLoad(articles)
 
                                     if (isRefreshInitialized && listLoaded && articles.itemCount == 0) {
-                                        ArticleListEmptyView()
+                                        if (filter is ArticleFilter.Today) {
+                                            TodayEmptyView(
+                                                onOpenUnread = { onSelectFilter(Route.ArticleList.Unread.filter) },
+                                            )
+                                        } else {
+                                            ArticleListEmptyView()
+                                        }
                                     } else {
                                         ArticleList(
                                             articles = articles,

@@ -9,7 +9,8 @@ sealed class ArticleFilter(open val status: ArticleStatus) {
     }
 
     fun isFeedSelected(feed: Feed): Boolean {
-        return this is Feeds && this.feedID == feed.id && this.folderTitle.orEmpty() == feed.folderName
+        // Links open a feed without saying which folder it's in.
+        return this is Feeds && feedID == feed.id && (folderTitle == null || folderTitle == feed.folderName)
     }
 
     fun isSavedSearchSelected(savedSearch: SavedSearch): Boolean {
@@ -26,6 +27,7 @@ sealed class ArticleFilter(open val status: ArticleStatus) {
             is Feeds -> copy(feedStatus = status)
             is Folders -> copy(folderStatus = status)
             is SavedSearches -> copy(savedSearchStatus = status)
+            is Today -> copy(todayStatus = status)
         }
     }
 
@@ -64,6 +66,12 @@ sealed class ArticleFilter(open val status: ArticleStatus) {
     ) : ArticleFilter(savedSearchStatus) {
         override val status: ArticleStatus
             get() = savedSearchStatus
+    }
+
+    @Serializable
+    data class Today(val todayStatus: ArticleStatus) : ArticleFilter(todayStatus) {
+        override val status: ArticleStatus
+            get() = todayStatus
     }
 
     companion object {

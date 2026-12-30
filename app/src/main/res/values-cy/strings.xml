@@ -221,7 +221,6 @@
     <string name="image_preview_menu_option_medium">Canolig</string>
     <string name="settings_gestures_list_swipe_up">Llusgo i fyny</string>
     <string name="article_vertical_open_article_in_browser">Agor yr erthygl mewn porwr</string>
-    <string name="feed_nav_drawer_refresh_all">Diweddaru\'r cyfan</string>
     <string name="settings_options_reader_pin_top_toolbar">Pinio\'r bar offer uchaf</string>
     <string name="settings_gestures_enable_horizontal_pagination_title">Galluogi sgrôl llorweddol</string>
     <string name="feed_nav_drawer_title">Ffrydiau</string>
@@ -287,4 +286,9 @@
     <string name="reader_play_audio">Chwarae sain</string>
     <string name="widget_spotlight_see_all">Gweld popeth</string>
     <string name="auth_fields_miniflux_use_api_token">Defnyddio Tocyn API yn lle hynny</string>
+    <string name="filter_today">Heddiw</string>
+    <string name="after_read_all_behavior_label">Pan fydd popeth wedi\'i ddarllen</string>
+    <string name="after_read_all_behavior_default">Rhagosodiad</string>
+    <string name="after_read_all_behavior_open_drawer">Agor y drôr llywio</string>
+    <string name="after_read_all_behavior_open_next_feed">Agor y ffrwd nesaf</string>
 </resources>

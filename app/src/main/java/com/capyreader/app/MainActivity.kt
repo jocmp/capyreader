@@ -111,7 +111,7 @@ class MainActivity : BaseActivity() {
         }
 
         return parseDeepLink(intent)
-            ?: listOf(Route.ArticleList.Unread)
+            ?: listOf(Route.ArticleList(appPreferences.lastList.get()))
     }
 
     private fun parseDeepLink(intent: Intent): List<NavKey>? {

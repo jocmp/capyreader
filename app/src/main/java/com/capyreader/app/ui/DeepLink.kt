@@ -15,9 +15,8 @@ import com.jocmp.capy.ArticleStatus
  *   With `feedID` the list is that feed; without it, the Unread list.
  * - `capy://unread`, or its older names `capy://articles` and `capy://articles/unread`.
  * - `capy://starred`
- * - `capy://feeds` -> the Feeds page.
- * - `capy://feed/<feedID>`, `capy://folder/<title>` and `capy://saved-search/<id>` -> that list, on
- *   top of the Feeds page.
+ * - `capy://today`
+ * - `capy://feed/<feedID>`, `capy://folder/<title>` and `capy://saved-search/<id>`
  *
  * Returns `null` for anything we don't recognize, so the caller can fall back to its default.
  */
@@ -47,7 +46,7 @@ object DeepLink {
         Uri.Builder().scheme(SCHEME).authority("folder").appendPath(title).build()
 
     /**
-     * Feeds, folders and saved searches open with [feedStatus], the same as from the Feeds page.
+     * Today, feeds, folders and saved searches open with [feedStatus], the same as from the rail.
      */
     fun parse(uri: Uri?, feedStatus: ArticleStatus = ArticleStatus.ALL): List<NavKey>? {
         if (uri?.scheme != SCHEME) return null
@@ -70,7 +69,7 @@ object DeepLink {
 
             "starred" -> listOf(Route.ArticleList(ArticleFilter.Articles(ArticleStatus.STARRED)))
 
-            "feeds" -> listOf(Route.Feeds)
+            "today" -> listOf(Route.ArticleList(ArticleFilter.Today(todayStatus = feedStatus)))
 
             "feed", "folder", "saved-search" -> {
                 id ?: return null
@@ -79,7 +78,7 @@ object DeepLink {
                     "folder" -> ArticleFilter.Folders(id, folderStatus = ArticleStatus.ALL)
                     else -> ArticleFilter.SavedSearches(id, savedSearchStatus = ArticleStatus.ALL)
                 }
-                listOf(Route.Feeds, Route.ArticleList(filter.withStatus(feedStatus)))
+                listOf(Route.ArticleList(filter.withStatus(feedStatus)))
             }
 
             else -> null

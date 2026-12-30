@@ -234,7 +234,6 @@
     <string name="media_save_failure">Opslaan afbeelding mislukt</string>
     <string name="media_share_failure">Delen afbeelding mislukt</string>
     <string name="media_share">Delen</string>
-    <string name="feed_nav_drawer_refresh_all">Alles vernieuwen</string>
     <string name="filters_title">Blokkeerlijst</string>
     <string name="filters_supporting_text">Artikelen verwijderen met titel of inhoud trefwoord overeenkomsten</string>
     <string name="filters_remove_keyword">Trefwoord verwijderen</string>
@@ -262,4 +261,9 @@
     <string name="mark_read_position_toolbar">Werkbalk</string>
     <string name="mark_read_position_floating_action_button">Zwevende actieknop</string>
     <string name="mark_all_read_button_position">Alles gelezen markeren knop positie</string>
+    <string name="filter_today">Vandaag</string>
+    <string name="after_read_all_behavior_label">Na alles gelezen</string>
+    <string name="after_read_all_behavior_default">Standaard</string>
+    <string name="after_read_all_behavior_open_drawer">Navigatie drawer openen</string>
+    <string name="after_read_all_behavior_open_next_feed">Volgende feed openen</string>
 </resources>

@@ -16,9 +16,19 @@ class ArticleSessionCutoff {
     var value: OffsetDateTime? = null
         private set
 
+    private var listSince: OffsetDateTime? = null
+
+    /**
+     * When to say articles were read for the open list to drop them rather than keep them, dimmed.
+     * The list's snapshot is a second ahead; two seconds back also clears the reader's cutoff.
+     */
+    val hiddenReadAt: OffsetDateTime
+        get() = (listSince ?: OffsetDateTime.now()).minusSeconds(2)
+
     /** Written by the list when its session snapshot starts, so the reader's neighbors match it exactly. */
     fun set(value: OffsetDateTime) {
         this.value = value
+        listSince = value
     }
 
     /**

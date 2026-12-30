@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.flowOf
 import com.capyreader.app.R
 import com.capyreader.app.common.toast
 import com.capyreader.app.notifications.NotificationHelper
+import com.capyreader.app.preferences.AfterReadAllBehavior
 import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.preferences.ArticleListVerticalSwipe
 import com.capyreader.app.ui.articles.feeds.AngleRefreshState
@@ -51,6 +52,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -191,7 +193,9 @@ class ArticleScreenViewModel(
     val unreadCount: Flow<Long> = combine(
         filter,
         _searchQuery,
-    ) { filter, query ->
+        // Counts from the same moment as the list, for Today.
+        listSession,
+    ) { filter, query, _ ->
         account.countUnread(filter = filter, query = query)
     }.flatMapLatest {
         it
@@ -263,15 +267,12 @@ class ArticleScreenViewModel(
         }
     }
 
-    /** Applies to every feed, folder and saved search. Returns the open list's new filter. */
-    fun changeFeedStatus(status: ArticleStatus): ArticleFilter {
-        appPreferences.feedStatus.set(status)
-
-        return latestFilter.withStatus(status)
-    }
+    /** Applies to Today and every feed, folder and saved search. [ListFollower] updates the open list. */
+    fun changeFeedStatus(status: ArticleStatus) = appPreferences.feedStatus.set(status)
 
     fun markAllRead(
-        onArticlesCleared: () -> Unit = {},
+        onOpenRail: () -> Unit = {},
+        onOpenNext: (filter: ArticleFilter) -> Unit = {},
         range: MarkRead = MarkRead.All,
         filter: ArticleFilter = latestFilter,
         query: String? = _searchQuery.value,
@@ -292,7 +293,7 @@ class ArticleScreenViewModel(
             } else {
                 account.markAllRead(
                     articleIDs,
-                    lastReadAt = listSession.value.hiddenReadAt.toZonedDateTime(),
+                    lastReadAt = articleCutoff.hiddenReadAt.toZonedDateTime(),
                 )
             }
 
@@ -306,8 +307,25 @@ class ArticleScreenViewModel(
                 notificationHelper.dismissNotifications(articleIDs)
             }
 
-            if (range == MarkRead.All) {
-                onArticlesCleared()
+            if (range != MarkRead.All) {
+                return@launchIO
+            }
+
+            when (appPreferences.articleListOptions.afterReadAllBehavior.get()) {
+                AfterReadAllBehavior.NOTHING -> Unit
+                AfterReadAllBehavior.OPEN_DRAWER -> onOpenRail()
+                AfterReadAllBehavior.OPEN_NEXT_FEED -> {
+                    val next = findNext(filter)
+
+                    if (next != null) {
+                        onOpenNext(next)
+                    } else {
+                        if (filter.status == ArticleStatus.UNREAD) {
+                            onOpenNext(ArticleFilter.Articles(ArticleStatus.UNREAD))
+                        }
+                        onOpenRail()
+                    }
+                }
             }
         }
     }
@@ -363,6 +381,9 @@ class ArticleScreenViewModel(
             withUIContext { completion(result) }
         }
     }
+
+    private suspend fun findNext(filter: ArticleFilter): ArticleFilter? =
+        account.feedList.flowOn(computeDispatcher).first().next(filter, status = appPreferences.feedStatus.get())
 
     private fun refreshFilter(
         filter: ArticleFilter,
@@ -664,9 +685,4 @@ class ArticleListPage(
 private data class ListSession(
     val filter: ArticleFilter,
     val since: OffsetDateTime,
-) {
-    // [since] is a second ahead of the session's start; two seconds back also clears the
-    // reader's cutoff.
-    val hiddenReadAt: OffsetDateTime
-        get() = since.minusSeconds(2)
-}
+)

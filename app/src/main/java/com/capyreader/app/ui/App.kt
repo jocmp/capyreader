@@ -1,6 +1,5 @@
 package com.capyreader.app.ui
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -38,7 +37,6 @@ import com.capyreader.app.ui.articles.ArticlePaneExpansion
 import com.capyreader.app.ui.articles.ArticleScreen
 import com.capyreader.app.ui.articles.LocalArticlePaneExpansion
 import com.capyreader.app.ui.articles.detail.CapyPlaceholder
-import com.capyreader.app.ui.articles.feeds.FeedsScreen
 import com.capyreader.app.ui.articles.media.MediaSceneStrategy
 import com.capyreader.app.ui.articles.media.MediaScreen
 import com.capyreader.app.ui.articles.media.VideoScreen
@@ -72,23 +70,22 @@ fun App(
         navigator.openDeepLink(target)
     }
 
-    // Moves the open list on if its feed or folder goes away.
+    // Remembers the open list for the next launch, and moves it on if its feed or folder goes away.
     LaunchedEffect(navigator) {
         snapshotFlow { navigator.listFilter }.collectLatest { filter ->
             filter ?: return@collectLatest
+            appPreferences.lastList.set(filter)
 
             GlobalContext.get().get<ListFollower>().replacement(filter).collect { replacement ->
-                when {
-                    navigator.listFilter != filter -> Unit
-                    replacement is ArticleFilter.Articles -> navigator.leaveList()
-                    else -> navigator.showList(replacement)
+                if (navigator.listFilter == filter) {
+                    navigator.showList(replacement)
                 }
             }
         }
     }
 
     fun openArticles() {
-        navigator.resetTo(Route.ArticleList.Unread)
+        navigator.openList(appPreferences.lastList.get())
     }
 
     val windowAdaptiveInfo = currentWindowAdaptiveInfoV2()
@@ -115,14 +112,9 @@ fun App(
         },
     )
 
-    // NavDisplay goes first. It leaves Back to us when popping wouldn't change the visible panes,
-    // which on wide windows includes a feed on top of Feeds.
-    BackHandler(navigator.parentPage != null) {
-        navigator.parentPage?.let(navigator::resetTo)
-    }
-
+    val railState = rememberRailState()
     val showRail = when (navigator.backStack.lastOrNull()) {
-        is Route.ArticleList, is Route.ArticleDetail, Route.Feeds -> true
+        is Route.ArticleList, is Route.ArticleDetail -> true
         else -> false
     }
 
@@ -168,20 +160,6 @@ fun App(
                             onNavigateBack = { navigator.goBack(key) }
                         )
                     }
-                    entry<Route.Feeds>(
-                        metadata = ListDetailSceneStrategy.listPane(
-                            detailPlaceholder = {
-                                Box(
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    CapyPlaceholder()
-                                }
-                            }
-                        )
-                    ) {
-                        FeedsScreen(onSelect = navigator::openFromFeeds)
-                    }
                     entry<Route.ArticleList>(
                         clazzContentKey = { key -> key.entryID },
                         metadata = ListDetailSceneStrategy.listPane(
@@ -199,8 +177,6 @@ fun App(
                             routeFilter = key.filter,
                             onSelectFilter = navigator::showList,
                             onSelectArticle = navigator::openArticle,
-                            onNavigateBack = if (navigator.isInFeeds) ({ navigator.resetTo(Route.Feeds) }) else null,
-                            onNavigateToFeeds = { navigator.resetTo(Route.Feeds) },
                             selectedArticleID = (navigator.backStack.lastOrNull() as? Route.ArticleDetail)?.articleID,
                         )
                     }
@@ -256,7 +232,7 @@ fun App(
           } }
 
           if (showRail) {
-              AppRail(navigator = navigator) { display(listDetailStrategy, paneExpansion) }
+              AppRail(navigator = navigator, railState = railState) { display(listDetailStrategy, paneExpansion) }
           } else {
               display(listDetailStrategy, paneExpansion)
           }

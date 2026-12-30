@@ -29,8 +29,9 @@ import org.junit.runner.RunWith
 import org.koin.core.context.GlobalContext
 import java.time.ZonedDateTime
 
+/** Menus and dialogs of the feeds in the rail. */
 @RunWith(AndroidJUnit4::class)
-class FeedsPageTest {
+class RailFeedsTest {
     @get:Rule
     val offlineAccount = OfflineAccountRule()
 
@@ -53,6 +54,24 @@ class FeedsPageTest {
         )
         runBlocking { account.expandFolder("Tech", expanded = true) }
         GlobalContext.get().get<AppPreferences>().feedStatus.set(ArticleStatus.UNREAD)
+    }
+
+    @Test
+    fun markingAFeedAsReadClearsItFromTheOpenList() {
+        launchLink(DeepLink.unreadUri()).use {
+            assertTrue(waitForText("Bravo"))
+            SystemClock.sleep(SETTLE_MILLIS)
+            device.findObject(By.desc(string(R.string.feed_nav_drawer_open))).click()
+            SystemClock.sleep(SETTLE_MILLIS)
+
+            openMenuItem("Bravo", R.string.action_mark_all_read)
+            SystemClock.sleep(SETTLE_MILLIS)
+            device.pressBack()
+            SystemClock.sleep(SETTLE_MILLIS)
+
+            assertTrue(device.hasObject(By.text("Alpha")))
+            assertFalse(device.hasObject(By.text("Bravo")))
+        }
     }
 
     @Test
@@ -132,15 +151,34 @@ class FeedsPageTest {
     }
 
     @Test
-    fun aLinkClosesTheFeedsPagesDialog() = launchFeeds { scenario ->
+    fun aLinkClosesTheRailAndItsDialog() = launchFeeds { scenario ->
         openMenuItem("Bravo", R.string.feed_action_unsubscribe)
         assertTrue(waitForText(unsubscribeMessage))
 
         scenario.follow(DeepLink.feedUri("Alpha"))
-        device.pressBack()
 
-        assertTrue(waitForText("Charlie"))
+        assertTrue(waitForText("Alpha"))
+        assertFalse(device.hasObject(By.text(string(R.string.settings_top_bar_title))))
         assertFalse(device.hasObject(By.text(unsubscribeMessage)))
+    }
+
+    @Test
+    fun editingAFeedSurvivesTheRailClosing() = launchFeeds {
+        openMenuItem("Bravo", R.string.feed_action_edit)
+        type("Bravo blog")
+
+        try {
+            // Wide enough for the rail to stand beside the page, which closes the one over it.
+            device.executeShellCommand("wm density 240")
+            device.executeShellCommand("wm size 2000x1400")
+            SystemClock.sleep(SETTLE_MILLIS)
+
+            assertTrue(waitForText("Bravo"))
+            assertTrue(device.hasObject(By.clazz("android.widget.EditText")))
+        } finally {
+            device.executeShellCommand("wm size reset")
+            device.executeShellCommand("wm density reset")
+        }
     }
 
     private val unsubscribeMessage
@@ -161,8 +199,10 @@ class FeedsPageTest {
     }
 
     private fun launchFeeds(block: (ActivityScenario<MainActivity>) -> Unit) {
-        launchLink(Uri.parse("capy://feeds")).use { scenario ->
+        launchLink(DeepLink.starredUri()).use { scenario ->
+            device.wait(Until.findObject(By.desc(string(R.string.feed_nav_drawer_open))), TIMEOUT_MILLIS).click()
             assertTrue(waitForText("Charlie"))
+            SystemClock.sleep(SETTLE_MILLIS)
             block(scenario)
         }
     }

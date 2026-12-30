@@ -2,6 +2,7 @@ package com.capyreader.app.ui.settings.registry
 
 import androidx.compose.runtime.Composable
 import com.capyreader.app.ui.settings.panels.AccentColorsRow
+import com.capyreader.app.ui.settings.panels.AfterReadAllRow
 import com.capyreader.app.ui.settings.panels.AccountNameRow
 import com.capyreader.app.ui.settings.panels.AccountServerRow
 import com.capyreader.app.ui.settings.panels.ArticleListFontSizeRow
@@ -76,6 +77,7 @@ fun SettingContent(
         Setting.LIST_SWIPE_END -> ListSwipeEndRow()
         Setting.LIST_SWIPE_UP -> ListSwipeUpRow()
         Setting.MARK_READ_ON_SCROLL -> MarkReadOnScrollRow()
+        Setting.AFTER_READ_ALL -> AfterReadAllRow()
         Setting.CONFIRM_MARK_ALL_READ -> ConfirmMarkAllReadRow()
         Setting.MARK_ALL_READ_POSITION -> MarkAllReadPositionRow()
         Setting.FILTERS -> FiltersRow()

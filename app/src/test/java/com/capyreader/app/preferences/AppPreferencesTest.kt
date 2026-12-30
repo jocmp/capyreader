@@ -1,6 +1,7 @@
 package com.capyreader.app.preferences
 
 import androidx.preference.PreferenceManager
+import com.jocmp.capy.ArticleFilter
 import com.jocmp.capy.ArticleStatus
 import com.jocmp.capy.articles.SortOrder
 import org.junit.After
@@ -69,5 +70,19 @@ class AppPreferencesTest {
             SortOrder.NEWEST_FIRST,
             appPreferences.articleListOptions.getSortOrder(ArticleStatus.STARRED).get()
         )
+    }
+
+    @Test
+    fun `lastList is Today until a list is opened`() {
+        appPreferences.feedStatus.set(ArticleStatus.UNREAD)
+        assertEquals(ArticleFilter.Today(ArticleStatus.UNREAD), appPreferences.lastList.get())
+
+        val folder = ArticleFilter.Folders("Tech", folderStatus = ArticleStatus.ALL)
+        appPreferences.lastList.set(folder)
+        assertEquals(folder, appPreferences.lastList.get())
+
+        // Earlier versions had an "All" list.
+        appPreferences.lastList.set(ArticleFilter.default())
+        assertEquals(ArticleFilter.Today(ArticleStatus.UNREAD), appPreferences.lastList.get())
     }
 }

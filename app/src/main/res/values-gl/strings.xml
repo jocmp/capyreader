@@ -209,7 +209,6 @@
     <string name="nav_headline_saved_searches">Buscas</string>
     <string name="settings_gestures_enable_horizontal_pagination_title">Activar desprazamento horizonal</string>
     <string name="settings_gestures_enable_horizontal_pagination_subtitle">Desprazar á esquerdar ou dereita para cambiar de artigo</string>
-    <string name="feed_nav_drawer_refresh_all">Actualizar todo</string>
     <string name="settings_gestures_list_swipe_up">Desprazar arriba</string>
     <string name="article_list_swipe_disabled">Desactivado</string>
     <string name="media_save">Gardar</string>
@@ -360,4 +359,9 @@
     <string name="settings_e_ink_keep_screen_on_title">Manter pantalla acesa</string>
     <string name="settings_e_ink_keep_screen_on_subtitle">Evitar que a pantalla se apague mentras les un artigo</string>
     <string name="settings_reader_render_math_title">Presentar fórmulas matemáticas (Experimental)</string>
+    <string name="filter_today">Hoxe</string>
+    <string name="after_read_all_behavior_label">Após ler todo</string>
+    <string name="after_read_all_behavior_default">Predeterminado</string>
+    <string name="after_read_all_behavior_open_drawer">Abrir panel de navegación</string>
+    <string name="after_read_all_behavior_open_next_feed">Abrir a seguinte canle</string>
 </resources>

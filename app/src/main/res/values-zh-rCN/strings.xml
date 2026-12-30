@@ -225,7 +225,6 @@
     <string name="media_save">保存</string>
     <string name="media_save_failure">保存图片失败</string>
     <string name="media_share_failure">分享图片失败</string>
-    <string name="feed_nav_drawer_refresh_all">刷新全部</string>
     <string name="image_preview_menu_option_medium">中</string>
     <string name="filters_supporting_text">移除标题或内容中与关键词匹配的文章</string>
     <string name="filters_remove_keyword">移除关键词</string>
@@ -364,4 +363,9 @@
     <string name="settings_e_ink_keep_screen_on_subtitle">防止屏幕在阅读文章时关闭</string>
     <string name="article_list_row_swipe_share">分享文章</string>
     <string name="settings_reader_render_math_title">渲染数学公式（实验性）</string>
+    <string name="filter_today">今天</string>
+    <string name="after_read_all_behavior_label">全部读完后</string>
+    <string name="after_read_all_behavior_default">默认</string>
+    <string name="after_read_all_behavior_open_drawer">打开抽屉式导航栏</string>
+    <string name="after_read_all_behavior_open_next_feed">打开下一个订阅源</string>
 </resources>

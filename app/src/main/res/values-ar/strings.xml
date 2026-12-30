@@ -218,7 +218,6 @@
     <string name="settings_gestures_enable_horizontal_pagination_title">تمكين التمرير الأفقي</string>
     <string name="settings_gestures_enable_horizontal_pagination_subtitle">مرر لليسار أو لليمين لتنقل بين المقالات</string>
     <string name="search_bar_placeholder">بحث</string>
-    <string name="feed_nav_drawer_refresh_all">تحديث الكل</string>
     <string name="media_save">حفظ</string>
     <string name="media_save_success">تم حفظ الصورة</string>
     <string name="media_share_failure">فشلت مشاركة الصورة</string>
@@ -339,4 +338,9 @@
     <string name="settings_section_content">المحتوى</string>
     <string name="settings_section_e_ink">E Ink</string>
     <string name="settings_reduce_motion_title">تقليل الرسوم المتحركة</string>
+    <string name="filter_today">اليوم</string>
+    <string name="after_read_all_behavior_label">بعد قراءة الكل</string>
+    <string name="after_read_all_behavior_default">إفتراضي</string>
+    <string name="after_read_all_behavior_open_drawer">إفتح درج التنقل</string>
+    <string name="after_read_all_behavior_open_next_feed">إفتح المقالة التالية</string>
 </resources>

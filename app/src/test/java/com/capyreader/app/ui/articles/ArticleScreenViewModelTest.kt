@@ -5,6 +5,7 @@ import androidx.work.WorkManager
 import androidx.work.testing.WorkManagerTestInitHelper
 import app.cash.turbine.test
 import com.capyreader.app.notifications.NotificationHelper
+import com.capyreader.app.preferences.AfterReadAllBehavior
 import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.refresher.RefreshInterval
 import com.capyreader.app.sync.SendArticleStatusWorker
@@ -16,18 +17,22 @@ import com.jocmp.capy.Feed
 import com.jocmp.capy.MarkRead
 import com.jocmp.capy.accounts.Source
 import com.jocmp.capy.articles.SortOrder
+import io.mockk.clearMocks
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
+import java.time.ZonedDateTime
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -46,7 +51,6 @@ import org.junit.runner.RunWith
 import org.koin.core.context.stopKoin
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
-import java.time.ZonedDateTime
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -195,7 +199,8 @@ class ArticleScreenViewModelTest {
         viewModel.nextFilter.test {
             assertEquals(feed("2", ArticleStatus.ALL), awaitItem())
 
-            viewModel.showFilter(viewModel.changeFeedStatus(ArticleStatus.UNREAD))
+            viewModel.changeFeedStatus(ArticleStatus.UNREAD)
+            viewModel.showFilter(feed("1", ArticleStatus.UNREAD))
             counts.value = mapOf("3" to 1)
             advanceUntilIdle()
 
@@ -228,19 +233,32 @@ class ArticleScreenViewModelTest {
     }
 
     @Test
-    fun `only marking all as read clears the list`() = runTest {
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
+    fun `marking all as read stays on the list by default`() = runTest {
+        assertEquals(emptyList<ArticleFilter?>(), afterReadAll())
+    }
 
-        var aboveCleared = false
-        viewModel.markAllRead(onArticlesCleared = { aboveCleared = true }, range = MarkRead.After("article"))
-        coVerify(timeout = 5_000) { account.markAllRead(any(), any(), any()) }
+    @Test
+    fun `marking all as read opens the rail when set to`() = runTest {
+        appPreferences.articleListOptions.afterReadAllBehavior.set(AfterReadAllBehavior.OPEN_DRAWER)
 
-        var allCleared = false
-        viewModel.markAllRead(onArticlesCleared = { allCleared = true })
-        waitFor { allCleared }
+        assertEquals(listOf<ArticleFilter?>(null), afterReadAll())
+        assertEquals(emptyList<ArticleFilter?>(), afterReadAll(range = MarkRead.After("article")))
+    }
 
-        assertFalse(aboveCleared)
+    @Test
+    fun `marking all as read opens the next feed when set to`() = runTest {
+        appPreferences.articleListOptions.afterReadAllBehavior.set(AfterReadAllBehavior.OPEN_NEXT_FEED)
+        every { account.feeds } returns flowOf(
+            listOf("1", "2").map { Feed(id = it, subscriptionID = it, title = it, feedURL = it) }
+        )
+        fun feed(id: String, status: ArticleStatus) = ArticleFilter.Feeds(id, folderTitle = null, feedStatus = status)
+
+        assertEquals(listOf(feed("2", ArticleStatus.ALL)), afterReadAll(feed("1", ArticleStatus.ALL)))
+        assertEquals(listOf<ArticleFilter?>(null), afterReadAll(feed("2", ArticleStatus.ALL)))
+        assertEquals(
+            listOf(ArticleFilter.Articles(ArticleStatus.UNREAD), null),
+            afterReadAll(feed("2", ArticleStatus.UNREAD)),
+        )
     }
 
     @Test
@@ -252,6 +270,24 @@ class ArticleScreenViewModelTest {
         buildViewModel()
 
         assertTrue(articleCutoff.value!!.isAfter(earlier))
+    }
+
+    @Test
+    fun `refreshing counts again, since Today moves on`() = runTest {
+        val today = ArticleFilter.Today(ArticleStatus.ALL)
+        val viewModel = buildViewModel(today)
+        advanceUntilIdle()
+
+        viewModel.unreadCount.test {
+            advanceUntilIdle()
+            clearMocks(account, answers = false)
+
+            viewModel.refresh(today)
+            advanceUntilIdle()
+
+            verify(atLeast = 1) { account.countUnread(today, any()) }
+            cancelAndIgnoreRemainingEvents()
+        }
     }
 
     @Test
@@ -371,6 +407,27 @@ class ArticleScreenViewModelTest {
         }
     }
 
+    /** The lists opened by marking all as read, with null for the rail. */
+    private suspend fun TestScope.afterReadAll(
+        filter: ArticleFilter = ArticleFilter.Today(ArticleStatus.ALL),
+        range: MarkRead = MarkRead.All,
+    ): List<ArticleFilter?> {
+        val opened = CopyOnWriteArrayList<ArticleFilter?>()
+        val viewModel = buildViewModel(filter)
+        advanceUntilIdle()
+
+        viewModel.markAllRead(
+            onOpenRail = { opened.add(null) },
+            onOpenNext = { opened.add(it) },
+            range = range,
+        )
+        withContext(Dispatchers.Default) { delay(300) }
+        advanceUntilIdle()
+        withContext(Dispatchers.Default) { delay(300) }
+
+        return opened
+    }
+
     // launchIO runs on the real IO dispatcher, outside the test scheduler.
     private fun sendStatusWork() = WorkManager.getInstance(RuntimeEnvironment.getApplication())
         .getWorkInfosForUniqueWork(SendArticleStatusWorker.WORK_NAME)
@@ -400,7 +457,7 @@ class ArticleScreenViewModelTest {
             computeDispatcher = testDispatcher,
             syncFlushInterval = syncFlushInterval,
             articleCutoff = articleCutoff,
-            listFollower = ListFollower(account),
+            listFollower = ListFollower(account, appPreferences),
             refresher = PageRefresher(account, appPreferences, application, ioDispatcher = testDispatcher),
         )
     }

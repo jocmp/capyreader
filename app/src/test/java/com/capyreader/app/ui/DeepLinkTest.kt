@@ -80,11 +80,15 @@ class DeepLinkTest {
             listOf(Route.ArticleList(ArticleFilter.Articles(ArticleStatus.STARRED))),
             DeepLink.parse(Uri.parse("capy://starred")),
         )
-        assertEquals(listOf(Route.Feeds), DeepLink.parse(Uri.parse("capy://feeds")))
+        assertEquals(
+            listOf(Route.ArticleList(ArticleFilter.Today(ArticleStatus.UNREAD))),
+            DeepLink.parse(Uri.parse("capy://today"), feedStatus = ArticleStatus.UNREAD),
+        )
+        assertNull(DeepLink.parse(Uri.parse("capy://feeds")))
     }
 
     @Test
-    fun `parse opens feeds, folders and saved searches on top of Feeds`() {
+    fun `parse opens feeds, folders and saved searches`() {
         val feedID = "https://example.com/feed?a=b"
         val lists = mapOf(
             DeepLink.feedUri(feedID) to ArticleFilter.Feeds(feedID, folderTitle = null, feedStatus = ArticleStatus.ALL),
@@ -93,7 +97,7 @@ class DeepLinkTest {
         )
 
         lists.forEach { (uri, filter) ->
-            assertEquals(listOf(Route.Feeds, Route.ArticleList(filter)), DeepLink.parse(uri))
+            assertEquals(listOf(Route.ArticleList(filter)), DeepLink.parse(uri))
         }
         assertNull(DeepLink.parse(Uri.parse("capy://feed")))
     }

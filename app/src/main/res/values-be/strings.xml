@@ -180,7 +180,6 @@
     <string name="media_save_failure">Не ўдалося захаваць відарыс</string>
     <string name="media_share_failure">Не ўдалося абагуліць відарыс</string>
     <string name="media_share">Абагуліць</string>
-    <string name="feed_nav_drawer_refresh_all">Абнавіць усе</string>
     <string name="tag_action_delete_message">Вы ўпэўнены, што хочаце выдаліць тэг «%1$s»?</string>
     <string name="freshrss_visibility_option_important">Важнае</string>
     <string name="freshrss_visibility_option_folder">Папка</string>
@@ -359,4 +358,9 @@
     <string name="settings_option_full_content_subtitle">Запомніць выбар загрузкі поўнага змесціва артыкула</string>
     <string name="settings_option_full_content_title">Заўсёды ўсё змесціва</string>
     <string name="settings_reader_render_math_title">Адлюстраванне матэматычных формул (эксперыментальнае)</string>
+    <string name="filter_today">Сёння</string>
+    <string name="after_read_all_behavior_label">Пасля прачытання ўсяго</string>
+    <string name="after_read_all_behavior_default">Прадвызначана</string>
+    <string name="after_read_all_behavior_open_drawer">Адкрыць панэль навігацыі</string>
+    <string name="after_read_all_behavior_open_next_feed">Адкрыць наступную стужку</string>
 </resources>

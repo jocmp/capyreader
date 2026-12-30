@@ -25,6 +25,7 @@ class ArticlePagerFactory(private val database: Database) {
             is ArticleFilter.Feeds -> feedSource(filter, query, sortOrder, since)
             is ArticleFilter.Folders -> folderSource(filter, query, sortOrder, since)
             is ArticleFilter.SavedSearches -> savedSearchSource(filter, query, sortOrder, since)
+            is ArticleFilter.Today -> todaySource(filter, query, sortOrder, since)
         }
     }
 
@@ -151,6 +152,33 @@ class ArticlePagerFactory(private val database: Database) {
                     limit = limit,
                     sortOrder = sortOrder,
                     offset = offset,
+                )
+            }
+        )
+    }
+
+    private fun todaySource(
+        filter: ArticleFilter.Today,
+        query: String?,
+        sortOrder: SortOrder,
+        since: OffsetDateTime
+    ): PagingSource<Int, Article> {
+        return QueryPagingSource(
+            countQuery = articles.byToday.count(
+                status = filter.status,
+                query = query,
+                since = since
+            ),
+            transacter = database.articlesQueries,
+            context = Dispatchers.IO,
+            queryProvider = { limit, offset ->
+                articles.byToday.all(
+                    status = filter.status,
+                    query = query,
+                    limit = limit,
+                    sortOrder = sortOrder,
+                    offset = offset,
+                    since = since,
                 )
             }
         )

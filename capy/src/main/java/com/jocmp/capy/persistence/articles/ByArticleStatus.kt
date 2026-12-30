@@ -17,7 +17,8 @@ class ByArticleStatus(private val database: Database) {
         limit: Long,
         offset: Long,
         sortOrder: SortOrder,
-        since: OffsetDateTime? = null
+        since: OffsetDateTime? = null,
+        publishedSince: Long = ANY_TIME,
     ): Query<Article> {
         val (read, starred) = status.toStatusPair
         val queries = database.articlesByStatusQueries
@@ -30,7 +31,7 @@ class ByArticleStatus(private val database: Database) {
                 offset = offset,
                 lastReadAt = mapLastRead(read, since),
                 lastUnstarredAt = mapLastUnstarred(starred, since),
-                publishedSince = null,
+                publishedSince = publishedSince,
                 query = query,
                 mapper = ::listMapper
             )
@@ -42,7 +43,7 @@ class ByArticleStatus(private val database: Database) {
                 offset = offset,
                 lastReadAt = mapLastRead(read, since),
                 lastUnstarredAt = mapLastUnstarred(starred, since),
-                publishedSince = null,
+                publishedSince = publishedSince,
                 query = query,
                 mapper = ::listMapper
             )
@@ -54,6 +55,7 @@ class ByArticleStatus(private val database: Database) {
         range: MarkRead,
         sortOrder: SortOrder,
         query: String?,
+        publishedSince: Long? = null,
     ): Query<String> {
         val (_, starred) = status.toStatusPair
         val (afterArticleID, beforeArticleID) = range.toPair
@@ -62,7 +64,7 @@ class ByArticleStatus(private val database: Database) {
             starred = starred,
             afterArticleID = afterArticleID,
             beforeArticleID = beforeArticleID,
-            publishedSince = null,
+            publishedSince = publishedSince,
             newestFirst = isNewestFirst(sortOrder),
             query = query,
         )
@@ -73,7 +75,7 @@ class ByArticleStatus(private val database: Database) {
         sortOrder: SortOrder,
         since: OffsetDateTime?,
         articleID: String,
-        publishedSince: Long? = null,
+        publishedSince: Long = ANY_TIME,
         query: String? = null,
     ): Pair<String?, String?> {
         val (read, starred) = status.toStatusPair
@@ -125,7 +127,10 @@ class ByArticleStatus(private val database: Database) {
             query = query,
             lastReadAt = mapLastRead(read, since),
             lastUnstarredAt = mapLastUnstarred(starred, since),
-            publishedSince = null
         )
+    }
+
+    private companion object {
+        const val ANY_TIME = Long.MIN_VALUE
     }
 }

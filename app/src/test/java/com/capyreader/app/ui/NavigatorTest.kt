@@ -51,41 +51,12 @@ class NavigatorTest {
     }
 
     @Test
-    fun `parentPage walks from a feed to Feeds to Unread`() {
-        val unread = Route.ArticleList.Unread
-        val starred = Route.ArticleList(ArticleFilter.Articles(ArticleStatus.STARRED))
-        val article = Route.ArticleDetail("1")
+    fun `openList replaces everything`() {
+        val navigator = buildNavigator(Route.ArticleList.Unread, detail)
 
-        assertEquals(Route.Feeds, buildNavigator(Route.Feeds, Route.ArticleList(feed)).parentPage)
-        assertEquals(Route.Feeds, buildNavigator(Route.Feeds, Route.ArticleList(feed), article).parentPage)
-        assertEquals(unread, buildNavigator(Route.Feeds).parentPage)
-        assertEquals(unread, buildNavigator(starred, article).parentPage)
-        assertEquals(null, buildNavigator(unread, article).parentPage)
-        assertEquals(null, buildNavigator(unread, Route.Settings).parentPage)
-        assertEquals(null, buildNavigator(Route.AddAccount).parentPage)
-    }
+        navigator.openList(feed)
 
-    @Test
-    fun `leaveList keeps what is open above the list`() {
-        val article = Route.ArticleDetail("1")
-
-        listOf(
-            buildNavigator(Route.Feeds, Route.ArticleList(feed), article),
-            buildNavigator(Route.ArticleList(feed), article),
-        ).forEach { navigator ->
-            navigator.leaveList()
-
-            assertEquals(listOf(Route.Feeds, article), navigator.backStack.toList())
-        }
-    }
-
-    @Test
-    fun `openFromFeeds puts the list above Feeds`() {
-        val navigator = buildNavigator(Route.ArticleList.Unread)
-
-        navigator.openFromFeeds(feed)
-
-        assertEquals(listOf(Route.Feeds, Route.ArticleList(feed)), navigator.backStack.toList())
+        assertEquals(listOf(Route.ArticleList(feed)), navigator.backStack.toList())
     }
 
     private fun buildNavigator(vararg start: NavKey) = Navigator(NavBackStack(*start))

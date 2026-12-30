@@ -233,7 +233,6 @@
     <string name="media_save">Gorde</string>
     <string name="media_save_success">Irudia gorde da</string>
     <string name="media_share">Partekatu</string>
-    <string name="feed_nav_drawer_refresh_all">Freskatu guztiak</string>
     <string name="filters_title">Iragazkiak</string>
     <string name="filters_remove_keyword">Ezabatu hitz gakoak</string>
     <string name="filters_add_keyword">Gehitu hitz gakoa</string>
@@ -323,4 +322,9 @@
     <string name="article_list_sort_newest">Berriena</string>
     <string name="article_list_sort_oldest">Zaharrena</string>
     <string name="settings_section_content">Edukia</string>
+    <string name="filter_today">Gaur</string>
+    <string name="after_read_all_behavior_label">Denak irakurri ondoren</string>
+    <string name="after_read_all_behavior_default">Defektuzkoa</string>
+    <string name="after_read_all_behavior_open_drawer">Ireki nabigazio-tiradera</string>
+    <string name="after_read_all_behavior_open_next_feed">Ireki hurrengo jarioa</string>
 </resources>

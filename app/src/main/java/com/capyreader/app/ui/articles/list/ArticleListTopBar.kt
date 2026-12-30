@@ -1,7 +1,6 @@
 package com.capyreader.app.ui.articles.list
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -14,7 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.capyreader.app.R
-import com.capyreader.app.ui.LocalOpenRail
+import com.capyreader.app.ui.LocalRail
 import com.capyreader.app.ui.articles.FilterActionMenu
 import com.capyreader.app.ui.articles.FilterAppBarTitle
 import com.capyreader.app.ui.articles.listPaneInsets
@@ -29,7 +28,6 @@ import com.jocmp.capy.accounts.Source
 @Composable
 fun ArticleListTopBar(
     onRequestJumpToTop: () -> Unit,
-    onNavigateBack: (() -> Unit)?,
     onChangeStatus: (status: ArticleStatus) -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
     search: ArticleSearch,
@@ -53,17 +51,10 @@ fun ArticleListTopBar(
             )
         },
         navigationIcon = {
-            val openRail = LocalOpenRail.current
+            val rail = LocalRail.current
 
-            if (onNavigateBack != null) {
-                IconButton(onClick = onNavigateBack) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = stringResource(R.string.feed_nav_drawer_title)
-                    )
-                }
-            } else if (openRail != null) {
-                IconButton(onClick = openRail) {
+            if (rail?.isStanding == false) {
+                IconButton(onClick = rail.open) {
                     Icon(
                         imageVector = Icons.Rounded.Menu,
                         contentDescription = stringResource(R.string.feed_nav_drawer_open)
@@ -91,7 +82,6 @@ private fun FeedListTopBarPreview() {
     val scrollBehavior = pinnedScrollBehavior()
     ArticleListTopBar(
         onRequestJumpToTop = { },
-        onNavigateBack = null,
         onChangeStatus = {},
         scrollBehavior = scrollBehavior,
         search = ArticleSearch(),

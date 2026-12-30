@@ -226,7 +226,6 @@
     <string name="article_list_swipe_next_feed">Ke umpan selanjutnya</string>
     <string name="media_save">Simpan</string>
     <string name="media_save_success">Gambar disimpan</string>
-    <string name="feed_nav_drawer_refresh_all">Segarkan semua</string>
     <string name="filters_title">Filter</string>
     <string name="tag_action_delete_title">Hapus</string>
     <string name="tag_action_delete_message">Anda yakin ingin menghapus tag \"%1$s\"?</string>
@@ -323,4 +322,9 @@
     <string name="settings_refresh_on_wifi_only">Segarkan hanya saat Wi-Fi</string>
     <string name="refresh_skipped_mobile">Penyegaran dilewati di jaringan seluler</string>
     <string name="article_list_new_articles_pill">Artikel baru</string>
+    <string name="filter_today">Hari ini</string>
+    <string name="after_read_all_behavior_label">Setelah Baca Semua</string>
+    <string name="after_read_all_behavior_default">Bawaan</string>
+    <string name="after_read_all_behavior_open_drawer">Buka Laci Navigasi</string>
+    <string name="after_read_all_behavior_open_next_feed">Buka Umpan Berikutnya</string>
 </resources>

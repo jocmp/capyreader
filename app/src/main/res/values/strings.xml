@@ -312,7 +312,6 @@
     <string name="media_save_failure">Failed to save image</string>
     <string name="media_share_failure">Failed to share image</string>
     <string name="media_share">Share</string>
-    <string name="feed_nav_drawer_refresh_all">Refresh all</string>
     <string name="feed_nav_drawer_open">Open navigation drawer</string>
     <string name="filters_title">Filters</string>
     <string name="filters_supporting_text">Remove articles with title or content keyword matches</string>
@@ -376,4 +375,11 @@
     <string name="mark_read_position_toolbar">Toolbar</string>
     <string name="mark_read_position_floating_action_button">Floating Action Button</string>
     <string name="mark_all_read_button_position">Mark All Read Button Position</string>
+    <string name="filter_today">Today</string>
+    <string name="after_read_all_behavior_label">After Read All</string>
+    <string name="after_read_all_behavior_default">Default</string>
+    <string name="after_read_all_behavior_open_drawer">Open Navigation Drawer</string>
+    <string name="after_read_all_behavior_open_next_feed">Open Next Feed</string>
+    <string name="article_list_empty_today">Nothing new today</string>
+    <string name="article_list_empty_today_action">See all unread</string>
 </resources>

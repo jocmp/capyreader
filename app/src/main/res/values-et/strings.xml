@@ -223,7 +223,6 @@
     <string name="media_save_failure">Pildi salvestamine ei õnnestu</string>
     <string name="media_share_failure">Pildi jagamine ei õnnestu</string>
     <string name="media_share">Jaga</string>
-    <string name="feed_nav_drawer_refresh_all">Uuenda kõik</string>
     <string name="image_preview_menu_option_medium">Keskmised pildid</string>
     <string name="filters_title">Keeluloend</string>
     <string name="filters_supporting_text">Eemalda artiklid, mille pealkirjas või sisus leidub vastav märksõna</string>
@@ -364,4 +363,9 @@
     <string name="settings_e_ink_keep_screen_on_title">Hoia ekraan sisselülitatuna</string>
     <string name="settings_e_ink_keep_screen_on_subtitle">Väldi ekraani väljalülitamist artikli lugemise ajal</string>
     <string name="article_list_row_swipe_share">Jaga artiklit</string>
+    <string name="filter_today">Täna</string>
+    <string name="after_read_all_behavior_label">Peale kõikide lugemist</string>
+    <string name="after_read_all_behavior_default">Vaikimisi</string>
+    <string name="after_read_all_behavior_open_drawer">Ava menüü</string>
+    <string name="after_read_all_behavior_open_next_feed">Ava järgmine uudisvoog</string>
 </resources>

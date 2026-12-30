@@ -235,7 +235,6 @@
     <string name="media_save_failure">Billede kunne ikke gemmes</string>
     <string name="media_share_failure">Kunne ikke dele billede</string>
     <string name="media_share">Del</string>
-    <string name="feed_nav_drawer_refresh_all">Opdater alle</string>
     <string name="filters_title">Blacklist</string>
     <string name="filters_supporting_text">Fjern artikler med nøgleord der matcher titel eller indhold</string>
     <string name="filters_remove_keyword">Fjern nøgleord</string>
@@ -267,4 +266,9 @@
     <string name="mark_read_position_toolbar">Værktøjslinje</string>
     <string name="mark_read_position_floating_action_button">Flydende handlingsknap</string>
     <string name="mark_all_read_button_position">Position af marker alle som læst-knap</string>
+    <string name="filter_today">I dag</string>
+    <string name="after_read_all_behavior_label">Efter alle læst</string>
+    <string name="after_read_all_behavior_default">Standard</string>
+    <string name="after_read_all_behavior_open_drawer">Vis navigation</string>
+    <string name="after_read_all_behavior_open_next_feed">Gå til næste feed</string>
 </resources>

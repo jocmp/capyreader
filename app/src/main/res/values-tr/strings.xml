@@ -209,7 +209,6 @@
     <string name="search_bar_placeholder">Ara</string>
     <string name="media_save">Kaydet</string>
     <string name="media_share">Paylaş</string>
-    <string name="feed_nav_drawer_refresh_all">Hepsini yenile</string>
     <string name="folder_action_edit_success">Etiket güncellendi</string>
     <string name="folder_action_edit_error">Etiket güncellenirken hata oluştu</string>
     <string name="actions_copy_link">Bağlantıyı kopyala</string>
@@ -327,4 +326,9 @@
     <string name="mark_read_position_floating_action_button">Yüzen Eylem Düğmesi</string>
     <string name="mark_all_read_button_position">Tümünü Okundu Olarak İşaretle Düğmesi Konumu</string>
     <string name="settings_panel_unread_counts_title">Okunmadı Rozetleri</string>
+    <string name="filter_today">Bugün</string>
+    <string name="after_read_all_behavior_label">Hepsi Okunduktan Sonra</string>
+    <string name="after_read_all_behavior_default">Varsayılan</string>
+    <string name="after_read_all_behavior_open_drawer">Gezinme Çekmecesini Aç</string>
+    <string name="after_read_all_behavior_open_next_feed">Sıradaki Akışı Aç</string>
 </resources>

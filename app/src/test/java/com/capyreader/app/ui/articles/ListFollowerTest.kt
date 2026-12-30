@@ -1,14 +1,19 @@
 package com.capyreader.app.ui.articles
 
+import app.cash.turbine.test
+import com.capyreader.app.preferences.AppPreferences
 import com.jocmp.capy.Account
 import com.jocmp.capy.ArticleFilter
 import com.jocmp.capy.ArticleStatus
 import com.jocmp.capy.EditFolderFormEntry
 import com.jocmp.capy.Feed
 import com.jocmp.capy.Folder
+import com.jocmp.capy.SavedSearch
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -38,7 +43,13 @@ class ListFollowerTest {
         }
     }
 
-    private val follower = ListFollower(account)
+    private var feedStatus: Flow<ArticleStatus> = flowOf(ArticleStatus.UNREAD)
+
+    private val appPreferences = mockk<AppPreferences> {
+        every { feedStatus.changes() } answers { this@ListFollowerTest.feedStatus }
+    }
+
+    private val follower = ListFollower(account, appPreferences)
 
     @Test
     fun `stays while the feed and folder exist, even if the feed list lags behind`() = runTest {
@@ -62,7 +73,7 @@ class ListFollowerTest {
         folderTitles.remove("Tech")
 
         assertEquals(
-            ArticleFilter.Articles(articleStatus = ArticleStatus.UNREAD),
+            ArticleFilter.Today(todayStatus = ArticleStatus.UNREAD),
             follower.replacement(folder).firstOrNull(),
         )
     }
@@ -104,6 +115,33 @@ class ListFollowerTest {
 
         assertEquals(saved.withStatus(ArticleStatus.ALL), follower.replacement(saved).firstOrNull())
         assertEquals(null, follower.replacement(saved.withStatus(ArticleStatus.ALL)).firstOrNull())
+    }
+
+    @Test
+    fun `follows the unread-only switch on Today and in feeds, but not in Unread or Starred`() = runTest {
+        feedStatus = flowOf(ArticleStatus.ALL)
+
+        listOf(feed, folder, ArticleFilter.Today(ArticleStatus.UNREAD)).forEach { filter ->
+            assertEquals(filter.withStatus(ArticleStatus.ALL), follower.replacement(filter).firstOrNull())
+        }
+        listOf(ArticleStatus.UNREAD, ArticleStatus.STARRED).forEach { status ->
+            assertEquals(null, follower.replacement(ArticleFilter.Articles(status)).firstOrNull())
+        }
+    }
+
+    @Test
+    fun `goes to Today when the feed or saved search is gone`() = runTest {
+        val search = ArticleFilter.SavedSearches("1", savedSearchStatus = ArticleStatus.UNREAD)
+        val searches = MutableStateFlow(listOf(SavedSearch(id = "1", name = "Search", query = null)))
+        every { account.savedSearches } returns searches
+        coEvery { account.findFeed("1") } returns null
+
+        assertEquals(ArticleFilter.Today(ArticleStatus.UNREAD), follower.replacement(feed).firstOrNull())
+        follower.replacement(search).test {
+            expectNoEvents()
+            searches.value = emptyList()
+            assertEquals(ArticleFilter.Today(ArticleStatus.UNREAD), awaitItem())
+        }
     }
 
     @Test

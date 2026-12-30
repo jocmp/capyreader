@@ -15,7 +15,7 @@ class FeedListTest {
     )
 
     @Test
-    fun `next follows the page from top to bottom`() {
+    fun `next follows the rail from top to bottom`() {
         assertEquals(
             listOf(
                 search,
@@ -44,6 +44,25 @@ class FeedListTest {
     fun `next works from a list that was just finished`() {
         assertEquals(feedIn("Tech", "unread"), list.next(feedIn("Tech", "read").withStatus(ArticleStatus.UNREAD), ArticleStatus.ALL))
         assertEquals(feedIn(null, "top"), list.next(folder("Done").withStatus(ArticleStatus.UNREAD), ArticleStatus.ALL))
+    }
+
+    @Test
+    fun `next starts with the rail's own pages, whatever is unread`() {
+        val saved = Feed(id = "saved", subscriptionID = "saved", title = "Saved", feedURL = "", isReadLater = true)
+        val list = list.copy(savedFeed = saved)
+        val pages = listOf(
+            ArticleFilter.Articles(ArticleStatus.UNREAD),
+            ArticleFilter.Articles(ArticleStatus.STARRED),
+            feedIn(null, "saved"),
+            search.withStatus(ArticleStatus.UNREAD),
+        )
+
+        assertEquals(
+            pages,
+            generateSequence(list.next(ArticleFilter.Today(ArticleStatus.UNREAD), ArticleStatus.UNREAD)) {
+                list.next(it, ArticleStatus.UNREAD)
+            }.take(4).toList(),
+        )
     }
 
     @Test

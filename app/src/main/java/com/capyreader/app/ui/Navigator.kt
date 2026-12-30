@@ -2,7 +2,10 @@ package com.capyreader.app.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -22,6 +25,10 @@ class Navigator(val backStack: NavBackStack<NavKey>) {
     val listFilter: ArticleFilter?
         get() = topList?.filter
 
+    /** Counts up with every link, for closing what was open over the pages. */
+    var openedLinks by mutableIntStateOf(0)
+        private set
+
     fun navigate(route: Route) {
         backStack.add(route)
     }
@@ -35,11 +42,8 @@ class Navigator(val backStack: NavBackStack<NavKey>) {
         backStack.pop(route)
     }
 
-    /** Opens a feed, folder or saved search on top of the Feeds page. */
-    fun openFromFeeds(filter: ArticleFilter) {
-        resetTo(Route.Feeds)
-        navigate(Route.ArticleList(filter))
-    }
+    /** Opens a list in place of everything else. */
+    fun openList(filter: ArticleFilter) = resetTo(Route.ArticleList(filter))
 
     /** Changes the topmost list in place, leaving any entries above it alone. */
     fun showList(filter: ArticleFilter) {
@@ -74,6 +78,7 @@ class Navigator(val backStack: NavBackStack<NavKey>) {
 
     /** Replaces the stack with a deep link's. An open list keeps its entry, and so its ViewModel. */
     fun openDeepLink(target: List<NavKey>) {
+        openedLinks += 1
         val entryID = topList?.entryID
 
         backStack.clear()
@@ -84,42 +89,11 @@ class Navigator(val backStack: NavBackStack<NavKey>) {
         )
     }
 
-    /** Closes a list whose feed or folder is gone, leaving Feeds under anything above it. */
-    fun leaveList() {
-        val index = backStack.indexOf(topList ?: return)
-
-        if (isInFeeds) {
-            backStack.removeAt(index)
-        } else {
-            backStack[index] = Route.Feeds
-        }
-    }
-
     /** Replaces the entire back stack (account add/remove transitions). */
     fun resetTo(route: Route) {
         backStack.clear()
         backStack.add(route)
     }
-
-    /**
-     * Where Back goes from the open page: a list opened from Feeds returns there, and the other
-     * rail pages return to Unread. Null on Unread, and on pages outside the rail.
-     */
-    val parentPage: Route?
-        get() = when (val page = backStack.lastOrNull { it !is Route.ArticleDetail }) {
-            is Route.Feeds -> Route.ArticleList.Unread
-            is Route.ArticleList -> when {
-                isInFeeds -> Route.Feeds
-                page.filter != Route.ArticleList.Unread.filter -> Route.ArticleList.Unread
-                else -> null
-            }
-
-            else -> null
-        }
-
-    /** Whether the open list was reached from the Feeds page. */
-    val isInFeeds: Boolean
-        get() = Route.Feeds in backStack
 
     private val topList: Route.ArticleList?
         get() = backStack.filterIsInstance<Route.ArticleList>().lastOrNull()

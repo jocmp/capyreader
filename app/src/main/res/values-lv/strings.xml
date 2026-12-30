@@ -199,7 +199,6 @@
     <string name="settings_enable_refresh_call_to_action">Vispirms jaiespējo regulārā atsvaidzināšana</string>
     <string name="settings_select_none">Atlasīt nevienu</string>
     <string name="feed_nav_drawer_title">Barotnes</string>
-    <string name="feed_nav_drawer_refresh_all">Atsvaidzināt visu</string>
     <string name="filters_add_keyword">Pievienot atslēgvārdu</string>
     <string name="unauthorized_dialog_description">Veidojot savienojumu ar jūsu kontu, radās problēma. Lūdzu, atkārtojiet autorizāciju.</string>
     <string name="unauthorized_dialog_title">Jūs esiet atslēgušies</string>
@@ -358,4 +357,9 @@
     <string name="settings_e_ink_keep_screen_on_title">Paturēt ekrānu ieslēgtu</string>
     <string name="settings_e_ink_keep_screen_on_subtitle">Raksta lasīšanas laikā novērst ekrāna izslēgšanos</string>
     <string name="feed_action_unsubscribe_error">Kļūda barotnes abonēšanas atcelšanā</string>
+    <string name="filter_today">Šodienas</string>
+    <string name="after_read_all_behavior_label">Kad viss izlasīts</string>
+    <string name="after_read_all_behavior_default">Noklusējuma</string>
+    <string name="after_read_all_behavior_open_drawer">Atvērt pārvietošanās atvilktni</string>
+    <string name="after_read_all_behavior_open_next_feed">Atvērt nākamo barotni</string>
 </resources>

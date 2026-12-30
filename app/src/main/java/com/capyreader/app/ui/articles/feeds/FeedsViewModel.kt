@@ -5,9 +5,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.capyreader.app.notifications.NotificationHelper
 import com.capyreader.app.preferences.AppPreferences
+import com.capyreader.app.ui.articles.ArticleSessionCutoff
 import com.capyreader.app.ui.articles.ListFollower
-import com.capyreader.app.ui.articles.PageRefresher
-import com.capyreader.app.ui.articles.RefreshMessages
 import com.capyreader.app.ui.articles.sendStatusBacklog
 import com.capyreader.app.ui.widget.WidgetUpdater
 import com.jocmp.capy.Account
@@ -22,7 +21,6 @@ import com.jocmp.capy.common.withUIContext
 import com.jocmp.capy.feedList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -31,13 +29,14 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
 import java.time.OffsetDateTime
 
+/** The rail's feeds, folders and saved searches. */
 class FeedsViewModel(
     private val account: Account,
     private val application: Application,
     private val appPreferences: AppPreferences,
     private val listFollower: ListFollower,
-    private val refresher: PageRefresher,
     private val notificationHelper: NotificationHelper,
+    private val articleCutoff: ArticleSessionCutoff,
 ) : AndroidViewModel(application) {
     val source = account.source
 
@@ -51,28 +50,6 @@ class FeedsViewModel(
             initialValue = null,
         )
 
-    private val _refreshState = MutableStateFlow(AngleRefreshState.STOPPED)
-
-    val refreshState: StateFlow<AngleRefreshState> = _refreshState
-
-    val refreshMessages = RefreshMessages()
-
-    fun refresh() {
-        if (_refreshState.value == AngleRefreshState.RUNNING) {
-            return
-        }
-        _refreshState.value = AngleRefreshState.RUNNING
-
-        viewModelScope.launchIO {
-            // Pulling to refresh a feed replaces this refresh, which cancels it.
-            try {
-                refreshMessages.report(refresher.refresh(ArticleFilter.default()))
-            } finally {
-                _refreshState.value = AngleRefreshState.SETTLING
-            }
-        }
-    }
-
     fun markAllRead(filter: ArticleFilter) {
         viewModelScope.launchIO {
             val articleIDs = account.unreadArticleIDs(
@@ -83,7 +60,7 @@ class FeedsViewModel(
                 since = OffsetDateTime.now(),
             )
 
-            account.markAllRead(articleIDs)
+            account.markAllRead(articleIDs, lastReadAt = articleCutoff.hiddenReadAt.toZonedDateTime())
             account.sendStatusBacklog(application)
             notificationHelper.dismissNotifications(articleIDs)
         }

@@ -59,7 +59,7 @@ class RemovedListTest {
 
         rotateThenFinishEdit(scenario)
 
-        assertLeftForFeeds()
+        assertLeftForToday()
     }
 
     @Test
@@ -70,21 +70,21 @@ class RemovedListTest {
 
         rotateThenFinishEdit(scenario)
 
-        assertLeftForFeeds()
+        assertLeftForToday()
     }
 
     @Test
     fun aSyncRemovingTheFeedLeavesIt() = launchList(feed) {
         delegate.dropFeed()
 
-        assertLeftForFeeds()
+        assertLeftForToday()
     }
 
     @Test
     fun aSyncRemovingTheFolderLeavesIt() = launchList(folder) {
         delegate.dropFolder("Tech")
 
-        assertLeftForFeeds()
+        assertLeftForToday()
     }
 
     @Test
@@ -113,7 +113,7 @@ class RemovedListTest {
 
         delegate.dropFolder("Tech")
 
-        assertLeftForFeeds()
+        assertLeftForToday()
     }
 
     @Test
@@ -126,7 +126,7 @@ class RemovedListTest {
 
         assertTrue(device.hasObject(By.desc(string(R.string.article_style_options))))
         device.pressBack()
-        assertLeftForFeeds()
+        assertLeftForToday()
     }
 
     @Test
@@ -191,10 +191,10 @@ class RemovedListTest {
         assertTrue(device.hasObject(By.text("Seed article 1")))
     }
 
-    private fun assertLeftForFeeds() {
+    private fun assertLeftForToday() {
         SystemClock.sleep(SETTLE_MILLIS)
 
-        assertTrue(device.hasObject(By.desc(string(R.string.feed_nav_drawer_refresh_all))))
+        assertTrue(device.hasObject(By.text(string(R.string.filter_today))))
     }
 
     private fun openMenuItem(id: Int) {
