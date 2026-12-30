@@ -39,7 +39,6 @@ class MainActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val startBackStack = resolveBackStack(intent)
-        applyListFilter(startBackStack)
         EInkDevice.applyDefaults(appPreferences)
         observeReduceMotion()
 
@@ -99,18 +98,7 @@ class MainActivity : BaseActivity() {
         // A deep link must never bypass the add-account flow when no account is configured.
         if (!hasAccount) return
         DeepLink.parse(intent.data, currentStatus)?.let { parsed ->
-            applyListFilter(parsed)
             deepLink = parsed
-        }
-    }
-
-    /**
-     * Keep the persisted filter in sync with the deep link's list, so the list and the reader's
-     * neighbor query (both read [AppPreferences.filter]) agree on which articles are siblings.
-     */
-    private fun applyListFilter(backStack: List<NavKey>) {
-        (backStack.firstOrNull() as? Route.ArticleList)?.let {
-            appPreferences.filter.set(it.filter)
         }
     }
 

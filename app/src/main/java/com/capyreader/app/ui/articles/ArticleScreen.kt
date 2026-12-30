@@ -98,7 +98,6 @@ import com.jocmp.capy.Feed
 import com.jocmp.capy.Folder
 import com.jocmp.capy.MarkRead
 import com.jocmp.capy.SavedSearch
-import com.jocmp.capy.common.launchIO
 import com.jocmp.capy.common.launchUI
 import com.jocmp.capy.logging.CapyLog
 import kotlinx.coroutines.FlowPreview
@@ -110,17 +109,25 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
+import org.koin.core.parameter.parametersOf
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class, ExperimentalMaterial3Api::class, FlowPreview::class)
 @Composable
 fun ArticleScreen(
+    routeFilter: ArticleFilter,
+    onSelectFilter: (filter: ArticleFilter) -> Unit,
+    onFolderRenamed: (previousTitle: String, title: String) -> Unit,
     onSelectArticle: (articleID: String, searchQuery: String?) -> Unit,
     onNavigateToSettings: () -> Unit,
     onCloseArticle: () -> Unit = {},
-    viewModel: ArticleScreenViewModel = koinViewModel(),
+    viewModel: ArticleScreenViewModel = koinViewModel { parametersOf(routeFilter) },
     appPreferences: AppPreferences = koinInject(),
     selectedArticleID: String? = null,
 ) {
+    LaunchedEffect(viewModel, routeFilter) {
+        viewModel.showFilter(routeFilter)
+    }
+
     val currentFeed by viewModel.currentFeed.collectAsStateWithLifecycle(initialValue = null)
     val feeds by viewModel.topLevelFeeds.collectAsStateWithLifecycle(initialValue = emptyList())
     val readLaterFeed by viewModel.readLaterFeed.collectAsStateWithLifecycle(initialValue = null)
@@ -147,8 +154,15 @@ fun ArticleScreen(
     val context = LocalContext.current
 
     val articleActions = rememberArticleActions(viewModel)
-    val folderActions = rememberFolderActions(viewModel)
-    val feedActions = rememberFeedActions(viewModel)
+    val folderActions = rememberFolderActions(
+        viewModel = viewModel,
+        onRemoved = { onSelectFilter(ArticleFilter.default()) },
+        onRenamed = onFolderRenamed,
+    )
+    val feedActions = rememberFeedActions(
+        viewModel = viewModel,
+        onRemoved = { onSelectFilter(ArticleFilter.default()) },
+    )
     val savedSearchActions = rememberSavedSearchActions(viewModel)
     val labelsActions = rememberLabelsActions(viewModel, allSavedSearches)
     val connectivity = rememberLocalConnectivity()
@@ -172,6 +186,7 @@ fun ArticleScreen(
                     drawerState.open()
                 }
             },
+            onOpenNext = onSelectFilter,
             range = range,
         )
     }
@@ -288,7 +303,7 @@ fun ArticleScreen(
         )
 
         suspend fun openNextStatus(action: suspend () -> Unit) {
-            scope.launchIO { action() }
+            scope.launchUI { action() }
         }
 
         fun markAllRead(range: MarkRead) {
@@ -317,7 +332,7 @@ fun ArticleScreen(
                 ArticleListVerticalSwipe.NEXT_FEED -> {
                     coroutineScope.launchUI {
                         openNextStatus {
-                            viewModel.requestNextFeed()
+                            nextFilter?.let { onSelectFilter(it.toFilter(filter.status)) }
                         }
                     }
                 }
@@ -379,7 +394,9 @@ fun ArticleScreen(
 
         val onFeedAdded = { feedID: String ->
             coroutineScope.launch {
-                openNextList { viewModel.selectFeed(feedID) }
+                openNextList {
+                    viewModel.feedFilter(feedID)?.let(onSelectFilter)
+                }
 
                 showSnackbar(addFeedSuccessMessage)
             }
@@ -414,7 +431,9 @@ fun ArticleScreen(
 
         val selectFilter = {
             if (!filter.hasArticlesSelected()) {
-                openDrawerSelection { viewModel.selectArticleFilter() }
+                openDrawerSelection {
+                    onSelectFilter(ArticleFilter.Articles(articleStatus = filter.status))
+                }
             } else {
                 closeDrawer()
             }
@@ -424,13 +443,15 @@ fun ArticleScreen(
             if (status == filter.status) {
                 scrollToTop()
             } else {
-                viewModel.selectStatus(status)
+                onSelectFilter(filter.withStatus(status))
             }
         }
 
         val selectFeed = { feed: Feed, folderTitle: String? ->
             if (!filter.isFeedSelected(feed)) {
-                openDrawerSelection { viewModel.selectFeed(feed.id, folderTitle) }
+                openDrawerSelection {
+                    viewModel.feedFilter(feed.id, folderTitle)?.let(onSelectFilter)
+                }
             } else {
                 closeDrawer()
             }
@@ -438,7 +459,7 @@ fun ArticleScreen(
 
         val selectFolder = { folder: Folder ->
             if (!filter.isFolderSelected(folder)) {
-                openDrawerSelection { viewModel.selectFolder(folder.title) }
+                openDrawerSelection { onSelectFilter(viewModel.folderFilter(folder.title)) }
             } else {
                 closeDrawer()
             }
@@ -446,7 +467,9 @@ fun ArticleScreen(
 
         val selectSavedSearch = { savedSearch: SavedSearch ->
             if (!filter.isSavedSearchSelected(savedSearch)) {
-                openDrawerSelection { viewModel.selectSavedSearch(savedSearch.id) }
+                openDrawerSelection {
+                    viewModel.savedSearchFilter(savedSearch.id)?.let(onSelectFilter)
+                }
             } else {
                 closeDrawer()
             }
@@ -454,7 +477,7 @@ fun ArticleScreen(
 
         val selectToday = {
             if (!filter.hasTodaySelected()) {
-                openDrawerSelection { viewModel.selectToday() }
+                openDrawerSelection { onSelectFilter(ArticleFilter.Today(todayStatus = filter.status)) }
             } else {
                 closeDrawer()
             }
@@ -482,7 +505,7 @@ fun ArticleScreen(
                         readLaterFeed = readLaterFeed,
                         onSelectFolder = selectFolder,
                         onSelectFeed = selectFeed,
-                        onMarkAllRead = { viewModel.markAllRead(filter = it) },
+                        onMarkAllRead = { viewModel.markAllRead(onOpenNext = onSelectFilter, filter = it) },
                         onFeedAdded = { onFeedAdded(it) },
                         savedSearches = savedSearches,
                         onSelectSavedSearch = selectSavedSearch,
@@ -539,12 +562,7 @@ fun ArticleScreen(
                             ArticleListTopBar(
                                 onRequestJumpToTop = { scrollToTop() },
                                 onNavigateToDrawer = { openDrawer() },
-                                onRemoveFolder = { folderTitle, completion ->
-                                    viewModel.removeFolder(
-                                        folderTitle,
-                                        completion
-                                    )
-                                },
+                                onRemoveFolder = folderActions.removeFolder,
                                 scrollBehavior = scrollBehavior,
                                 search = search,
                                 filter = filter,
@@ -739,7 +757,7 @@ fun ArticleScreen(
             onRequestFilter = selectFilter,
             onRequestFolder = selectFolder,
             enabled = selectedArticleID == null && !search.isActive,
-            isDrawerOpen = drawerState.isOpen,
+            isDrawerOpen = drawerState.isOpen || drawerState.targetValue == DrawerValue.Open,
             toggleDrawer = {
                 toggleDrawer()
             },
@@ -767,26 +785,45 @@ fun rememberArticleActions(viewModel: ArticleScreenViewModel): ArticleActions {
 }
 
 @Composable
-fun rememberFolderActions(viewModel: ArticleScreenViewModel): FolderActions {
+fun rememberFolderActions(
+    viewModel: ArticleScreenViewModel,
+    onRemoved: () -> Unit,
+    onRenamed: (previousTitle: String, title: String) -> Unit,
+): FolderActions {
+    val currentOnRemoved by rememberUpdatedState(onRemoved)
+    val currentOnRenamed by rememberUpdatedState(onRenamed)
+
     return remember {
         FolderActions(
             updateExpanded = viewModel::expandFolder,
             removeFolder = { folderTitle, completion ->
-                viewModel.removeFolder(folderTitle, completion)
+                viewModel.removeFolder(folderTitle) { result ->
+                    result.onSuccess { currentOnRemoved() }
+                    completion(result)
+                }
             },
+            onRenamed = { previousTitle, title -> currentOnRenamed(previousTitle, title) },
         )
     }
 }
 
 @Composable
-fun rememberFeedActions(viewModel: ArticleScreenViewModel): FeedActions {
+fun rememberFeedActions(
+    viewModel: ArticleScreenViewModel,
+    onRemoved: () -> Unit,
+): FeedActions {
+    val currentOnRemoved by rememberUpdatedState(onRemoved)
+
     return remember {
         FeedActions(
             updateOpenInBrowser = { feedID, openInBrowser ->
                 viewModel.updateOpenInBrowser(feedID, openInBrowser)
             },
             removeFeed = { feedID, completion ->
-                viewModel.removeFeed(feedID, completion)
+                viewModel.removeFeed(feedID) { result ->
+                    result.onSuccess { currentOnRemoved() }
+                    completion(result)
+                }
             },
             toggleUnreadBadge = { feedID, show ->
                 viewModel.toggleFeedUnreadBadge(feedID, show)

@@ -17,13 +17,18 @@ sealed class Route : NavKey {
     data object Settings : Route()
 
     /**
-     * The article list. [filter] isn't read by the list entry itself — it's a one-way seed that
-     * [com.capyreader.app.MainActivity.applyListFilter] copies into
-     * [com.capyreader.app.preferences.AppPreferences.filter] at launch/deep-link time, which is
-     * the value the list and reader actually read reactively.
+     * The article list. [filter] is the source of truth for what the list shows and what the
+     * reader above it pages through. [com.capyreader.app.preferences.AppPreferences.filter] only
+     * remembers the last one, to reopen it at launch.
+     *
+     * [entryID] identifies the list on the back stack: it stays the same when the filter changes,
+     * which keeps the list's ViewModel.
      */
     @Serializable
-    data class ArticleList(val filter: ArticleFilter) : Route()
+    data class ArticleList(
+        val filter: ArticleFilter,
+        val entryID: String = "article_list",
+    ) : Route()
 
     /**
      * A single article opened in the reader. Resolved from [articleID] by the detail ViewModel.

@@ -69,6 +69,7 @@ import kotlin.time.Duration.Companion.minutes
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ArticleScreenViewModel(
+    initialFilter: ArticleFilter,
     private val account: Account,
     private val appPreferences: AppPreferences,
     private val application: Application,
@@ -88,7 +89,7 @@ class ArticleScreenViewModel(
     }
 
     private val listSession = MutableStateFlow(
-        ListSession(filter = appPreferences.filter.get(), since = OffsetDateTime.now())
+        ListSession(filter = initialFilter, since = OffsetDateTime.now())
     )
 
     private val _filter = MutableStateFlow(listSession.value.filter)
@@ -146,7 +147,7 @@ class ArticleScreenViewModel(
     private val accountSavedSearches = account.savedSearches.shareInViewModel()
 
     // The list pager is filter-only: it must stay in lockstep with the reader's neighbor query
-    // (which keys off the persisted filter), so search no longer participates here.
+    // (which keys off the route's filter), so search no longer participates here.
     private var articleListScope: CoroutineScope? = null
 
     private var articleListKey = listPagerKey(listSession.value, sortOrder(listSession.value.filter))
@@ -346,14 +347,6 @@ class ArticleScreenViewModel(
         }
 
         viewModelScope.launch {
-            appPreferences.filter.changes().collect { persisted ->
-                if (persisted != latestFilter) {
-                    applyFilter(persisted)
-                }
-            }
-        }
-
-        viewModelScope.launch {
             sidebarListener.collect {
                 _sidebarItem.value = it
             }
@@ -377,57 +370,44 @@ class ArticleScreenViewModel(
         }
     }
 
-    fun selectArticleFilter() {
-        updateFilter(ArticleFilter.Articles(articleStatus = currentStatus))
+    /** Follows the route, which owns the filter. */
+    fun showFilter(filter: ArticleFilter) {
+        if (filter != latestFilter) {
+            clearSearch()
+            applyFilter(filter)
+        }
     }
 
-    fun selectToday() {
-        updateFilter(ArticleFilter.Today(todayStatus = currentStatus))
-    }
-
-    fun selectStatus(status: ArticleStatus) {
-        updateFilter(latestFilter.withStatus(status))
-    }
-
-    fun selectFeed(feedID: String, folderTitle: String? = null) {
-        viewModelScope.launchIO {
-            val feed = account.findFeed(feedID) ?: return@launchIO
-            updateFilter(
-                ArticleFilter.Feeds(
-                    feedID = feed.id,
-                    folderTitle = folderTitle,
-                    feedStatus = currentStatus
-                )
+    /** The filter for a feed, or null when a sync has removed it. */
+    suspend fun feedFilter(feedID: String, folderTitle: String? = null): ArticleFilter? = withIOContext {
+        account.findFeed(feedID)?.let { feed ->
+            ArticleFilter.Feeds(
+                feedID = feed.id,
+                folderTitle = folderTitle,
+                feedStatus = currentStatus,
             )
         }
     }
 
-    fun selectSavedSearch(savedSearchID: String) {
-        viewModelScope.launchIO {
-            val savedSearch = account.findSavedSearch(savedSearchID) ?: return@launchIO
-            updateFilter(
-                ArticleFilter.SavedSearches(savedSearch.id, savedSearchStatus = currentStatus)
-            )
+    /** The filter for a saved search, or null when a sync has removed it. */
+    suspend fun savedSearchFilter(savedSearchID: String): ArticleFilter? = withIOContext {
+        account.findSavedSearch(savedSearchID)?.let { savedSearch ->
+            ArticleFilter.SavedSearches(savedSearch.id, savedSearchStatus = currentStatus)
         }
     }
 
-    fun selectFolder(title: String) {
-        viewModelScope.launchIO {
-            val folder = account.findFolder(title)
-
-            if (folder == null) {
-                selectArticleFilter()
-                return@launchIO
-            }
-
-            updateFilter(
-                ArticleFilter.Folders(folderTitle = folder.title, folderStatus = currentStatus)
-            )
+    /** The filter for a folder, or for all articles when a sync has removed it. */
+    suspend fun folderFilter(title: String): ArticleFilter = withIOContext {
+        if (account.findFolder(title) == null) {
+            ArticleFilter.Articles(articleStatus = currentStatus)
+        } else {
+            ArticleFilter.Folders(folderTitle = title, folderStatus = currentStatus)
         }
     }
 
     fun markAllRead(
         onArticlesCleared: () -> Unit = {},
+        onOpenNext: (filter: ArticleFilter) -> Unit = {},
         range: MarkRead = MarkRead.All,
         filter: ArticleFilter = latestFilter,
         query: String? = _searchQuery.value,
@@ -469,7 +449,7 @@ class ArticleScreenViewModel(
             if (afterReadAll.value == AfterReadAllBehavior.OPEN_DRAWER) {
                 onArticlesCleared()
             } else if (afterReadAll.value == AfterReadAllBehavior.OPEN_NEXT_FEED) {
-                openNextFeedOnAllRead(onArticlesCleared)
+                openNextFeedOnAllRead(onArticlesCleared, onOpenNext)
             }
         }
     }
@@ -501,15 +481,8 @@ class ArticleScreenViewModel(
         completion: (result: Result<Unit>) -> Unit,
     ) {
         viewModelScope.launchIO {
-            account.removeFeed(feedID = feedID).fold(
-                onSuccess = {
-                    resetToDefaultFilter()
-                    completion(Result.success(Unit))
-                },
-                onFailure = {
-                    completion(Result.failure(it))
-                }
-            )
+            val result = account.removeFeed(feedID = feedID)
+            withUIContext { completion(result) }
         }
     }
 
@@ -518,15 +491,8 @@ class ArticleScreenViewModel(
         completion: (result: Result<Unit>) -> Unit
     ) {
         viewModelScope.launchIO {
-            account.removeFolder(folderTitle).fold(
-                onSuccess = {
-                    resetToDefaultFilter()
-                    completion(Result.success(Unit))
-                },
-                onFailure = {
-                    completion(Result.failure(it))
-                }
-            )
+            val result = account.removeFolder(folderTitle)
+            withUIContext { completion(result) }
         }
     }
 
@@ -703,15 +669,6 @@ class ArticleScreenViewModel(
         markUnread(articleID)
     }
 
-    fun requestNextFeed() {
-        _sidebarItem.value?.next?.let(::selectSidebarItem)
-    }
-
-    private fun selectSidebarItem(item: SidebarItem) {
-        val filter = item.toFilter(currentStatus)
-        updateFilter(filter)
-    }
-
     private suspend fun sendStatusBacklog() {
         if (account.pendingStatusCount() > STATUS_BACKLOG_LIMIT) {
             SendArticleStatusWorker.enqueue(application)
@@ -735,16 +692,6 @@ class ArticleScreenViewModel(
 
     private suspend fun markUnread(articleID: String) {
         account.markUnread(articleID)
-    }
-
-    private fun resetToDefaultFilter() {
-        updateFilter(ArticleFilter.default())
-    }
-
-    private fun updateFilter(filter: ArticleFilter) {
-        applyFilter(filter)
-
-        appPreferences.filter.set(filter)
     }
 
     private fun applyFilter(filter: ArticleFilter) {
@@ -799,6 +746,7 @@ class ArticleScreenViewModel(
 
     private suspend fun openNextFeedOnAllRead(
         onArticlesCleared: () -> Unit,
+        onOpenNext: (filter: ArticleFilter) -> Unit,
     ) {
         val current = _sidebarItem.value
         val next = sidebar.first()
@@ -809,10 +757,10 @@ class ArticleScreenViewModel(
         }
 
         if (nextItem != null) {
-            selectSidebarItem(nextItem)
+            withUIContext { onOpenNext(nextItem.toFilter(currentStatus)) }
         } else {
             if (latestFilter.status == UNREAD) {
-                selectArticleFilter()
+                withUIContext { onOpenNext(ArticleFilter.Articles(articleStatus = UNREAD)) }
             }
             onArticlesCleared()
         }

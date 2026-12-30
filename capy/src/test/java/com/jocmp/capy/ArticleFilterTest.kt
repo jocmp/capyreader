@@ -18,4 +18,14 @@ class ArticleFilterTest {
         assertNotEquals(filter.status, nextFilter.status)
         assertEquals(expected = ArticleStatus.UNREAD, actual = nextFilter.status)
     }
+
+    @Test
+    fun withRenamedFolder_ignoresOtherFolders() {
+        val filter = ArticleFilter.Folders(folderTitle = "News", folderStatus = ArticleStatus.ALL)
+
+        assertEquals(
+            expected = filter,
+            actual = filter.withRenamedFolder(previousTitle = "Tech", title = "Technology")
+        )
+    }
 }

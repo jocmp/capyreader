@@ -11,6 +11,7 @@ import androidx.compose.ui.res.stringResource
 import com.capyreader.app.R
 import com.capyreader.app.ui.articles.EditFolderDialog
 import com.capyreader.app.ui.articles.RemoveFolderDialog
+import com.capyreader.app.ui.articles.feeds.LocalFolderActions
 import com.capyreader.app.ui.components.localSnackbarDisplay
 import com.jocmp.capy.accounts.Source
 
@@ -27,6 +28,7 @@ fun FolderActionMenu(
     val editSuccessMessage = stringResource(R.string.folder_action_edit_success)
     val editErrorMessage = stringResource(R.string.folder_action_edit_error)
     val deleteErrorMessage = stringResource(R.string.delete_folder_error)
+    val folderActions = LocalFolderActions.current
     val showSnackbar = localSnackbarDisplay()
 
     val (isRemoveDialogOpen, setRemoveDialogOpen) = remember { mutableStateOf(false) }
@@ -97,7 +99,8 @@ fun FolderActionMenu(
         }
     ) { result ->
         result.fold(
-            onSuccess = {
+            onSuccess = { folder ->
+                folderActions.onRenamed(folderTitle, folder.title)
                 showSnackbar(editSuccessMessage)
             },
             onFailure = {
