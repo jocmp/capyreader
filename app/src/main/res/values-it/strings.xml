@@ -92,7 +92,6 @@
     <string name="refresh_every_day">Ogni giorno</string>
     <string name="filter_action_menu_search_articles">Cerca gli articoli</string>
     <string name="feed_list_top_bar_close_search">Interrompi la ricerca</string>
-    <string name="settings_option_auto_delete_articles_subtitle">Elimina gli articoli letti e non contrassegnati più vecchi di 3 mesi</string>
     <string name="add_feed_name_title">Nome</string>
     <string name="feed_action_unsubscribe">Annulla l\'iscrizione</string>
     <string name="add_feed_submit">Aggiungi</string>
@@ -126,7 +125,6 @@
     <string name="settings_section_refresh">Aggiornamento</string>
     <string name="empty_onboarding_title">Nessun feed ancora</string>
     <string name="font_option_atkinson_hyperlegible">Atkinson Hyperlegible</string>
-    <string name="settings_option_auto_delete_articles_title">Eliminazione automatica degli articoli</string>
     <string name="feed_form_copy_feed_url_to_clipboard">Copia l\'URL del feed negli appunti</string>
     <string name="feed_form_feed_url_title">URL del feed</string>
     <string name="settings_remove_account_title_local">Elimina l\'account</string>
@@ -143,12 +141,6 @@
     <string name="settings_account_title">Account</string>
     <string name="settings_about_title">Info</string>
     <string name="settings_list_top_bar_title">Impostazioni</string>
-    <string name="settings_auto_delete_articles_title">Conserva gli articoli letti</string>
-    <string name="settings_auto_delete_option_keep_forever">Per sempre</string>
-    <string name="settings_auto_delete_option_keep_for_one_week">1 settimana</string>
-    <string name="settings_auto_delete_option_keep_for_two_week">2 settimane</string>
-    <string name="settings_auto_delete_option_keep_for_one_month">1 mese</string>
-    <string name="settings_auto_delete_option_keep_for_three_month">3 mesi</string>
     <string name="opml_exporter_success">Esportazione completata</string>
     <string name="opml_exporter_failure">Esportazione fallita</string>
     <string name="settings_reader_title">Lettore</string>

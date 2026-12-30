@@ -118,8 +118,6 @@
     <string name="image_error_text">خطأ في تحميل الصورة</string>
     <string name="article_byline">%1$s في %2$s بواسطة %3$s</string>
     <string name="article_byline_date_only">%1$s في %2$s</string>
-    <string name="settings_option_auto_delete_articles_subtitle">حذف المقالات المقروءة وغير المميزة بنجمة والتي مضى عليها أكثر من 3 أشهر</string>
-    <string name="settings_option_auto_delete_articles_title">الحذف التلقائي للمقالات</string>
     <string name="refresh_every_day">كل يوم</string>
     <string name="feed_form_feed_url_title">رابط الموجز</string>
     <string name="feed_form_copy_feed_url_to_clipboard">إنسخ رابط الموجز للحافظة</string>
@@ -135,15 +133,9 @@
     <string name="auth_fields_log_in_button">تسجيل الدخول</string>
     <string name="update_auth_success_message">تم تسجيل الدخول بنجاح</string>
     <string name="settings_panel_general_title">عام</string>
-    <string name="settings_auto_delete_articles_title">إحتفظ بالمقالات المقروءة</string>
     <string name="settings_account_title">الحساب</string>
     <string name="settings_about_title">حول</string>
     <string name="settings_list_top_bar_title">الإعدادات</string>
-    <string name="settings_auto_delete_option_keep_forever">للأبد</string>
-    <string name="settings_auto_delete_option_keep_for_one_week">أسبوع</string>
-    <string name="settings_auto_delete_option_keep_for_two_week">أسبوعين</string>
-    <string name="settings_auto_delete_option_keep_for_one_month">شهر</string>
-    <string name="settings_auto_delete_option_keep_for_three_month">3 شهور</string>
     <string name="settings_section_advanced">متقدم</string>
     <string name="settings_section_experimental">تجريبي</string>
     <string name="settings_option_enable_audio_player">مشغل الصوت</string>

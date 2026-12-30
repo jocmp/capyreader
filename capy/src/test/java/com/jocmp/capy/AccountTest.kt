@@ -1,6 +1,5 @@
 package com.jocmp.capy
 
-import com.jocmp.capy.accounts.AutoDelete
 import com.jocmp.capy.articles.SortOrder
 import com.jocmp.capy.common.TimeHelpers.nowUTC
 import com.jocmp.capy.fixtures.AccountFixture
@@ -109,14 +108,19 @@ class AccountTest {
     }
 
     @Test
-    fun refresh_autoDeleteDisabled() = runTest {
-        val oldArticle = ArticleFixture(database = account.database).create(
-            publishedAt = nowUTC().minusMonths(4).toEpochSecond()
-        )
-        account.preferences.autoDelete.set(AutoDelete.DISABLED)
+    fun refresh_keepsReadArticlesFor90Days() = runTest {
+        val articles = ArticleFixture(account.database)
+        val recent = articles.create(publishedAt = nowUTC().minusDays(89).toEpochSecond())
+        val old = articles.create(publishedAt = nowUTC().minusDays(91).toEpochSecond())
+        val oldUnread = articles.create(publishedAt = nowUTC().minusDays(91).toEpochSecond(), read = false)
+        val oldStarred = articles.create(publishedAt = nowUTC().minusDays(91).toEpochSecond(), starred = true)
 
-        assertEquals(account.refresh(), Result.success(Unit))
-        assertNotNull(account.database.reload(oldArticle))
+        account.refresh()
+
+        assertNotNull(account.findArticle(recent.id))
+        assertNull(account.findArticle(old.id))
+        assertNotNull(account.findArticle(oldUnread.id))
+        assertNotNull(account.findArticle(oldStarred.id))
     }
 
     @Test

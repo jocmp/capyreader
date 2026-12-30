@@ -104,7 +104,6 @@
     <string name="article_title_font_scale_label">Taille de la police</string>
     <string name="image_error_text">Erreur au chargement de l\'image</string>
     <string name="article_byline_date_only">%1$s à %2$s</string>
-    <string name="settings_option_auto_delete_articles_title">Suppression automatique des articles</string>
     <string name="feed_form_copy_feed_url_to_clipboard">Copier l’URL du flux dans le presse-papier</string>
     <string name="filter_action_menu_search_articles">Rechercher des articles</string>
     <string name="settings_panel_general_title">Général</string>
@@ -112,9 +111,6 @@
     <string name="settings_panel_gestures_title">Gestes</string>
     <string name="settings_account_title">Compte</string>
     <string name="settings_list_top_bar_title">Paramètres</string>
-    <string name="settings_auto_delete_articles_title">Conserver les articles lus</string>
-    <string name="settings_auto_delete_option_keep_forever">Pour toujours</string>
-    <string name="settings_auto_delete_option_keep_for_one_week">1 semaine</string>
     <string name="settings_section_advanced">Avancés</string>
     <string name="settings_section_experimental">Expérimental</string>
     <string name="settings_option_enable_audio_player">Lecteur audio</string>
@@ -159,12 +155,8 @@
     <string name="article_font_menu_label">Police</string>
     <string name="refresh_every_day">Chaque jour</string>
     <string name="article_byline">%1$s à %2$s de %3$s</string>
-    <string name="settings_option_auto_delete_articles_subtitle">Supprimer les articles lus et non favoris de plus de 3 mois</string>
     <string name="feed_list_top_bar_close_search">Annuler la recherche</string>
-    <string name="settings_auto_delete_option_keep_for_one_month">1 mois</string>
     <string name="settings_about_title">À propos</string>
-    <string name="settings_auto_delete_option_keep_for_two_week">2 semaines</string>
-    <string name="settings_auto_delete_option_keep_for_three_month">3 mois</string>
     <string name="settings_gestures_list_row_swipe_start">Glisser vers la droite</string>
     <string name="settings_gestures_list_row_swipe_end">Glisser vers la gauche</string>
     <string name="article_vertical_swipe_disabled">Désactivé</string>

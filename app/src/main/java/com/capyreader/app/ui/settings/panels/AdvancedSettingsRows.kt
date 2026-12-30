@@ -18,14 +18,6 @@ import com.capyreader.app.ui.settings.CrashReportingCheckbox
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun AutoDeleteRow(viewModel: GeneralSettingsViewModel = koinViewModel()) {
-    AutoDeleteMenu(
-        updateAutoDelete = viewModel::updateAutoDelete,
-        autoDelete = viewModel.autoDelete,
-    )
-}
-
-@Composable
 fun ClearArticlesRow(viewModel: GeneralSettingsViewModel = koinViewModel()) {
     val (isDialogOpen, setDialogOpen) = remember { mutableStateOf(false) }
 

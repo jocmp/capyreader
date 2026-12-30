@@ -54,11 +54,12 @@ AND (:query IS NULL OR articles.title LIKE '%' || :query || '%' OR articles.summ
 ORDER BY articles.published_at ASC, articles.id ASC
 LIMIT :limit OFFSET :offset;
 
+-- CROSS JOIN keeps SQLite from starting at articles, which reads every stored article's row.
 countAll:
 SELECT COUNT(*)
-FROM articles
+FROM article_statuses
+CROSS JOIN articles ON articles.id = article_statuses.article_id
 JOIN feeds ON articles.feed_id = feeds.id
-JOIN article_statuses ON articles.id = article_statuses.article_id
 WHERE ((article_statuses.read = :read AND article_statuses.last_read_at IS NULL OR article_statuses.last_read_at >= :lastReadAt) OR :read IS NULL)
 AND (feeds.priority IS NULL OR feeds.priority IN ('main', 'important'))
 AND ((article_statuses.starred = :starred AND article_statuses.last_unstarred_at IS NULL OR article_statuses.last_unstarred_at >= :lastUnstarredAt) OR :starred IS NULL)

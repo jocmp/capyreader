@@ -156,8 +156,6 @@
     <string name="image_error_text">Fout bij laden afbeelding</string>
     <string name="article_byline">%1$s om %2$s door %3$s</string>
     <string name="article_byline_date_only">%1$s om %2$s</string>
-    <string name="settings_option_auto_delete_articles_subtitle">Gelezen, niet-gefavoriseerde artikelen ouder dan 3 maanden verwijderen</string>
-    <string name="settings_option_auto_delete_articles_title">Artikelen automatisch verwijderen</string>
     <string name="refresh_every_day">Elke dag</string>
     <string name="feed_form_feed_url_title">Feed URL</string>
     <string name="feed_form_copy_feed_url_to_clipboard">Feed URL naar klembord kopiëren</string>
@@ -170,12 +168,6 @@
     <string name="settings_account_title">Account</string>
     <string name="settings_about_title">Over</string>
     <string name="settings_list_top_bar_title">Instellingen</string>
-    <string name="settings_auto_delete_articles_title">Gelezen artikelen bewaren</string>
-    <string name="settings_auto_delete_option_keep_forever">Voor altijd</string>
-    <string name="settings_auto_delete_option_keep_for_one_week">1 week</string>
-    <string name="settings_auto_delete_option_keep_for_two_week">2 weken</string>
-    <string name="settings_auto_delete_option_keep_for_one_month">1 maand</string>
-    <string name="settings_auto_delete_option_keep_for_three_month">3 maanden</string>
     <string name="settings_section_advanced">Geavanceerd</string>
     <string name="settings_section_experimental">Experimenteel</string>
     <string name="settings_option_enable_audio_player">Audiospeler</string>

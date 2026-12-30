@@ -126,7 +126,6 @@
     <string name="article_font_menu_label">Font</string>
     <string name="refresh_every_day">Zilnic</string>
     <string name="settings_list_top_bar_title">Setări</string>
-    <string name="settings_auto_delete_option_keep_for_three_month">3 luni</string>
     <string name="settings_clear_all_articles_button">Șterge toate articolele</string>
     <string name="opml_exporter_success">Export finalizat</string>
     <string name="settings_gestures_reader_swipe_down">Glisează în jos</string>
@@ -173,8 +172,6 @@
     <string name="image_error_text">Eroare la încărcarea imaginii</string>
     <string name="article_byline">%1$s la %2$s de la %3$s</string>
     <string name="article_byline_date_only">%1$s la %2$s</string>
-    <string name="settings_option_auto_delete_articles_subtitle">Șterge articolele citite, scoate de la salvate articolele mai vechi de 3 luni</string>
-    <string name="settings_option_auto_delete_articles_title">Șterge automat articole</string>
     <string name="feed_form_feed_url_title">URL flux</string>
     <string name="feed_form_copy_feed_url_to_clipboard">Copiază URL-ul fluxului în clipboard</string>
     <string name="filter_action_menu_search_articles">Caută articole</string>
@@ -183,10 +180,6 @@
     <string name="settings_panel_gestures_title">Gesturi</string>
     <string name="settings_account_title">Cont</string>
     <string name="settings_about_title">Despre</string>
-    <string name="settings_auto_delete_articles_title">Păstrează articolele citite</string>
-    <string name="settings_auto_delete_option_keep_forever">Permanent</string>
-    <string name="settings_auto_delete_option_keep_for_one_week">O săptămână</string>
-    <string name="settings_auto_delete_option_keep_for_one_month">O lună</string>
     <string name="settings_section_advanced">Avansat</string>
     <string name="settings_clear_all_articles_confirm">Confirmă</string>
     <string name="settings_support_button">Suport</string>
@@ -211,7 +204,6 @@
     <string name="settings_section_browser">Browser</string>
     <string name="reader_image_visibility_always_hide">Blochează imaginile</string>
     <string name="settings_option_full_content_subtitle">Memorează alegerea de a încărca tot conținutul articolului</string>
-    <string name="settings_auto_delete_option_keep_for_two_week">2 săptămâni</string>
     <string name="settings_donate_button">Donează</string>
     <string name="article_list_row_swipe_disabled">Dezactivat</string>
     <string name="image_preview_menu_option_small">Mică</string>

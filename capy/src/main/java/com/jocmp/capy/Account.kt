@@ -4,7 +4,6 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToOne
 import com.jocmp.capy.ArticleStatus.UNREAD
 import com.jocmp.capy.accounts.AddFeedResult
-import com.jocmp.capy.accounts.AutoDelete
 import com.jocmp.capy.accounts.FaviconFinder
 import com.jocmp.capy.accounts.FaviconPolicy
 import com.jocmp.capy.accounts.LocalOkHttpClient
@@ -16,6 +15,7 @@ import com.jocmp.capy.accounts.forAccount
 import com.jocmp.capy.accounts.local.LocalAccountDelegate
 import com.jocmp.capy.accounts.miniflux.MinifluxAccountDelegate
 import com.jocmp.capy.accounts.reader.buildReaderDelegate
+import com.jocmp.capy.accounts.retentionCutoff
 import com.jocmp.capy.articles.ArticleContent
 import com.jocmp.capy.articles.MercuryParser
 import com.jocmp.capy.articles.SortOrder
@@ -224,19 +224,17 @@ data class Account(
         return try {
             sendArticleStatus()
 
-            val cutoffDate = preferences.autoDelete.get().cutoffDate()
+            val cutoffDate = retentionCutoff()
 
             val result = holdingSends { delegate.refresh(filter, cutoffDate = cutoffDate) }
 
-            if (cutoffDate != null) {
-                if (source == Source.LOCAL) {
-                    articleRecords.deleteOldArticles(before = cutoffDate)
-                } else {
-                    articleRecords.deleteArticlesArrivedBefore(cutoffDate)
-                }
-
-                articleRecords.deleteOrphanedStatuses(before = cutoffDate)
+            if (source == Source.LOCAL) {
+                articleRecords.deleteOldArticles(before = cutoffDate)
+            } else {
+                articleRecords.deleteArticlesArrivedBefore(cutoffDate)
             }
+
+            articleRecords.deleteOrphanedStatuses(before = cutoffDate)
 
             result
         } catch (e: Throwable) {
@@ -615,15 +613,3 @@ private fun <T> missingFolderError() = Result.failure<T>(Throwable("Folder not f
 
 private fun Feedbin.Companion.forAccount(path: URI, preferences: AccountPreferences) =
     create(client = FeedbinOkHttpClient.forAccount(path, preferences))
-
-private fun AutoDelete.cutoffDate(): ZonedDateTime? {
-    val now = nowUTC()
-
-    return when (this) {
-        AutoDelete.DISABLED -> null
-        AutoDelete.WEEKLY -> now.minusWeeks(1)
-        AutoDelete.EVERY_TWO_WEEKS -> now.minusWeeks(2)
-        AutoDelete.EVERY_MONTH -> now.minusMonths(1)
-        AutoDelete.EVERY_THREE_MONTHS -> now.minusMonths(3)
-    }
-}

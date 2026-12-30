@@ -80,8 +80,6 @@
     <string name="image_error_text">加载图片错误</string>
     <string name="article_byline">%1$s %2$s %3$s</string>
     <string name="article_byline_date_only">%1$s %2$s</string>
-    <string name="settings_option_auto_delete_articles_subtitle">删除超过 3 个月的已读、未加星标的文章</string>
-    <string name="settings_option_auto_delete_articles_title">自动删除文章</string>
     <string name="settings_article_list_feed_name">订阅源名称</string>
     <string name="settings_article_list_feed_icons">订阅源图标</string>
     <string name="refresh_every_day">每天</string>
@@ -137,12 +135,6 @@
     <string name="settings_account_title">账号</string>
     <string name="settings_about_title">关于</string>
     <string name="settings_list_top_bar_title">设置</string>
-    <string name="settings_auto_delete_articles_title">保留已读文章</string>
-    <string name="settings_auto_delete_option_keep_forever">永久</string>
-    <string name="settings_auto_delete_option_keep_for_one_week">1 周</string>
-    <string name="settings_auto_delete_option_keep_for_two_week">2 周</string>
-    <string name="settings_auto_delete_option_keep_for_one_month">1 个月</string>
-    <string name="settings_auto_delete_option_keep_for_three_month">3 个月</string>
     <string name="settings_section_advanced">高级</string>
     <string name="settings_section_experimental">实验性</string>
     <string name="settings_option_enable_audio_player">音频播放器</string>
