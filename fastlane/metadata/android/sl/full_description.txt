@@ -1,0 +1,13 @@
+Tako kot njegov nosilec imena je tudi Capy Reader majhen bralnik RSS, ki stavi na dostopnost in preprostost.
+
+Nekatere funkcije vključujejo:
+
+• Sinhronizacija prek Feedbina, FreshRSS-a ali neposredno z vašo napravo
+• Sledenje prebranih in označenih člankov
+• Iskanje člankov
+• Widget z naslovi
+• Obvestila
+• Način prikaza celotne vsebine
+• Temni način
+• Podpora za velike zaslone
+• Uvoz in izvoz shranjenih virov
