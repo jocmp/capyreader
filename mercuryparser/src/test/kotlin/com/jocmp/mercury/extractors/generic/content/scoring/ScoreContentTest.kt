@@ -3,6 +3,7 @@ package com.jocmp.mercury.extractors.generic.content.scoring
 import com.jocmp.mercury.dsl.Doc
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class ScoreContentTest {
     @Test
@@ -34,5 +35,22 @@ class ScoreContentTest {
         scoreContent(doc)
 
         assertEquals(65.0, getScore(doc("div").first()))
+    }
+
+    @Test
+    fun `only boosts the direct parent of hNews content`() {
+        val doc =
+            Doc.load(
+                """
+            <div class="hentry">
+              <div class="wrap">
+                <div class="entry-content">Lorem ipsum</div>
+              </div>
+            </div>
+            """,
+            )
+        scoreContent(doc)
+
+        assertNull(getScore(doc(".hentry")))
     }
 }

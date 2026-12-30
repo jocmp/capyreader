@@ -61,9 +61,9 @@ fun scoreContent(
     // boost, if they exist
     HNEWS_CONTENT_SELECTORS.forEach { (parentSelector, childSelector) ->
         doc("$parentSelector $childSelector").each { _, node ->
-            val parents = node.parents().filter { it.`is`(parentSelector) }
-            if (parents.isNotEmpty()) {
-                addScore(doc.wrap(parents.first()), doc, 80.0)
+            val parent = node.parent()
+            if (parent != null && parent.`is`(parentSelector)) {
+                addScore(doc.wrap(parent), doc, 80.0)
             }
         }
     }
