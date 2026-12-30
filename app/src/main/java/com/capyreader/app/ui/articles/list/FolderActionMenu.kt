@@ -96,16 +96,11 @@ fun FolderActionMenu(
         isOpen = isEditDialogOpen,
         onDismiss = {
             setEditDialogOpen(false)
-        }
-    ) { result ->
-        result.fold(
-            onSuccess = { folder ->
-                folderActions.onRenamed(folderTitle, folder.title)
-                showSnackbar(editSuccessMessage)
-            },
-            onFailure = {
-                showSnackbar(editErrorMessage)
+        },
+        onSubmit = { form ->
+            folderActions.renameFolder(form) { result ->
+                showSnackbar(if (result.isSuccess) editSuccessMessage else editErrorMessage)
             }
-        )
-    }
+        },
+    )
 }

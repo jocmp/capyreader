@@ -116,7 +116,6 @@ import org.koin.core.parameter.parametersOf
 fun ArticleScreen(
     routeFilter: ArticleFilter,
     onSelectFilter: (filter: ArticleFilter) -> Unit,
-    onFolderRenamed: (previousTitle: String, title: String) -> Unit,
     onSelectArticle: (articleID: String, searchQuery: String?) -> Unit,
     onNavigateToSettings: () -> Unit,
     onCloseArticle: () -> Unit = {},
@@ -154,15 +153,8 @@ fun ArticleScreen(
     val context = LocalContext.current
 
     val articleActions = rememberArticleActions(viewModel)
-    val folderActions = rememberFolderActions(
-        viewModel = viewModel,
-        onRemoved = { onSelectFilter(ArticleFilter.default()) },
-        onRenamed = onFolderRenamed,
-    )
-    val feedActions = rememberFeedActions(
-        viewModel = viewModel,
-        onRemoved = { onSelectFilter(ArticleFilter.default()) },
-    )
+    val folderActions = rememberFolderActions(viewModel)
+    val feedActions = rememberFeedActions(viewModel)
     val savedSearchActions = rememberSavedSearchActions(viewModel)
     val labelsActions = rememberLabelsActions(viewModel, allSavedSearches)
     val connectivity = rememberLocalConnectivity()
@@ -785,45 +777,25 @@ fun rememberArticleActions(viewModel: ArticleScreenViewModel): ArticleActions {
 }
 
 @Composable
-fun rememberFolderActions(
-    viewModel: ArticleScreenViewModel,
-    onRemoved: () -> Unit,
-    onRenamed: (previousTitle: String, title: String) -> Unit,
-): FolderActions {
-    val currentOnRemoved by rememberUpdatedState(onRemoved)
-    val currentOnRenamed by rememberUpdatedState(onRenamed)
-
+fun rememberFolderActions(viewModel: ArticleScreenViewModel): FolderActions {
     return remember {
         FolderActions(
             updateExpanded = viewModel::expandFolder,
-            removeFolder = { folderTitle, completion ->
-                viewModel.removeFolder(folderTitle) { result ->
-                    result.onSuccess { currentOnRemoved() }
-                    completion(result)
-                }
-            },
-            onRenamed = { previousTitle, title -> currentOnRenamed(previousTitle, title) },
+            removeFolder = viewModel::removeFolder,
+            renameFolder = viewModel::renameFolder,
         )
     }
 }
 
 @Composable
-fun rememberFeedActions(
-    viewModel: ArticleScreenViewModel,
-    onRemoved: () -> Unit,
-): FeedActions {
-    val currentOnRemoved by rememberUpdatedState(onRemoved)
-
+fun rememberFeedActions(viewModel: ArticleScreenViewModel): FeedActions {
     return remember {
         FeedActions(
             updateOpenInBrowser = { feedID, openInBrowser ->
                 viewModel.updateOpenInBrowser(feedID, openInBrowser)
             },
             removeFeed = { feedID, completion ->
-                viewModel.removeFeed(feedID) { result ->
-                    result.onSuccess { currentOnRemoved() }
-                    completion(result)
-                }
+                viewModel.removeFeed(feedID, completion)
             },
             toggleUnreadBadge = { feedID, show ->
                 viewModel.toggleFeedUnreadBadge(feedID, show)

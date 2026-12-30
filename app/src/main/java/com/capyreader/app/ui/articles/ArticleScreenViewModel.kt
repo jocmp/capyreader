@@ -30,6 +30,7 @@ import com.jocmp.capy.articles.SortOrder
 import com.jocmp.capy.ArticleStatus
 import com.jocmp.capy.ArticleStatus.UNREAD
 import com.jocmp.capy.Feed
+import com.jocmp.capy.EditFolderFormEntry
 import com.jocmp.capy.Folder
 import com.jocmp.capy.MarkRead
 import com.jocmp.capy.SavedSearch
@@ -60,6 +61,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
@@ -75,6 +77,7 @@ class ArticleScreenViewModel(
     private val application: Application,
     private val notificationHelper: NotificationHelper,
     private val articleCutoff: ArticleSessionCutoff,
+    private val listFollower: ListFollower,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val computeDispatcher: CoroutineDispatcher = Dispatchers.Default,
     private val syncFlushInterval: Duration? = SYNC_FLUSH_INTERVAL,
@@ -482,6 +485,16 @@ class ArticleScreenViewModel(
     ) {
         viewModelScope.launchIO {
             val result = account.removeFeed(feedID = feedID)
+            withUIContext { completion(result) }
+        }
+    }
+
+    fun renameFolder(
+        form: EditFolderFormEntry,
+        completion: (result: Result<Folder>) -> Unit,
+    ) {
+        viewModelScope.launchIO {
+            val result = listFollower.renameFolder(form)
             withUIContext { completion(result) }
         }
     }

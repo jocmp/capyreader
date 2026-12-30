@@ -42,23 +42,6 @@ class NavigatorTest {
     }
 
     @Test
-    fun `renameFolder updates every list in the folder`() {
-        val folder = ArticleFilter.Folders("Tech", folderStatus = ArticleStatus.ALL)
-        val navigator = buildNavigator(Route.ArticleList(folder), Route.ArticleList(feed), detail)
-
-        navigator.renameFolder(previousTitle = "Tech", title = "Technology")
-
-        assertEquals(
-            listOf(
-                Route.ArticleList(folder.copy(folderTitle = "Technology")),
-                Route.ArticleList(feed.copy(folderTitle = "Technology")),
-                detail,
-            ),
-            navigator.backStack.toList(),
-        )
-    }
-
-    @Test
     fun `openDeepLink replaces the stack and keeps the open list's entry`() {
         val navigator = buildNavigator(Route.ArticleList(unread, entryID = "list"), Route.Settings)
 

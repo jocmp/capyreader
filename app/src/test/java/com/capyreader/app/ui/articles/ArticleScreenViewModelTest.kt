@@ -452,6 +452,7 @@ class ArticleScreenViewModelTest {
             computeDispatcher = testDispatcher,
             syncFlushInterval = syncFlushInterval,
             articleCutoff = articleCutoff,
+            listFollower = ListFollower(account),
         )
     }
 }

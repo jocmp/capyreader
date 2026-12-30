@@ -66,17 +66,6 @@ class Navigator(val backStack: NavBackStack<NavKey>) {
         backStack.removeAll { it is Route.ArticleDetail }
     }
 
-    /** Folders are identified by title, so lists opened on one have to follow a rename. */
-    fun renameFolder(previousTitle: String, title: String) {
-        backStack.replaceAll { key ->
-            if (key is Route.ArticleList) {
-                key.copy(filter = key.filter.withRenamedFolder(previousTitle = previousTitle, title = title))
-            } else {
-                key
-            }
-        }
-    }
-
     /** Replaces the stack with a deep link's. An open list keeps its entry, and so its ViewModel. */
     fun openDeepLink(target: List<NavKey>) {
         val entryID = topList?.entryID

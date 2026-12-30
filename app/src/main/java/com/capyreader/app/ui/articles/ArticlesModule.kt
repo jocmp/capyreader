@@ -11,6 +11,7 @@ import org.koin.dsl.module
 
 internal val articlesModule = module {
     single { ArticleSessionCutoff() }
+    single { ListFollower(account = get()) }
     factory {
         AddFeedViewModel(
             account = get(),
@@ -39,6 +40,7 @@ internal val articlesModule = module {
             notificationHelper = get(),
             application = get(),
             articleCutoff = get(),
+            listFollower = get(),
         )
     }
     viewModel {
@@ -57,11 +59,6 @@ internal val articlesModule = module {
     }
     viewModel {
         EditFeedViewModel(
-            account = get(),
-        )
-    }
-    viewModel {
-        EditFolderViewModel(
             account = get(),
         )
     }
