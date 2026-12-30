@@ -28,11 +28,13 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.capyreader.app.R
 import com.capyreader.app.common.FeedGroup
 import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.ui.LocalBadgeStyle
 import com.capyreader.app.ui.LocalOpenRail
+import com.capyreader.app.ui.Route
 import com.capyreader.app.ui.articles.RefreshMessagesHost
 import com.capyreader.app.ui.articles.SavedSearchRow
 import com.capyreader.app.ui.articles.ArticleListEmptyView
@@ -84,11 +86,14 @@ fun FeedsScreen(
     CompositionLocalProvider(
         LocalBadgeStyle provides badgeStyle,
         LocalFeedActions provides feedActions,
+        LocalFeedDialogs provides viewModel<FeedDialogs>(),
         LocalFolderActions provides folderActions,
         LocalSavedSearchActions provides savedSearchActions,
         LocalSnackbarHost provides snackbarHostState,
     ) {
         RefreshMessagesHost(viewModel.refreshMessages)
+
+        FeedDialogHost(page = Route.Feeds)
 
         Scaffold(
             contentWindowInsets = ScaffoldDefaults.contentWindowInsets.listPaneInsets(),

@@ -1,20 +1,26 @@
 package com.capyreader.app.ui.articles
 
+import android.content.Intent
 import android.net.Uri
 import android.os.SystemClock
+import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
+import com.capyreader.app.MainActivity
 import com.capyreader.app.R
 import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.testing.OfflineAccountRule
 import com.capyreader.app.testing.OfflineArticle
 import com.capyreader.app.testing.launchLink
+import com.capyreader.app.ui.DeepLink
 import com.jocmp.capy.Account
 import com.jocmp.capy.ArticleStatus
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -64,17 +70,100 @@ class FeedsPageTest {
     @Test
     fun renamingAFolderConfirmsIt() = launchFeeds {
         openMenuItem("Tech", R.string.folder_action_edit)
-        device.wait(Until.findObject(By.clazz("android.widget.EditText")), TIMEOUT_MILLIS).text = "News"
+        type("News")
         device.findObjects(By.text(string(R.string.edit_feed_submit))).last().click()
 
         assertTrue(waitForText(string(R.string.folder_action_edit_success)))
         assertTrue(waitForText("News"))
     }
 
-    private fun launchFeeds(block: () -> Unit) {
-        launchLink(Uri.parse("capy://feeds")).use {
+    @Test
+    fun editingAFeedSurvivesItBeingFinished() = launchFeeds {
+        openMenuItem("Bravo", R.string.feed_action_edit)
+        type("Bravo blog")
+
+        runBlocking { account.markRead("Bravo-1") }
+        assertTrue(device.wait(Until.gone(By.text("Bravo")), TIMEOUT_MILLIS))
+        SystemClock.sleep(SETTLE_MILLIS)
+
+        assertTrue(device.hasObject(By.text("Bravo blog")))
+    }
+
+    @Test
+    fun renamingAFolderSurvivesItBeingFinished() = launchFeeds {
+        openMenuItem("Tech", R.string.folder_action_edit)
+        type("News")
+
+        runBlocking { listOf("Alpha-1", "Bravo-1", "Charlie-1").forEach { account.markRead(it) } }
+        SystemClock.sleep(SETTLE_MILLIS)
+        device.findObject(By.text(string(R.string.edit_feed_submit))).click()
+
+        assertTrue(waitForText(string(R.string.folder_action_edit_success)))
+        assertEquals("News", runBlocking { account.findFolder("News") }?.title)
+    }
+
+    @Test
+    fun editingAFeedSurvivesRotation() = launchFeeds { scenario ->
+        openMenuItem("Bravo", R.string.feed_action_edit)
+        assertTrue(device.wait(Until.hasObject(By.clazz("android.widget.EditText")), TIMEOUT_MILLIS))
+
+        scenario.recreate()
+        SystemClock.sleep(SETTLE_MILLIS)
+
+        assertTrue(device.hasObject(By.text("Bravo").clazz("android.widget.EditText")))
+    }
+
+    @Test
+    fun aLinkClosesTheListsDialog() {
+        launchLink(DeepLink.feedUri("Bravo")).use { scenario ->
+            assertTrue(waitForText("Bravo"))
+            device.wait(
+                Until.findObject(By.desc(string(R.string.filter_action_menu_description))),
+                TIMEOUT_MILLIS,
+            ).click()
+            device.wait(Until.findObject(By.text(string(R.string.feed_action_unsubscribe))), TIMEOUT_MILLIS).click()
+            assertTrue(waitForText(unsubscribeMessage))
+
+            scenario.follow(DeepLink.unreadUri())
+
+            assertTrue(waitForText(string(R.string.filter_unread)))
+            assertFalse(device.hasObject(By.text(unsubscribeMessage)))
+        }
+    }
+
+    @Test
+    fun aLinkClosesTheFeedsPagesDialog() = launchFeeds { scenario ->
+        openMenuItem("Bravo", R.string.feed_action_unsubscribe)
+        assertTrue(waitForText(unsubscribeMessage))
+
+        scenario.follow(DeepLink.feedUri("Alpha"))
+        device.pressBack()
+
+        assertTrue(waitForText("Charlie"))
+        assertFalse(device.hasObject(By.text(unsubscribeMessage)))
+    }
+
+    private val unsubscribeMessage
+        get() = instrumentation.targetContext.getString(R.string.feed_action_unsubscribe_message, "Bravo")
+
+    private fun ActivityScenario<MainActivity>.follow(link: Uri) {
+        onActivity { activity ->
+            activity.startActivity(
+                Intent(Intent.ACTION_VIEW, link, activity, MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            )
+        }
+        SystemClock.sleep(SETTLE_MILLIS)
+    }
+
+    private fun type(text: String) {
+        device.wait(Until.findObject(By.clazz("android.widget.EditText")), TIMEOUT_MILLIS).text = text
+    }
+
+    private fun launchFeeds(block: (ActivityScenario<MainActivity>) -> Unit) {
+        launchLink(Uri.parse("capy://feeds")).use { scenario ->
             assertTrue(waitForText("Charlie"))
-            block()
+            block(scenario)
         }
     }
 

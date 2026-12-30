@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -62,8 +63,11 @@ import com.capyreader.app.ui.articles.audio.AudioMiniPlayer
 import com.capyreader.app.ui.articles.audio.AudioPlayerController
 import com.capyreader.app.ui.articles.feeds.AngleRefreshState
 import com.capyreader.app.ui.articles.feeds.FeedActions
+import com.capyreader.app.ui.articles.feeds.FeedDialogHost
+import com.capyreader.app.ui.articles.feeds.FeedDialogs
 import com.capyreader.app.ui.articles.feeds.FolderActions
 import com.capyreader.app.ui.articles.feeds.LocalFeedActions
+import com.capyreader.app.ui.articles.feeds.LocalFeedDialogs
 import com.capyreader.app.ui.articles.feeds.LocalFolderActions
 import com.capyreader.app.ui.articles.feeds.LocalSavedSearchActions
 import com.capyreader.app.ui.articles.feeds.SavedSearchActions
@@ -174,6 +178,7 @@ fun ArticleScreen(
         LocalArticleActions provides articleActions,
         LocalFolderActions provides folderActions,
         LocalFeedActions provides feedActions,
+        LocalFeedDialogs provides viewModel<FeedDialogs>(),
         LocalSavedSearchActions provides savedSearchActions,
         LocalLabelsActions provides labelsActions,
         LocalConnectivity provides connectivity,
@@ -337,7 +342,6 @@ fun ArticleScreen(
                             ArticleListTopBar(
                                 onRequestJumpToTop = { scrollToTop() },
                                 onNavigateBack = onNavigateBack,
-                                onRemoveFolder = folderActions.removeFolder,
                                 onChangeStatus = { onSelectFilter(viewModel.changeFeedStatus(it)) },
                                 scrollBehavior = scrollBehavior,
                                 search = search,
@@ -487,6 +491,8 @@ fun ArticleScreen(
         }
 
         RefreshMessagesHost(viewModel.refreshMessages)
+
+        FeedDialogHost(page = filter)
 
         labelsActions.selectedArticleID?.let { articleID ->
             LabelBottomSheet(

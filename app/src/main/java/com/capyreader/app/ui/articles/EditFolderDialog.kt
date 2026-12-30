@@ -8,22 +8,19 @@ import com.jocmp.capy.EditFolderFormEntry
 @Composable
 fun EditFolderDialog(
     folderTitle: String,
-    isOpen: Boolean,
     onDismiss: () -> Unit,
     onSubmit: (form: EditFolderFormEntry) -> Unit,
 ) {
-    if (isOpen) {
-        Dialog(onDismissRequest = onDismiss) {
-            DialogCard {
-                EditFolderView(
-                    folderTitle = folderTitle,
-                    onSubmit = {
-                        onDismiss()
-                        onSubmit(it)
-                    },
-                    onCancel = onDismiss
-                )
-            }
+    Dialog(onDismissRequest = onDismiss) {
+        DialogCard {
+            EditFolderView(
+                folderTitle = folderTitle,
+                onSubmit = {
+                    onDismiss()
+                    onSubmit(it)
+                },
+                onCancel = onDismiss
+            )
         }
     }
 }

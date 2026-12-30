@@ -30,7 +30,6 @@ import com.jocmp.capy.accounts.Source
 fun ArticleListTopBar(
     onRequestJumpToTop: () -> Unit,
     onNavigateBack: (() -> Unit)?,
-    onRemoveFolder: (folderTitle: String, completion: (result: Result<Unit>) -> Unit) -> Unit,
     onChangeStatus: (status: ArticleStatus) -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
     search: ArticleSearch,
@@ -76,7 +75,6 @@ fun ArticleListTopBar(
             FilterActionMenu(
                 filter = filter,
                 currentFeed = currentFeed,
-                onRemoveFolder = onRemoveFolder,
                 onChangeStatus = onChangeStatus,
                 onRequestSearch = { search.start() },
                 hideSearchIcon = false,
@@ -94,7 +92,6 @@ private fun FeedListTopBarPreview() {
     ArticleListTopBar(
         onRequestJumpToTop = { },
         onNavigateBack = null,
-        onRemoveFolder = { _, _ -> },
         onChangeStatus = {},
         scrollBehavior = scrollBehavior,
         search = ArticleSearch(),

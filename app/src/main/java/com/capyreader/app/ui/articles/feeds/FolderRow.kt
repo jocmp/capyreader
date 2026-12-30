@@ -73,9 +73,6 @@ fun FolderRow(
                 expanded = showMenu,
                 folderTitle = folder.title,
                 onDismissMenuRequest = { setShowMenu(false) },
-                onRemoveRequest = { title, completion ->
-                    actions.removeFolder(title, completion)
-                },
                 onMarkAllRead = {
                     onMarkAllRead(
                         ArticleFilter.Folders(

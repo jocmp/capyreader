@@ -33,7 +33,6 @@ import com.jocmp.capy.accounts.Source
 fun FilterActionMenu(
     filter: ArticleFilter,
     currentFeed: Feed?,
-    onRemoveFolder: (folderTitle: String, completion: (result: Result<Unit>) -> Unit) -> Unit,
     onChangeStatus: (status: ArticleStatus) -> Unit,
     onRequestSearch: () -> Unit,
     hideSearchIcon: Boolean,
@@ -90,7 +89,6 @@ fun FilterActionMenu(
                     expanded = expanded,
                     folderTitle = filter.folderTitle,
                     onDismissMenuRequest = { closeMenu() },
-                    onRemoveRequest = onRemoveFolder,
                     showMarkAllRead = false,
                     source = source,
                 )
@@ -114,7 +112,6 @@ private fun ArticleFilter.supportsUnreadOnly(currentFeed: Feed?): Boolean = when
 fun FeedActionsPreview(@PreviewParameter(FeedSample::class) feed: Feed) {
     PreviewKoinApplication {
         FilterActionMenu(
-            onRemoveFolder = { _, _ -> },
             onChangeStatus = {},
             onRequestSearch = {},
             currentFeed = feed,
