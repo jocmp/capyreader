@@ -124,8 +124,6 @@
     <string name="image_error_text">Erro ao carregar a imagem</string>
     <string name="article_byline">%1$s em %2$s por %3$s</string>
     <string name="article_byline_date_only">%1$s em %2$s</string>
-    <string name="settings_option_auto_delete_articles_subtitle">Excluir artigos lidos e desfavoritados mais antigos que 3 meses</string>
-    <string name="settings_option_auto_delete_articles_title">Excluir artigos automaticamente</string>
     <string name="refresh_every_day">Todos os dias</string>
     <string name="feed_form_copy_feed_url_to_clipboard">Copiar URL do Feed para área de transferência</string>
     <string name="feed_form_feed_url_title">URL do Feed</string>
@@ -149,10 +147,7 @@
     <string name="notifications_permission_disabled_title">Permissão de notificação está desativada</string>
     <string name="article_view_unstar">Remover favorito</string>
     <string name="auth_fields_username">Usuário</string>
-    <string name="settings_auto_delete_option_keep_forever">Para sempre</string>
-    <string name="settings_auto_delete_option_keep_for_two_week">2 semanas</string>
     <string name="settings_gestures_reader_swipe_down">Deslizar para Baixo</string>
-    <string name="settings_auto_delete_option_keep_for_one_month">1 mês</string>
     <string name="settings_gestures_list_row_swipe_start">Deslizar para Direita</string>
     <string name="settings_gestures_list_row_swipe_end">Deslizar para Esquerda</string>
     <string name="article_vertical_swipe_full_content">Carregar conteúdo completo</string>
@@ -178,7 +173,6 @@
     <string name="crash_log_export_item_title">Compartilhar logs de erro</string>
     <string name="crash_log_export_item_subtitle">Salva logs de erro em um arquivo para compartilhar com o desenvolvedor</string>
     <string name="settings_panel_notifications_title">Notificações</string>
-    <string name="settings_auto_delete_option_keep_for_one_week">1 semana</string>
     <string name="article_view_open_externally">Abrir externamente</string>
     <string name="article_vertical_swipe_disabled">Desabilitado</string>
     <string name="settings_panel_gestures_title">Gestos</string>
@@ -189,8 +183,6 @@
     <string name="add_account_feedbin_signup_prompt">Não tem um conta Feedbin?</string>
     <string name="add_account_freshrss_signup_link_text">Saiba mais.</string>
     <string name="notifications_channel_title_feed_update">Atualizações do Feed</string>
-    <string name="settings_auto_delete_articles_title">Guardar artigos lidos</string>
-    <string name="settings_auto_delete_option_keep_for_three_month">3 meses</string>
     <string name="settings_clear_all_articles_confirm">Confirmar</string>
     <string name="settings_clear_all_articles_text">Tem certeza de que deseja excluir todos os lidos e desfavoritados do seu dispositivo? Esta ação não pode ser desfeita.</string>
     <string name="settings_support_button">Suporte</string>

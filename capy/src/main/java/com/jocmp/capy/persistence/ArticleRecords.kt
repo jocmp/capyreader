@@ -9,6 +9,7 @@ import com.jocmp.capy.ArticleNotification
 import com.jocmp.capy.ArticleStatus
 import com.jocmp.capy.FeedPriority
 import com.jocmp.capy.MarkRead
+import com.jocmp.capy.accounts.retentionCutoff
 import com.jocmp.capy.articles.SortOrder
 import com.jocmp.capy.common.TimeHelpers.nowUTC
 import com.jocmp.capy.common.toDateTimeFromSeconds
@@ -301,7 +302,7 @@ class ArticleRecords(
     fun maxArrivedAt(): ZonedDateTime {
         val max = byStatus.maxArrivedAt()
 
-        max ?: return cutoffDate()
+        max ?: return retentionCutoff()
 
         return max.toDateTimeFromSeconds
     }
@@ -413,10 +414,6 @@ class ArticleRecords(
             .taggingsQueries
             .findFeedIDs(folderTitle = filter.folderTitle)
             .executeAsList()
-    }
-
-    private fun cutoffDate(): ZonedDateTime {
-        return nowUTC().minusMonths(3)
     }
 
     private val notificationQueries

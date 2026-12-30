@@ -173,7 +173,6 @@
     <string name="title_alignment_center">Lerrokatu erdira</string>
     <string name="article_title_font_scale_label">Letra-tipoaren tamaina</string>
     <string name="image_error_text">Errorea irudia kargatzerakoan</string>
-    <string name="settings_option_auto_delete_articles_title">Artikuluen ezabaketa automatikoa</string>
     <string name="refresh_every_day">Egunero</string>
     <string name="feed_form_feed_url_title">Jarioaren URL-a</string>
     <string name="feed_form_copy_feed_url_to_clipboard">Kopiatu jarioa arbelera</string>
@@ -186,12 +185,6 @@
     <string name="settings_account_title">Kontua</string>
     <string name="settings_about_title">Honi buruz</string>
     <string name="settings_list_top_bar_title">Ezarpenak</string>
-    <string name="settings_auto_delete_articles_title">Utzi irakurritako artikuluak</string>
-    <string name="settings_auto_delete_option_keep_forever">Betirako</string>
-    <string name="settings_auto_delete_option_keep_for_one_week">Astebete</string>
-    <string name="settings_auto_delete_option_keep_for_two_week">2 hilabete</string>
-    <string name="settings_auto_delete_option_keep_for_one_month">Hilabete</string>
-    <string name="settings_auto_delete_option_keep_for_three_month">3 hilabete</string>
     <string name="settings_section_advanced">Aurreratua</string>
     <string name="settings_section_experimental">Esperimentala</string>
     <string name="settings_clear_all_articles_confirm">Onartu</string>
@@ -284,7 +277,6 @@
     <string name="article_actions_open_menu">Ireki artikuluaren ekintzak</string>
     <string name="theme_newsprint">Egunkari-papera</string>
     <string name="settings_option_full_content_title">Eduki osoa finkatua</string>
-    <string name="settings_option_auto_delete_articles_subtitle">Ezabatu 3 hilabete baino zaharragoak diren irakurritako eta izarrik ez dituzun artikuluak</string>
     <string name="settings_clear_all_articles_text">Ziur zaude zure gailuko irakurritako eta izarrik gabeko artikulu guztiak ezabatu nahi dituzula? Ekintza hau ezin da desegin.</string>
     <string name="settings_options_reader_pin_top_toolbar">Finkatu tresna-barrak</string>
     <string name="settings_mark_read_on_scroll">Markatu irakurritakotzat korritzean</string>

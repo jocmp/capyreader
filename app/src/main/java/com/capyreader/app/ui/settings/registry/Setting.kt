@@ -49,7 +49,6 @@ enum class Setting {
     PAGE_TURN_KEYS,
     KEEP_SCREEN_ON,
 
-    AUTO_DELETE,
     CLEAR_ARTICLES,
     CRASH_REPORTING,
     CRASH_LOGS,

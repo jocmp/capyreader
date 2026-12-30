@@ -50,8 +50,6 @@
     <string name="font_option_poppins">Poppins</string>
     <string name="article_byline_date_only">%2$s\'de %1$s</string>
     <string name="feed_form_feed_url_title">Yayın URL</string>
-    <string name="settings_option_auto_delete_articles_subtitle">3 aydan eski okunmuş, yıldızsız makaleleri sil</string>
-    <string name="settings_option_auto_delete_articles_title">Makaleleri Otomatik Sil</string>
     <string name="refresh_every_day">Hergün</string>
     <string name="relative_time_hours">%1$dsaat</string>
     <string name="add_feed_name_title">Ad</string>
@@ -135,12 +133,6 @@
     <string name="settings_account_title">Hesap</string>
     <string name="settings_about_title">Hakkında</string>
     <string name="settings_list_top_bar_title">Ayarlar</string>
-    <string name="settings_auto_delete_articles_title">Okunmuş makaleleri tut</string>
-    <string name="settings_auto_delete_option_keep_forever">Sonsuza kadar</string>
-    <string name="settings_auto_delete_option_keep_for_one_week">1 hafta</string>
-    <string name="settings_auto_delete_option_keep_for_two_week">2 hafta</string>
-    <string name="settings_auto_delete_option_keep_for_one_month">1 ay</string>
-    <string name="settings_auto_delete_option_keep_for_three_month">3 ay</string>
     <string name="settings_clear_all_articles_confirm">Onayla</string>
     <string name="settings_clear_all_articles_text">Okunan, yıldızlanmayan tüm makaleleri aygıtınızdan silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.</string>
     <string name="settings_clear_all_articles_button">Tüm makaleleri temizle</string>

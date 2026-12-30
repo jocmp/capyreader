@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_auto_delete_option_keep_for_three_month">൩ മാസം</string>
     <string name="action_share">പങ്കിടുക</string>
     <string name="settings_clear_all_articles_text">നിങ്ങളുടെ ഉപകരണത്തിൽ നിന്ന് വായിച്ചതും നക്ഷത്രമിടാത്തതുമായ എല്ലാ ലേഖനങ്ങളും ഇല്ലാതാക്കണമെന്ന് തീർച്ചയാണോ? ഈ പ്രവർത്തനം പഴയപടിയാക്കാനാകില്ല.</string>
     <string name="settings_article_list_title">ലേഖന പട്ടിക</string>
@@ -59,8 +58,6 @@
     <string name="image_preview_menu_option_none">ഒന്നുമില്ല</string>
     <string name="settings_section_version">പതിപ്പ്</string>
     <string name="settings_option_copy_version">പതിപ്പ് പകർപ്പ്</string>
-    <string name="settings_option_auto_delete_articles_title">ലേഖനങ്ങൾ സ്വയമേവ ഇല്ലാതാക്കുക</string>
-    <string name="settings_option_auto_delete_articles_subtitle">3 മാസത്തിലധികം പഴക്കമുള്ള വായിച്ചതും നക്ഷത്രമിടാത്തതുമായ ലേഖനങ്ങൾ ഇല്ലാതാക്കുക</string>
     <string name="refresh_every_day">എല്ലാ ദിവസവും</string>
     <string name="filter_action_menu_search_articles">ലേഖനങ്ങൾ തിരയുക</string>
     <string name="feed_list_top_bar_close_search">തിരയൽ നിരസിക്കുക</string>
@@ -69,11 +66,6 @@
     <string name="settings_panel_notifications_title">അറിയിപ്പുകൾ</string>
     <string name="settings_about_title">കുറിച്ച്</string>
     <string name="settings_list_top_bar_title">ക്രമീകരണങ്ങൾ</string>
-    <string name="settings_auto_delete_option_keep_forever">എന്നേക്കും</string>
-    <string name="settings_auto_delete_option_keep_for_one_week">൧ ആഴ്ച</string>
-    <string name="settings_auto_delete_option_keep_for_two_week">൨ ആഴ്ച</string>
-    <string name="settings_auto_delete_option_keep_for_one_month">൧ മാസം</string>
-    <string name="settings_auto_delete_articles_title">വായിച്ച ലേഖനങ്ങൾ സൂക്ഷിക്കുക</string>
     <string name="settings_section_advanced">വിപുലമായ</string>
     <string name="settings_clear_all_articles_button">എല്ലാ ലേഖനങ്ങളും മായ്‌ക്കുക</string>
     <string name="settings_support_button">പിന്തുണക്കുക</string>

@@ -56,9 +56,6 @@
     <string name="article_list_row_swipe_open_externally">在瀏覽器中開啟文章</string>
     <string name="article_view_open_externally">外部開啟</string>
     <string name="settings_panel_gestures_title">手勢</string>
-    <string name="settings_auto_delete_option_keep_for_one_month">1 個月</string>
-    <string name="settings_auto_delete_option_keep_for_three_month">3 個月</string>
-    <string name="settings_auto_delete_option_keep_for_two_week">2 個星期</string>
     <string name="settings_section_advanced">進階</string>
     <string name="settings_section_experimental">實驗性</string>
     <string name="settings_option_enable_audio_player">音訊播放器</string>
@@ -104,10 +101,7 @@
     <string name="settings_panel_general_title">通用</string>
     <string name="settings_panel_display_title">顯示與外觀</string>
     <string name="settings_about_title">關於</string>
-    <string name="settings_auto_delete_option_keep_for_one_week">1 個星期</string>
     <string name="settings_list_top_bar_title">設定</string>
-    <string name="settings_auto_delete_articles_title">文章保留時長</string>
-    <string name="settings_auto_delete_option_keep_forever">永遠</string>
     <string name="settings_clear_all_articles_button">清空所有文章</string>
     <string name="settings_gestures_list_row_swipe_start">向右滑動</string>
     <string name="article_list_row_swipe_toggle_read">切換閲讀狀態</string>
@@ -173,12 +167,10 @@
     <string name="font_option_poppins">Poppins</string>
     <string name="font_option_system_default">系統預設</string>
     <string name="article_font_menu_label">字體</string>
-    <string name="settings_option_auto_delete_articles_title">自動刪除文章</string>
     <string name="refresh_every_day">每天</string>
     <string name="article_byline">%1$s 於 %2$s%3$s</string>
     <string name="article_byline_date_only">%1$s 於 %2$s</string>
     <string name="feed_form_feed_url_title">訂閱源 URL</string>
-    <string name="settings_option_auto_delete_articles_subtitle">刪除 3 個月前已讀且未加星標的文章</string>
     <string name="feed_form_copy_feed_url_to_clipboard">複製訂閱源 URL 到剪貼簿</string>
     <string name="filter_action_menu_search_articles">搜尋文章</string>
     <string name="feed_list_top_bar_close_search">取消搜尋</string>

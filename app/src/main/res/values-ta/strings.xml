@@ -117,8 +117,6 @@
     <string name="image_error_text">படத்தை ஏற்றுவதில் பிழை</string>
     <string name="article_byline">%1$s %2$s %3$s</string>
     <string name="article_byline_date_only">%2$s இல் %1$s</string>
-    <string name="settings_option_auto_delete_articles_subtitle">3 மாதங்களுக்கும் மேலான வாசிப்பு, நிறுவப்படாத கட்டுரைகளை நீக்கு</string>
-    <string name="settings_option_auto_delete_articles_title">தானாக நீக்கு கட்டுரைகள்</string>
     <string name="refresh_every_day">தினமும்</string>
     <string name="feed_form_feed_url_title">முகவரி க்கு உணவளிக்கவும்</string>
     <string name="feed_form_copy_feed_url_to_clipboard">கிளிப்போர்டுக்கு ஊட்ட முகவரி ஐ நகலெடுக்கவும்</string>
@@ -131,12 +129,6 @@
     <string name="settings_account_title">கணக்கு</string>
     <string name="settings_about_title">பற்றி</string>
     <string name="settings_list_top_bar_title">அமைப்புகள்</string>
-    <string name="settings_auto_delete_articles_title">கட்டுரைகளைப் படியுங்கள்</string>
-    <string name="settings_auto_delete_option_keep_forever">என்றென்றும்</string>
-    <string name="settings_auto_delete_option_keep_for_one_week">1 வாரம்</string>
-    <string name="settings_auto_delete_option_keep_for_two_week">2 வாரங்கள்</string>
-    <string name="settings_auto_delete_option_keep_for_one_month">1 மாதம்</string>
-    <string name="settings_auto_delete_option_keep_for_three_month">3 மாதங்கள்</string>
     <string name="settings_section_advanced">மேம்பட்ட</string>
     <string name="settings_clear_all_articles_confirm">உறுதிப்படுத்தவும்</string>
     <string name="settings_clear_all_articles_text">உங்கள் சாதனத்திலிருந்து அனைத்து வாசிப்பு, தடையற்ற கட்டுரைகளையும் நீக்க விரும்புகிறீர்களா? இந்த செயலை செயல்தவிர்க்க முடியாது.</string>

@@ -14,16 +14,11 @@
     <string name="update_auth_success_message">Успешно влизане</string>
     <string name="settings_option_full_content_subtitle">Запомни избора за зареждане на пълно съдържание на статия</string>
     <string name="font_option_poppins">Poppins</string>
-    <string name="settings_option_auto_delete_articles_subtitle">Изтриване на прочетени, неозначени със звезда статии, по-стари от 3 месеца</string>
     <string name="settings_list_top_bar_title">Настройки</string>
-    <string name="settings_auto_delete_option_keep_forever">Завинаги</string>
-    <string name="settings_auto_delete_option_keep_for_one_week">1 седмица</string>
-    <string name="settings_auto_delete_option_keep_for_three_month">3 месеца</string>
     <string name="article_vertical_swipe_previous_article">Предишна статия</string>
     <string name="settings_gestures_reader_swipe_up">Плъзнете нагоре</string>
     <string name="article_list_sort_newest_first">Първо най-новите</string>
     <string name="crash_log_export_item_subtitle">Запазва дневници за срив във файл, за споделяне с разработчика</string>
-    <string name="settings_option_auto_delete_articles_title">Автоматично изтриване на статии</string>
     <string name="image_preview_menu_option_large">Голямо</string>
     <string name="image_preview_label">Преглед на изображение</string>
     <string name="settings_option_copy_version">Копирай версията</string>
@@ -144,9 +139,6 @@
     <string name="settings_panel_gestures_title">Жестове</string>
     <string name="settings_account_title">Профил</string>
     <string name="settings_about_title">Относно</string>
-    <string name="settings_auto_delete_articles_title">Запази прочетени статии</string>
-    <string name="settings_auto_delete_option_keep_for_two_week">2 седмици</string>
-    <string name="settings_auto_delete_option_keep_for_one_month">1 месец</string>
     <string name="settings_section_advanced">Разширени</string>
     <string name="settings_clear_all_articles_confirm">Потвърди</string>
     <string name="settings_clear_all_articles_text">Наистина ли искате да изтриете всички прочетени, неозначени със звезда статии от устройството си? Това действие не може да бъде отменено.</string>

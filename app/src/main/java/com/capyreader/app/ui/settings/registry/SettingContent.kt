@@ -6,7 +6,6 @@ import com.capyreader.app.ui.settings.panels.AccountNameRow
 import com.capyreader.app.ui.settings.panels.AccountServerRow
 import com.capyreader.app.ui.settings.panels.ArticleListFontSizeRow
 import com.capyreader.app.ui.settings.panels.ArticleListPreviewRow
-import com.capyreader.app.ui.settings.panels.AutoDeleteRow
 import com.capyreader.app.ui.settings.panels.ClearArticlesRow
 import com.capyreader.app.ui.settings.panels.ConfirmMarkAllReadRow
 import com.capyreader.app.ui.settings.panels.CrashLogsRow
@@ -99,7 +98,6 @@ fun SettingContent(
         Setting.E_INK_SCROLLBAR -> EInkScrollbarRow()
         Setting.PAGE_TURN_KEYS -> PageTurnKeysRow()
         Setting.KEEP_SCREEN_ON -> KeepScreenOnRow()
-        Setting.AUTO_DELETE -> AutoDeleteRow()
         Setting.CLEAR_ARTICLES -> ClearArticlesRow()
         Setting.CRASH_REPORTING -> CrashReportingRow()
         Setting.CRASH_LOGS -> CrashLogsRow()

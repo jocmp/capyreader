@@ -107,8 +107,6 @@
     <string name="image_error_text">Fehler beim Laden des Bildes</string>
     <string name="article_byline">%1$s um %2$s von %3$s</string>
     <string name="article_byline_date_only">%1$s um %2$s</string>
-    <string name="settings_option_auto_delete_articles_subtitle">Gelesene, nicht favorisierte Artikel nach 3 Monaten löschen</string>
-    <string name="settings_option_auto_delete_articles_title">Artikel automatisch löschen</string>
     <string name="refresh_every_day">Jeden Tag</string>
     <string name="feed_form_feed_url_title">Feed-URL</string>
     <string name="feed_action_edit">Feed bearbeiten</string>
@@ -135,10 +133,6 @@
     <string name="feed_list_top_bar_close_search">Suche ausblenden</string>
     <string name="settings_about_title">Über</string>
     <string name="settings_list_top_bar_title">Einstellungen</string>
-    <string name="settings_auto_delete_articles_title">Gelesene Artikel behalten</string>
-    <string name="settings_auto_delete_option_keep_for_two_week">2 Wochen</string>
-    <string name="settings_auto_delete_option_keep_for_one_month">1 Monat</string>
-    <string name="settings_auto_delete_option_keep_for_three_month">3 Monate</string>
     <string name="opml_exporter_failure">Export fehlgeschlagen</string>
     <string name="article_bottom_bar_next_article">Nächster Artikel</string>
     <string name="settings_gestures_reader_swipe_down">Nach unten wischen</string>
@@ -150,8 +144,6 @@
     <string name="settings_account_title">Benutzerkonto</string>
     <string name="settings_reader_title">Reader</string>
     <string name="article_vertical_swipe_previous_article">Vorheriger Artikel</string>
-    <string name="settings_auto_delete_option_keep_forever">Immer</string>
-    <string name="settings_auto_delete_option_keep_for_one_week">1 Woche</string>
     <string name="opml_exporter_success">Export vollständig</string>
     <string name="settings_panel_general_title">Allgemein</string>
     <string name="settings_section_advanced">Fortgeschritten</string>

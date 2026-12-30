@@ -154,7 +154,7 @@ object SettingsRegistry {
             SettingsPanel.Advanced -> listOf(
                 SettingsSection(
                     title = R.string.settings_section_storage,
-                    settings = listOf(Setting.AUTO_DELETE, Setting.CLEAR_ARTICLES),
+                    settings = listOf(Setting.CLEAR_ARTICLES),
                 ),
                 SettingsSection(
                     title = R.string.settings_section_privacy,
@@ -231,7 +231,6 @@ object SettingsRegistry {
             Setting.THEME -> R.string.theme_menu_label
             Setting.PURE_BLACK -> R.string.settings_pure_black_dark_mode
             Setting.ACCENT_COLORS -> R.string.settings_accent_colors
-            Setting.AUTO_DELETE -> R.string.settings_auto_delete_articles_title
             Setting.CLEAR_ARTICLES -> R.string.settings_clear_all_articles_button
             Setting.CRASH_REPORTING -> R.string.crash_reporting_checkbox_title
             Setting.CRASH_LOGS -> R.string.crash_log_export_item_title
@@ -272,7 +271,6 @@ object SettingsRegistry {
             Setting.E_INK_SCROLLBAR -> listOf(R.string.settings_e_ink_scrollbar_subtitle)
             Setting.PAGE_TURN_KEYS -> listOf(R.string.settings_e_ink_page_turn_keys_subtitle)
             Setting.KEEP_SCREEN_ON -> listOf(R.string.settings_e_ink_keep_screen_on_subtitle)
-            Setting.AUTO_DELETE -> listOf(R.string.settings_option_auto_delete_articles_title)
             Setting.FILTERS -> listOf(R.string.filters_supporting_text)
             Setting.UNREAD_BADGES -> listOf(
                 R.string.badge_style_count,

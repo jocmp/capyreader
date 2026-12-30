@@ -254,12 +254,6 @@
     <string name="audio_player_skip_forward">Перайсці на 30 секунд наперад</string>
     <string name="settings_panel_unread_counts_title">Значкі непрачытаных</string>
     <string name="show_unread_badge">Паказваць значок непрачытаных</string>
-    <string name="settings_auto_delete_articles_title">Захоўваць прачытаныя артыкулы</string>
-    <string name="settings_auto_delete_option_keep_forever">Назаўжды</string>
-    <string name="settings_auto_delete_option_keep_for_one_week">1 тыдзень</string>
-    <string name="settings_auto_delete_option_keep_for_two_week">2 тыдні</string>
-    <string name="settings_auto_delete_option_keep_for_one_month">1 месяц</string>
-    <string name="settings_auto_delete_option_keep_for_three_month">3 месяцы</string>
     <string name="starred_exporter_failure">Памылка экспарту</string>
     <string name="settings_options_reader_pin_top_toolbar">Замацаваць панэлі інструментаў</string>
     <string name="article_bottom_bar_next_article">Наступны артыкул</string>
@@ -276,7 +270,6 @@
     <string name="actions_share_link">Абагуліць спасылку</string>
     <string name="actions_share_link_with_title">Абагуліць тэкст і спасылку</string>
     <string name="article_byline_date_only">%1$s у %2$s</string>
-    <string name="settings_option_auto_delete_articles_title">Аўтавыдаленне артыкулаў</string>
     <string name="mark_all_read_button_position">Размяшчэнне кнопкі «Пазначыць усё як прачытанае»</string>
     <string name="mark_read_position_toolbar">Панэль інструментаў</string>
     <string name="reader_open_in_browser">Адкрыць у браўзеры</string>
@@ -304,7 +297,6 @@
     <string name="auth_fields_client_certificate">Сертыфікат кліента (неабавязкова)</string>
     <string name="auth_fields_remove_client_cert">Выдаліць сертыфікат кліента</string>
     <string name="settings_last_refreshed">Апошняе абнаўленне</string>
-    <string name="settings_option_auto_delete_articles_subtitle">Выдаляць прачытаныя артыкулы, якія не ў абраных і старэйшыя за 3 месяцы</string>
     <string name="feed_form_copy_feed_url_to_clipboard">Скапіраваць URL-адрас стужкі ў буфер абмену</string>
     <string name="article_list_sort_newest">Новыя</string>
     <string name="article_list_sort_oldest">Старыя</string>
