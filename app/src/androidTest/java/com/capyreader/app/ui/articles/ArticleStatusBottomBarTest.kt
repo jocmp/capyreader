@@ -1,12 +1,16 @@
 package com.capyreader.app.ui.articles
 
+import android.graphics.Bitmap
+import android.graphics.Color
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -14,6 +18,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.createBitmap
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -24,6 +31,7 @@ import com.capyreader.app.ui.LocalUnreadCount
 import com.capyreader.app.ui.articles.MarkReadPosition
 import com.capyreader.app.ui.articles.audio.AudioMiniPlayer
 import com.jocmp.capy.ArticleStatus
+import java.io.ByteArrayOutputStream
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -124,6 +132,38 @@ class ArticleStatusBottomBarTest {
         composeTestRule.onNodeWithContentDescription("Unread").performClick()
         assertEquals(listOf(ArticleStatus.UNREAD), picked)
         composeTestRule.onNodeWithContentDescription("Close player").assertExists()
+    }
+
+    @Test
+    fun artworkFallsBackToTheAudioFile() {
+        setBottomBar()
+        composeTestRule.onNodeWithContentDescription("Starred").performClick()
+
+        val cover = ByteArrayOutputStream()
+        createBitmap(48, 48)
+            .apply { eraseColor(Color.RED) }
+            .compress(Bitmap.CompressFormat.PNG, 100, cover)
+        val metadata = MediaMetadata.Builder()
+            .setArtworkData(cover.toByteArray(), MediaMetadata.PICTURE_TYPE_FRONT_COVER)
+            .build()
+
+        instrumentation.runOnMainSync {
+            player.setMediaItem(
+                MediaItem.Builder()
+                    .setUri(audio.url)
+                    .setMediaMetadata(metadata)
+                    .build()
+            )
+        }
+
+        composeTestRule.waitUntil(timeoutMillis = 5_000) {
+            val image = composeTestRule
+                .onNodeWithContentDescription("Episode")
+                .captureToImage()
+                .asAndroidBitmap()
+
+            image.getPixel(image.width / 2, image.height / 2) == Color.RED
+        }
     }
 
     private fun onlyNode(label: String) =

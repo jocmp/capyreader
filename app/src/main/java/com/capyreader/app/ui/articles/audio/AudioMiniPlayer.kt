@@ -27,7 +27,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.material3.buttons.PlayPauseButton
@@ -67,6 +72,7 @@ fun AudioMiniPlayer(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val embeddedArtwork = rememberEmbeddedArtwork(player)
     val colors = FloatingToolbarDefaults.standardFloatingToolbarColors()
     val controlsAlpha by animateFloatAsState(
         targetValue = if (compact) 0f else 1f,
@@ -89,7 +95,7 @@ fun AudioMiniPlayer(
                 .padding(8.dp),
         ) {
             AnimatedVisibility(visible = compact || showArtwork) {
-                Artwork(artworkUrl = audio.artworkUrl)
+                Artwork(artwork = audio.artworkUrl ?: embeddedArtwork)
             }
             if (!compact || controlsAlpha > 0f) {
                 Row(
@@ -129,8 +135,28 @@ fun AudioMiniPlayer(
     }
 }
 
+/** Cover art stored in the audio file, which is only known once the file starts loading. */
 @Composable
-private fun Artwork(artworkUrl: String?) {
+private fun rememberEmbeddedArtwork(player: Player): ByteArray? {
+    var artwork by remember(player) { mutableStateOf(player.mediaMetadata.artworkData) }
+
+    DisposableEffect(player) {
+        val listener = object : Player.Listener {
+            override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
+                artwork = mediaMetadata.artworkData
+            }
+        }
+        player.addListener(listener)
+        artwork = player.mediaMetadata.artworkData
+
+        onDispose { player.removeListener(listener) }
+    }
+
+    return artwork
+}
+
+@Composable
+private fun Artwork(artwork: Any?) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -142,9 +168,9 @@ private fun Artwork(artworkUrl: String?) {
             imageVector = Icons.Rounded.Headphones,
             contentDescription = null,
         )
-        if (artworkUrl != null) {
+        if (artwork != null) {
             AsyncImage(
-                model = artworkUrl,
+                model = artwork,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
