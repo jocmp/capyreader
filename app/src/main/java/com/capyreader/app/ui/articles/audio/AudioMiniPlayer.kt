@@ -1,6 +1,7 @@
 package com.capyreader.app.ui.articles.audio
 
 import androidx.annotation.OptIn
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -49,7 +50,10 @@ import com.capyreader.app.R
 import com.capyreader.app.common.AudioEnclosure
 import com.capyreader.app.ui.articles.detail.ArticleBarDefaults
 
-/** When [compact], the player is squeezed to a circle showing only the artwork. */
+/**
+ * When [compact], the player is squeezed to a circle showing only the artwork. [showArtwork] applies
+ * to the full player.
+ */
 @kotlin.OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @OptIn(UnstableApi::class)
 @Composable
@@ -57,6 +61,7 @@ fun AudioMiniPlayer(
     audio: AudioEnclosure,
     player: Player,
     compact: Boolean,
+    showArtwork: Boolean,
     onExpand: () -> Unit,
     onClick: () -> Unit,
     onDismiss: () -> Unit,
@@ -83,7 +88,9 @@ fun AudioMiniPlayer(
                 .clipOverflow(minWidth = ContentMinWidth)
                 .padding(8.dp),
         ) {
-            Artwork(artworkUrl = audio.artworkUrl)
+            AnimatedVisibility(visible = compact || showArtwork) {
+                Artwork(artworkUrl = audio.artworkUrl)
+            }
             if (!compact || controlsAlpha > 0f) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -158,4 +165,4 @@ private fun Modifier.clipOverflow(minWidth: Dp) = layout { measurable, constrain
 
 private val ArtworkSize = 48.dp
 
-private val ContentMinWidth = 168.dp
+private val ContentMinWidth = 160.dp

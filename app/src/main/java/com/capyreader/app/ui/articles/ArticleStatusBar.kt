@@ -21,26 +21,35 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.capyreader.app.ui.navigationTitle
 import com.capyreader.app.ui.theme.CapyTheme
 import com.jocmp.capy.ArticleStatus
 
-/** When not [expanded], only the current status shows, without its label. */
+/**
+ * When not [expanded], only the current status shows, without its label. When [dense], the buttons
+ * are icons only and sit edge to edge.
+ */
 @Composable
 fun ArticleStatusBar(
     onSelectStatus: (status: ArticleStatus) -> Unit,
     status: ArticleStatus,
     modifier: Modifier = Modifier,
     expanded: Boolean = true,
+    dense: Boolean = false,
 ) {
     val selectedIndex = options.indexOf(status)
+    val gap = if (dense) 0.dp else ButtonGap
 
     Row(
         modifier = modifier,
@@ -60,10 +69,11 @@ fun ArticleStatusBar(
                     status = buttonStatus,
                     selected = index == selectedIndex,
                     expanded = expanded,
+                    showLabel = expanded && !dense,
                     onSelect = { onSelectStatus(buttonStatus) },
                     modifier = Modifier.padding(
-                        start = if (isAfter) ButtonGap else 0.dp,
-                        end = if (isBefore) ButtonGap else 0.dp,
+                        start = if (isAfter) gap else 0.dp,
+                        end = if (isBefore) gap else 0.dp,
                     ),
                 )
             }
@@ -71,13 +81,39 @@ fun ArticleStatusBar(
     }
 }
 
+/** Width of the expanded bar with its longest label, which varies by language and font scale. */
+@Composable
+fun widestArticleStatusBarWidth(): Dp {
+    val textMeasurer = rememberTextMeasurer()
+    val style = labelStyle
+    val density = LocalDensity.current
+
+    return options.maxOf { status ->
+        val label = stringResource(status.navigationTitle).uppercase()
+        val labelWidth = with(density) { textMeasurer.measure(label, style, maxLines = 1).size.width.toDp() }
+        val selectedWidth = ButtonPadding * 2 + iconSize(status) + LabelGap + labelWidth
+
+        selectedWidth + (ButtonMinWidth + ButtonGap) * (options.size - 1)
+    }
+}
+
+private val labelStyle: TextStyle
+    @Composable get() = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.8.sp)
+
 private val ButtonGap = 4.dp
+
+private val ButtonPadding = 14.dp
+
+private val ButtonMinWidth = 48.dp
+
+private val LabelGap = 8.dp
 
 @Composable
 private fun StatusButton(
     status: ArticleStatus,
     selected: Boolean,
     expanded: Boolean,
+    showLabel: Boolean,
     onSelect: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -109,8 +145,8 @@ private fun StatusButton(
     ) {
         Row(
             modifier = Modifier
-                .defaultMinSize(minWidth = 48.dp, minHeight = 40.dp)
-                .padding(horizontal = 14.dp),
+                .defaultMinSize(minWidth = ButtonMinWidth, minHeight = 40.dp)
+                .padding(horizontal = ButtonPadding),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -119,13 +155,12 @@ private fun StatusButton(
                 modifier = Modifier.size(iconSize(status)),
             )
 
-            AnimatedVisibility(visible = selected && expanded) {
+            AnimatedVisibility(visible = selected && showLabel) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(LabelGap))
                     Text(
                         text = label.uppercase(),
-                        style = MaterialTheme.typography.labelMedium,
-                        letterSpacing = 0.8.sp,
+                        style = labelStyle,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

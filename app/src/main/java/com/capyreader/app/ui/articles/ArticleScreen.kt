@@ -575,11 +575,12 @@ fun ArticleScreen(
                                 onSelectStatus = { selectStatus(it) },
                                 listState = listState,
                                 audioPlayer = if (audio != null && player != null) {
-                                    { compact, onExpand ->
+                                    { compact, showArtwork, onExpand ->
                                         AudioMiniPlayer(
                                             audio = audio,
                                             player = player,
                                             compact = compact,
+                                            showArtwork = showArtwork,
                                             onExpand = onExpand,
                                             onClick = {
                                                 closeDrawer()

@@ -12,15 +12,18 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.MaterialTheme.motionScheme
@@ -58,7 +61,8 @@ import kotlin.math.roundToInt
 
 /**
  * While audio is loaded the filters and [audioPlayer] trade width: the filters shrink to the current
- * status beside the full player, or open up and squeeze the player down to its artwork.
+ * status beside the full player, or open up and squeeze the player down to its artwork. When
+ * they don't fit, the filter label, the full player's artwork and mark all as read give way.
  */
 @Composable
 fun ArticleStatusBottomBar(
@@ -66,7 +70,7 @@ fun ArticleStatusBottomBar(
     onSelectStatus: (status: ArticleStatus) -> Unit,
     modifier: Modifier = Modifier,
     listState: ScrollableState? = null,
-    audioPlayer: (@Composable (compact: Boolean, onExpand: () -> Unit) -> Unit)? = null,
+    audioPlayer: (@Composable (compact: Boolean, showArtwork: Boolean, onExpand: () -> Unit) -> Unit)? = null,
 ) {
     val hasAudio = audioPlayer != null
     var isPickingStatus by remember(hasAudio) { mutableStateOf(false) }
@@ -78,20 +82,36 @@ fun ArticleStatusBottomBar(
         }
     }
 
-    Box(
+    val hasMarkAllRead =
+        LocalMarkAllReadButtonPosition.current == MarkReadPosition.FLOATING_ACTION_BUTTON &&
+            LocalUnreadCount.current > 0
+
+    val labeledFiltersWidth = widestArticleStatusBarWidth() + ToolbarPadding * 2
+
+    BoxWithConstraints(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(horizontal = 16.dp)
+            .windowInsetsPadding(WindowInsets.navigationBars.listPaneInsets())
             .padding(bottom = ArticleBarDefaults.FloatingToolbarBottomGap),
     ) {
+        val fabWidth = if (hasMarkAllRead) ToolbarToFabGap + FabSize else 0.dp
+        val circleWidth = ToolbarToFabGap + ArticleBarDefaults.FloatingToolbarHeight
+        val companionWidth = if (hasAudio) circleWidth else fabWidth
+        val dense = maxWidth < labeledFiltersWidth + companionWidth + RowPadding * 2
+        val rowPadding = if (dense) DenseRowPadding else RowPadding
+
+        val playerWidth = maxWidth - rowPadding * 2 - circleWidth
+        val fitsMarkAllRead = playerWidth - fabWidth >= PlayerMinWidth
+        val fullPlayerWidth = if (fitsMarkAllRead) playerWidth - fabWidth else playerWidth
+
         SharedRow(
             showFilters = showFilters,
             toolbar = {
                 StatusToolbar(
                     status = status,
                     expanded = showFilters,
+                    dense = dense,
                     onSelectStatus = {
                         if (showFilters) {
                             isPickingStatus = false
@@ -103,11 +123,12 @@ fun ArticleStatusBottomBar(
                 )
             },
             audioPlayer = audioPlayer?.let { player ->
-                { player(showFilters) { isPickingStatus = false } }
+                { player(showFilters, fullPlayerWidth >= PlayerWithArtworkMinWidth) { isPickingStatus = false } }
             },
             floatingActionButton = {
-                MarkAllRead(visible = !isPickingStatus)
+                MarkAllRead(visible = hasMarkAllRead && (!hasAudio || (fitsMarkAllRead && !isPickingStatus)))
             },
+            modifier = Modifier.padding(horizontal = rowPadding),
         )
     }
 }
@@ -118,6 +139,7 @@ private fun SharedRow(
     toolbar: @Composable () -> Unit,
     audioPlayer: (@Composable () -> Unit)?,
     floatingActionButton: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val compactFraction = animateFloatAsState(
         targetValue = if (showFilters) 1f else 0f,
@@ -146,7 +168,7 @@ private fun SharedRow(
                 }
             }
         },
-        modifier = Modifier
+        modifier = modifier
             .widthIn(max = SharedRowMaxWidth)
             .fillMaxWidth(),
     ) { (toolbarMeasurable, fabMeasurable, playerMeasurable), constraints ->
@@ -186,6 +208,7 @@ private fun SharedRow(
 private fun StatusToolbar(
     status: ArticleStatus,
     expanded: Boolean,
+    dense: Boolean,
     onSelectStatus: (status: ArticleStatus) -> Unit,
 ) {
     val markReadPosition = LocalMarkAllReadButtonPosition.current
@@ -203,18 +226,20 @@ private fun StatusToolbar(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .height(ArticleBarDefaults.FloatingToolbarHeight)
-                .padding(FloatingToolbarDefaults.ContentPadding),
+                .padding(ToolbarPadding),
         ) {
             if (markReadPosition == MarkReadPosition.FLOATING_ACTION_BUTTON) {
                 FixedWidthStatusBar(
                     status = status,
                     expanded = expanded,
+                    dense = dense,
                     onSelectStatus = onSelectStatus,
                 )
             } else {
                 ArticleStatusBar(
                     status = status,
                     expanded = expanded,
+                    dense = dense,
                     onSelectStatus = onSelectStatus,
                 )
             }
@@ -225,11 +250,8 @@ private fun StatusToolbar(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun MarkAllRead(visible: Boolean) {
-    val markReadPosition = LocalMarkAllReadButtonPosition.current
-    val unreadCount = LocalUnreadCount.current
-
     AnimatedVisibility(
-        visible = visible && markReadPosition == MarkReadPosition.FLOATING_ACTION_BUTTON && unreadCount > 0,
+        visible = visible,
         enter = expandHorizontally(
             animationSpec = motionScheme.fastSpatialSpec(),
             expandFrom = Alignment.Start,
@@ -254,6 +276,16 @@ private fun MarkAllRead(visible: Boolean) {
     }
 }
 
+private val RowPadding = 16.dp
+
+private val DenseRowPadding = 8.dp
+
+private val ToolbarPadding = 8.dp
+
+private val PlayerMinWidth = 148.dp
+
+private val PlayerWithArtworkMinWidth = 233.dp
+
 private const val FabHiddenScale = 0.2f
 
 private val ToolbarToFabGap = 8.dp
@@ -266,6 +298,7 @@ private val SharedRowMaxWidth = 480.dp
 private fun FixedWidthStatusBar(
     status: ArticleStatus,
     expanded: Boolean,
+    dense: Boolean,
     onSelectStatus: (status: ArticleStatus) -> Unit,
 ) {
     Layout(
@@ -274,6 +307,7 @@ private fun FixedWidthStatusBar(
                 ArticleStatusBar(
                     status = option,
                     expanded = expanded,
+                    dense = dense,
                     onSelectStatus = {},
                     modifier = Modifier.clearAndSetSemantics {},
                 )
@@ -281,6 +315,7 @@ private fun FixedWidthStatusBar(
             ArticleStatusBar(
                 status = status,
                 expanded = expanded,
+                dense = dense,
                 onSelectStatus = onSelectStatus,
             )
         },
