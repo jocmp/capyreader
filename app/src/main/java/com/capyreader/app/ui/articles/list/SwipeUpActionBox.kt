@@ -1,5 +1,6 @@
 package com.capyreader.app.ui.articles.list
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.runtime.Composable
@@ -13,6 +14,7 @@ import com.capyreader.app.ui.components.pullrefresh.SwipeRefresh
 fun SwipeUpActionBox(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    indicatorPadding: PaddingValues = PaddingValues(),
     onRequestNext: () -> Unit,
     content: @Composable () -> Unit,
 ) {
@@ -27,6 +29,7 @@ fun SwipeUpActionBox(
         swipeEnabled = enabled,
         onTriggerThreshold = { triggerThreshold() },
         indicatorAlignment = Alignment.BottomCenter,
+        indicatorPadding = indicatorPadding,
         icon = Icons.Rounded.KeyboardArrowDown,
         modifier = modifier,
     ) {

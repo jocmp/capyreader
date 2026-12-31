@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.SnackbarDuration
@@ -567,30 +566,38 @@ fun ArticleScreen(
                         snackbarHost = {
                             SnackbarHost(hostState = snackbarHostState)
                         },
-                        floatingActionButtonPosition = FabPosition.Center,
-                        floatingActionButton = {
+                        bottomBar = {
                             val audio = audioEnclosure
                             val player = audioPlayer
-                            if (audio != null && player != null) {
-                                AudioMiniPlayer(
-                                    player = player,
-                                    onClick = {
-                                        closeDrawer()
-                                        onSelectArticle(audio.articleID, null)
-                                    },
-                                    onDismiss = {
-                                        audioController.dismiss()
-                                    },
-                                )
-                            }
-                        },
-                        bottomBar = {
+
                             ArticleStatusBottomBar(
                                 status = filter.status,
                                 onSelectStatus = { selectStatus(it) },
+                                listState = listState,
+                                audioPlayer = if (audio != null && player != null) {
+                                    { compact, onExpand ->
+                                        AudioMiniPlayer(
+                                            audio = audio,
+                                            player = player,
+                                            compact = compact,
+                                            onExpand = onExpand,
+                                            onClick = {
+                                                closeDrawer()
+                                                onSelectArticle(audio.articleID, null)
+                                            },
+                                            onDismiss = {
+                                                audioController.dismiss()
+                                            },
+                                        )
+                                    }
+                                } else {
+                                    null
+                                },
                             )
                         }
                     ) { innerPadding ->
+                        val bottomPadding = PaddingValues(bottom = innerPadding.calculateBottomPadding())
+
                         ArticleListScaffold(
                             padding = innerPadding,
                             showOnboarding = showOnboarding,
@@ -614,6 +621,7 @@ fun ArticleScreen(
                                 SwipeUpActionBox(
                                     modifier = Modifier.fillMaxSize(),
                                     enabled = canSwipeBottom,
+                                    indicatorPadding = bottomPadding,
                                     onRequestNext = {
                                         onSwipeUp()
                                     },
@@ -625,7 +633,7 @@ fun ArticleScreen(
                                     } else {
                                         ArticleList(
                                             articles = articles,
-                                            contentPadding = PaddingValues(bottom = innerPadding.calculateBottomPadding()),
+                                            contentPadding = bottomPadding,
                                             selectedArticleKey = selectedArticleID,
                                             listState = listState,
                                             enableMarkReadOnScroll = viewModel.markReadOnScrollEnabled,

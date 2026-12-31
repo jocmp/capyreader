@@ -2,6 +2,10 @@ package com.capyreader.app.ui.articles
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,7 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -29,40 +32,62 @@ import com.capyreader.app.ui.navigationTitle
 import com.capyreader.app.ui.theme.CapyTheme
 import com.jocmp.capy.ArticleStatus
 
+/** When not [expanded], only the current status shows, without its label. */
 @Composable
 fun ArticleStatusBar(
     onSelectStatus: (status: ArticleStatus) -> Unit,
     status: ArticleStatus,
     modifier: Modifier = Modifier,
+    expanded: Boolean = true,
 ) {
+    val selectedIndex = options.indexOf(status)
+
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        options.forEach { buttonStatus ->
-            StatusButton(
-                status = buttonStatus,
-                selected = buttonStatus == status,
-                onSelect = { onSelectStatus(buttonStatus) },
-            )
+        options.forEachIndexed { index, buttonStatus ->
+            val isBefore = index < selectedIndex
+            val isAfter = index > selectedIndex
+            val anchor = if (isBefore) Alignment.End else Alignment.Start
+
+            AnimatedVisibility(
+                visible = expanded || index == selectedIndex,
+                enter = fadeIn() + expandHorizontally(expandFrom = anchor),
+                exit = fadeOut() + shrinkHorizontally(shrinkTowards = anchor),
+            ) {
+                StatusButton(
+                    status = buttonStatus,
+                    selected = index == selectedIndex,
+                    expanded = expanded,
+                    onSelect = { onSelectStatus(buttonStatus) },
+                    modifier = Modifier.padding(
+                        start = if (isAfter) ButtonGap else 0.dp,
+                        end = if (isBefore) ButtonGap else 0.dp,
+                    ),
+                )
+            }
         }
     }
 }
+
+private val ButtonGap = 4.dp
 
 @Composable
 private fun StatusButton(
     status: ArticleStatus,
     selected: Boolean,
+    expanded: Boolean,
     onSelect: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val label = stringResource(status.navigationTitle)
     val colors = MaterialTheme.colorScheme
 
     val containerColor by animateColorAsState(
         targetValue = when {
-            selected -> colors.surfaceContainerHighest
-            else -> Color.Transparent
+            selected && expanded -> colors.surfaceContainerHighest
+            else -> colors.surfaceContainerHighest.copy(alpha = 0f)
         },
         label = "statusContainer",
     )
@@ -80,7 +105,7 @@ private fun StatusButton(
         shape = CircleShape,
         color = containerColor,
         contentColor = contentColor,
-        modifier = Modifier.semantics { contentDescription = label },
+        modifier = modifier.semantics { contentDescription = label },
     ) {
         Row(
             modifier = Modifier
@@ -94,7 +119,7 @@ private fun StatusButton(
                 modifier = Modifier.size(iconSize(status)),
             )
 
-            AnimatedVisibility(visible = selected) {
+            AnimatedVisibility(visible = selected && expanded) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Spacer(Modifier.width(8.dp))
                     Text(

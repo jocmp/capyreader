@@ -1,0 +1,110 @@
+package com.capyreader.app.ui.articles
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.capyreader.app.common.AudioEnclosure
+import com.capyreader.app.ui.articles.MarkReadPosition
+import com.capyreader.app.ui.LocalMarkAllReadButtonPosition
+import com.capyreader.app.ui.LocalUnreadCount
+import com.capyreader.app.ui.articles.audio.AudioMiniPlayer
+import com.jocmp.capy.ArticleStatus
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class ArticleStatusBottomBarTest {
+    @get:Rule
+    val composeTestRule = createComposeRule()
+
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+
+    private lateinit var player: Player
+
+    @Before
+    fun setUp() {
+        instrumentation.runOnMainSync {
+            player = ExoPlayer.Builder(instrumentation.targetContext).build()
+        }
+    }
+
+    @After
+    fun tearDown() {
+        instrumentation.runOnMainSync { player.release() }
+    }
+
+    @Test
+    fun tappingArtworkRestoresPlayer() {
+        setBottomBar()
+
+        composeTestRule.onNodeWithContentDescription("Starred").performClick()
+        composeTestRule.onNodeWithContentDescription("Close player").assertDoesNotExist()
+
+        composeTestRule.onNodeWithContentDescription("Episode").performClick()
+        composeTestRule.onNodeWithContentDescription("Close player").assertExists()
+        composeTestRule.onNodeWithContentDescription("Unread").assertDoesNotExist()
+    }
+
+    @Test
+    fun pickingFilterRestoresPlayer() {
+        val picked = mutableListOf<ArticleStatus>()
+        setBottomBar(onSelectStatus = { picked += it })
+
+        composeTestRule.onNodeWithContentDescription("Starred").performClick()
+        assertEquals(emptyList<ArticleStatus>(), picked)
+
+        composeTestRule.onNodeWithContentDescription("Unread").performClick()
+        assertEquals(listOf(ArticleStatus.UNREAD), picked)
+        composeTestRule.onNodeWithContentDescription("Close player").assertExists()
+    }
+
+    private fun setBottomBar(
+        onSelectStatus: (ArticleStatus) -> Unit = {},
+    ) {
+        composeTestRule.setContent {
+            CompositionLocalProvider(
+                LocalMarkAllReadButtonPosition provides MarkReadPosition.FLOATING_ACTION_BUTTON,
+                LocalUnreadCount provides 10L,
+            ) {
+                Box(Modifier.width(400.dp)) {
+                    ArticleStatusBottomBar(
+                        status = ArticleStatus.STARRED,
+                        onSelectStatus = onSelectStatus,
+                        audioPlayer = { compact, onExpand ->
+                            AudioMiniPlayer(
+                                audio = audio,
+                                player = player,
+                                compact = compact,
+                                onExpand = onExpand,
+                                onClick = {},
+                                onDismiss = {},
+                            )
+                        },
+                    )
+                }
+            }
+        }
+    }
+
+    private val audio = AudioEnclosure(
+        articleID = "1",
+        url = "https://example.com/episode.mp3",
+        title = "Episode",
+        feedName = "Podcast",
+        durationSeconds = null,
+        artworkUrl = null,
+    )
+}
