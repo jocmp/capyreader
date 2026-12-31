@@ -423,6 +423,56 @@ class ArticleScreenViewModelTest {
         }
     }
 
+    @Test
+    fun `choosing a sort order rebuilds the list`() = runTest {
+        val unread = ArticleFilter.Articles(articleStatus = ArticleStatus.UNREAD)
+        val viewModel = buildViewModel(unread)
+        advanceUntilIdle()
+
+        viewModel.updateSortOrder(SortOrder.CURATED)
+        advanceUntilIdle()
+
+        assertEquals(SortOrder.CURATED, viewModel.articleList.value.sortOrder)
+    }
+
+    @Test
+    fun `changing the unread sort order in settings rebuilds a list without its own`() = runTest {
+        val viewModel = buildViewModel(ArticleFilter.Articles(articleStatus = ArticleStatus.UNREAD))
+        advanceUntilIdle()
+
+        appPreferences.articleListOptions.getSortOrder(ArticleStatus.UNREAD).set(SortOrder.OLDEST_FIRST)
+        advanceUntilIdle()
+
+        assertEquals(SortOrder.OLDEST_FIRST, viewModel.articleList.value.sortOrder)
+    }
+
+    @Test
+    fun `the reader pages through the curated list's session again after it closes`() = runTest {
+        val unread = ArticleFilter.Articles(articleStatus = ArticleStatus.UNREAD)
+        appPreferences.articleListOptions.getSortOrder(unread).set(SortOrder.CURATED)
+        val viewModel = buildViewModel(unread)
+        advanceUntilIdle()
+        viewModel.shareCuratedSession()
+        val since = articleCutoff.value
+        articleCutoff.reset()
+
+        viewModel.shareCuratedSession()
+
+        assertTrue(since != null)
+        assertEquals(since, articleCutoff.value)
+    }
+
+    @Test
+    fun `feedFilter finds the feed's folder`() = runTest {
+        val feed = Feed(id = "1", subscriptionID = "1", title = "Feed", feedURL = "https://example.com", folderName = "News")
+        coEvery { account.findFeed("1") } returns feed
+        every { account.taggedFeeds } returns flowOf(listOf(feed))
+
+        val filter = buildViewModel().feedFilter("1") as ArticleFilter.Feeds
+
+        assertEquals("News", filter.folderTitle)
+    }
+
     // launchIO runs on the real IO dispatcher, outside the test scheduler.
     private fun sendStatusWork() = WorkManager.getInstance(RuntimeEnvironment.getApplication())
         .getWorkInfosForUniqueWork(SendArticleStatusWorker.WORK_NAME)

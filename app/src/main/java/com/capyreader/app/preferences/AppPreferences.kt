@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.preference.PreferenceManager
 import com.capyreader.app.common.FeedGroup
 import com.capyreader.app.common.ImagePreview
+import com.capyreader.app.preferences.AndroidPreferenceStore
 import com.capyreader.app.refresher.RefreshInterval
 import com.capyreader.app.ui.articles.ArticleListFontScale
 import com.capyreader.app.ui.articles.DefaultPaneExpansionIndex
@@ -14,10 +15,12 @@ import com.jocmp.capy.articles.FontOption
 import com.jocmp.capy.articles.FontSize
 import com.jocmp.capy.articles.SortOrder
 import com.jocmp.capy.articles.TextAlignment
-import com.capyreader.app.preferences.AndroidPreferenceStore
 import com.jocmp.capy.preferences.Preference
 import com.jocmp.capy.preferences.PreferenceStore
 import com.jocmp.capy.preferences.getEnum
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.serialization.json.Json
 
 class AppPreferences(context: Context) {
@@ -167,7 +170,26 @@ class AppPreferences(context: Context) {
         }
 
         fun getSortOrder(filter: ArticleFilter): Preference<SortOrder> {
-            return getSortOrder(filter.status)
+            val statusSortOrder = getSortOrder(filter.status)
+
+            if (!filter.canCurate) {
+                return statusSortOrder
+            }
+
+            val list = if (filter is ArticleFilter.Today) "today" else "all"
+
+            return preferenceStore.getEnum(
+                "article_list_sort_order_unread_$list",
+                statusSortOrder.get()
+            )
+        }
+
+        /** Also follows the order set for the status, which applies until the list has its own. */
+        fun sortOrderChanges(filter: ArticleFilter): Flow<SortOrder> {
+            return combine(
+                getSortOrder(filter.status).changes(),
+                getSortOrder(filter).changes(),
+            ) { _, _ -> getSortOrder(filter).get() }.distinctUntilChanged()
         }
 
         private val legacySortOrder: Preference<SortOrder>

@@ -274,6 +274,8 @@
     <string name="article_list_sort_oldest_first">Oldest First</string>
     <string name="article_list_sort_newest">Newest</string>
     <string name="article_list_sort_oldest">Oldest</string>
+    <string name="article_list_sort_curated">Curated</string>
+    <string name="article_list_show_more">Show more</string>
     <string name="settings_gestures_list_back_navigation_action">Back Navigation Action</string>
     <string name="settings_gestures_list_back_navigation_system_back">Default</string>
     <string name="settings_gestures_list_back_navigation_open_drawer">Open Navigation Drawer</string>

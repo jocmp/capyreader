@@ -1,6 +1,7 @@
 package com.capyreader.app.preferences
 
 import androidx.preference.PreferenceManager
+import com.jocmp.capy.ArticleFilter
 import com.jocmp.capy.ArticleStatus
 import com.jocmp.capy.articles.SortOrder
 import org.junit.After
@@ -69,5 +70,31 @@ class AppPreferencesTest {
             SortOrder.NEWEST_FIRST,
             appPreferences.articleListOptions.getSortOrder(ArticleStatus.STARRED).get()
         )
+    }
+
+    @Test
+    fun `unread all articles and today remember their own sort order`() {
+        val options = appPreferences.articleListOptions
+        val all = ArticleFilter.Articles(ArticleStatus.UNREAD)
+        val today = ArticleFilter.Today(ArticleStatus.UNREAD)
+        val feed = ArticleFilter.Feeds("1", folderTitle = null, feedStatus = ArticleStatus.UNREAD)
+
+        options.getSortOrder(all).set(SortOrder.CURATED)
+        options.getSortOrder(today).set(SortOrder.OLDEST_FIRST)
+
+        assertEquals(SortOrder.CURATED, options.getSortOrder(all).get())
+        assertEquals(SortOrder.OLDEST_FIRST, options.getSortOrder(today).get())
+        assertEquals(SortOrder.NEWEST_FIRST, options.getSortOrder(feed).get())
+        assertEquals(SortOrder.NEWEST_FIRST, options.getSortOrder(all.withStatus(ArticleStatus.ALL)).get())
+    }
+
+    @Test
+    fun `unread lists follow the status sort order until they have their own`() {
+        val options = appPreferences.articleListOptions
+        val all = ArticleFilter.Articles(ArticleStatus.UNREAD)
+
+        options.getSortOrder(ArticleStatus.UNREAD).set(SortOrder.OLDEST_FIRST)
+
+        assertEquals(SortOrder.OLDEST_FIRST, options.getSortOrder(all).get())
     }
 }

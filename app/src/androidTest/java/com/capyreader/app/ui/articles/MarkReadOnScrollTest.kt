@@ -11,16 +11,19 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import com.capyreader.app.MainActivity
 import com.capyreader.app.R
+import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.testing.OfflineAccountRule
 import com.capyreader.app.testing.OfflineArticle
 import com.jocmp.capy.ArticleFilter
 import com.jocmp.capy.ArticleStatus
+import com.jocmp.capy.articles.SortOrder
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.koin.core.context.GlobalContext
 import java.time.ZonedDateTime
 
 @RunWith(AndroidJUnit4::class)
@@ -127,6 +130,74 @@ class MarkReadOnScrollTest {
             refreshAll()
 
             assertTrue(waitForText("Later article 1"))
+        }
+    }
+
+    @Test
+    fun reorderedCuratedListKeepsUnseenArticlesUnread() {
+        val now = ZonedDateTime.now()
+        val sortOrder = GlobalContext.get().get<AppPreferences>().articleListOptions
+            .getSortOrder(ArticleFilter.Articles(articleStatus = ArticleStatus.UNREAD))
+
+        fun article(feed: String, minutesAgo: Long) = OfflineArticle(
+            id = "$feed-$minutesAgo",
+            title = "$feed article $minutesAgo",
+            publishedAt = now.minusMinutes(minutesAgo),
+        )
+
+        // Ties go to the newest post, so A is listed first until it posts again.
+        val second = (11L..15L).map { article("B", it) }
+        delegate.seedFeed("A", (1L..5L).map { article("A", it) })
+        delegate.seedFeed("B", second)
+        listOf("C", "D", "E").forEach { feed -> delegate.seedFeed(feed, (21L..30L).map { article(feed, it) }) }
+        sortOrder.set(SortOrder.CURATED)
+
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use {
+                assertTrue(waitForText("A article 1"))
+                SystemClock.sleep(SETTLE_MILLIS)
+
+                delegate.seedFeed("A", listOf(article("A", 0)))
+                SystemClock.sleep(SETTLE_MILLIS)
+
+                assertEquals(emptyList<String>(), readIDs(second))
+            }
+        } finally {
+            sortOrder.delete()
+        }
+    }
+
+    @Test
+    fun curatedListReorderedMidDragKeepsUnseenArticlesUnread() {
+        val now = ZonedDateTime.now()
+        val sortOrder = GlobalContext.get().get<AppPreferences>().articleListOptions
+            .getSortOrder(ArticleFilter.Articles(articleStatus = ArticleStatus.UNREAD))
+
+        fun article(feed: Int, minutesAgo: Long) = OfflineArticle(
+            id = "$feed-$minutesAgo",
+            title = "Feed $feed article $minutesAgo",
+            publishedAt = now.minusMinutes(minutesAgo),
+        )
+
+        val feeds = (1..12).associateWith { feed -> (1L..5L).map { article(feed, feed * 10 + it) } }
+        feeds.forEach { (feed, articles) -> delegate.seedFeed("$feed", articles) }
+        sortOrder.set(SortOrder.CURATED)
+
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use {
+                assertTrue(waitForText("Feed 1 article 11"))
+
+                dragWithPause {
+                    // Feed 1 now posts the most, so every other feed moves above it.
+                    delegate.seedFeed("1", listOf(article(1, 0)))
+                    SystemClock.sleep(SETTLE_MILLIS)
+                }
+                SystemClock.sleep(SETTLE_MILLIS * 2)
+
+                assertEquals(emptyList<String>(), readIDs(feeds.filterKeys { it > 6 }.values.flatten()))
+            }
+        } finally {
+            sortOrder.delete()
         }
     }
 

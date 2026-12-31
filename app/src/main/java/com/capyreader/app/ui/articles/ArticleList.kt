@@ -23,6 +23,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -39,6 +40,7 @@ import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.ui.isSinglePane
 import com.jocmp.capy.Article
 import com.jocmp.capy.MarkRead
+import com.jocmp.capy.articles.SortOrder
 import kotlinx.coroutines.delay
 import org.koin.compose.koinInject
 import java.time.LocalDateTime
@@ -55,10 +57,14 @@ fun ArticleList(
     showNewArticles: Boolean = false,
     scrollToTop: () -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(),
+    grouped: Boolean = false,
+    feedsWithMore: Set<String> = emptySet(),
+    onOpenFeed: (feedID: String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val articleOptions = rememberArticleOptions().copy(
         dim = dimReadArticles,
+        grouped = grouped,
     )
     val currentTime = rememberCurrentTime()
     val localDensity = LocalDensity.current
@@ -83,17 +89,33 @@ fun ArticleList(
                             if (item == null) {
                                 PlaceholderArticleRow(articleOptions.imagePreview)
                             } else {
-                                ArticleRow(
-                                    article = item,
-                                    index = index,
-                                    selected = selectedArticleKey == item.id,
-                                    onSelect = {
-                                        onSelect(item)
-                                    },
-                                    onMarkAllRead = onMarkAllRead,
-                                    currentTime = currentTime,
-                                    options = articleOptions
-                                )
+                                val row = @Composable {
+                                    ArticleRow(
+                                        article = item,
+                                        index = index,
+                                        selected = selectedArticleKey == item.id,
+                                        onSelect = {
+                                            onSelect(item)
+                                        },
+                                        onMarkAllRead = onMarkAllRead,
+                                        currentTime = currentTime,
+                                        options = articleOptions
+                                    )
+                                }
+
+                                if (grouped) {
+                                    CuratedFeedGroup(
+                                        articles = articles,
+                                        index = index,
+                                        article = item,
+                                        showIcon = articleOptions.showIcon,
+                                        hasMore = item.feedID in feedsWithMore,
+                                        onOpenFeed = onOpenFeed,
+                                        row = row,
+                                    )
+                                } else {
+                                    row()
+                                }
                             }
                         }
                     }
@@ -130,19 +152,33 @@ fun ArticleList(
  * In a two-pane layout the list stays beside the reader, so keep the selected article in view
  * (e.g. when stepping next/previous) by scrolling to it when it isn't already visible.
  */
+/**
+ * Keeps the list on the open article. A new sort order leaves the list at the top, and it follows
+ * the article again once its row is in view.
+ */
 @Composable
 fun ScrollToSelectedArticleEffect(
     selectedArticleKey: String?,
     articles: LazyPagingItems<Article>,
     listState: LazyListState,
+    sortOrder: SortOrder = SortOrder.default,
 ) {
+    var followedSortOrder by remember { mutableStateOf(sortOrder) }
     val isSinglePane = isSinglePane()
 
-    LaunchedEffect(selectedArticleKey, isSinglePane, articles.itemCount) {
-        if (isSinglePane) return@LaunchedEffect
-        val id = selectedArticleKey ?: return@LaunchedEffect
-        val index = articles.itemSnapshotList.indexOfFirst { it?.id == id }
-        if (index > -1 && listState.layoutInfo.visibleItemsInfo.none { it.index == index }) {
+    LaunchedEffect(selectedArticleKey, isSinglePane, articles.itemCount, sortOrder) {
+        if (isSinglePane || selectedArticleKey == null) {
+            followedSortOrder = sortOrder
+            return@LaunchedEffect
+        }
+        // The list may not have laid out the new order yet.
+        withFrameNanos {}
+
+        val index = articles.itemSnapshotList.indexOfFirst { it?.id == selectedArticleKey }
+
+        if (listState.layoutInfo.visibleItemsInfo.any { it.index == index }) {
+            followedSortOrder = sortOrder
+        } else if (index > -1 && followedSortOrder == sortOrder) {
             listState.animateScrollToItem(index)
         }
     }

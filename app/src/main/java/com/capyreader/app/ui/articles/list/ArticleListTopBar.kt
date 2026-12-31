@@ -21,6 +21,7 @@ import com.jocmp.capy.ArticleFilter
 import com.jocmp.capy.Feed
 import com.jocmp.capy.SavedSearch
 import com.jocmp.capy.accounts.Source
+import com.jocmp.capy.articles.SortOrder
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -35,6 +36,8 @@ fun ArticleListTopBar(
     feeds: List<Feed>,
     savedSearches: List<SavedSearch>,
     source: Source,
+    sortOrder: SortOrder,
+    onSelectSortOrder: (SortOrder) -> Unit,
 ) {
     // Search runs in its own full-surface overlay (see SearchView), so the list top bar only needs
     // to launch it; the active-search field/back-arrow used to live here.
@@ -67,6 +70,8 @@ fun ArticleListTopBar(
                 onRequestSearch = { search.start() },
                 hideSearchIcon = false,
                 source = source,
+                sortOrder = sortOrder,
+                onSelectSortOrder = onSelectSortOrder,
             )
         }
     )
@@ -88,5 +93,7 @@ private fun FeedListTopBarPreview() {
         feeds = listOf(),
         savedSearches = emptyList(),
         source = Source.LOCAL,
+        sortOrder = SortOrder.default,
+        onSelectSortOrder = {},
     )
 }

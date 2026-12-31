@@ -64,7 +64,7 @@ Grouped by where the setting takes effect.
   - Export: OPML, starred articles
   - Log out / delete account
 - **Article List**
-  - Article Sort: newest/oldest per status
+  - Article Sort: newest/oldest per status. All Articles and Today keep their own order when filtered to Unread, set from the list's sort menu, which also has Curated
   - Layout: live preview, font size, feed name, feed icons, summary, shorten titles, image preview, unread badges (count, dot, or hide; per-feed and per-saved-search toggles live in each item's menu and apply to dots only)
   - Gestures: swipe right, swipe left, swipe up, back navigation, mark as read on scroll
   - Mark All As Read: confirm, after read all

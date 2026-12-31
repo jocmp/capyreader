@@ -22,12 +22,14 @@ import com.capyreader.app.ui.LocalMarkAllReadButtonPosition
 import com.capyreader.app.ui.articles.list.FeedActionMenu
 import com.capyreader.app.ui.articles.list.FolderActionMenu
 import com.capyreader.app.ui.articles.list.MarkAllReadButton
+import com.capyreader.app.ui.articles.list.SortOrderMenu
 import com.capyreader.app.ui.fixtures.FeedSample
 import com.capyreader.app.ui.fixtures.PreviewKoinApplication
 import com.jocmp.capy.ArticleFilter
 import com.jocmp.capy.ArticleStatus
 import com.jocmp.capy.Feed
 import com.jocmp.capy.accounts.Source
+import com.jocmp.capy.articles.SortOrder
 
 @Composable
 fun FilterActionMenu(
@@ -37,6 +39,8 @@ fun FilterActionMenu(
     onRequestSearch: () -> Unit,
     hideSearchIcon: Boolean,
     source: Source,
+    sortOrder: SortOrder = SortOrder.default,
+    onSelectSortOrder: (SortOrder) -> Unit = {},
 ) {
     val markReadPosition = LocalMarkAllReadButtonPosition.current
     val (expanded, setMenuExpanded) = remember(filter) { mutableStateOf(false) }
@@ -47,6 +51,13 @@ fun FilterActionMenu(
 
     Row {
         Spacer(Modifier.width(48.dp))
+        if (filter.canCurate) {
+            SortOrderMenu(
+                selected = sortOrder,
+                onSelect = onSelectSortOrder,
+            )
+        }
+
         if (!hideSearchIcon) {
             IconButton(onClick = onRequestSearch) {
                 Icon(

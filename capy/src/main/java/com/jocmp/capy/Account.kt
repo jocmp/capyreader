@@ -49,6 +49,7 @@ import kotlinx.coroutines.sync.withLock
 import okhttp3.OkHttpClient
 import java.io.InputStream
 import java.net.URI
+import java.time.OffsetDateTime
 import java.time.ZonedDateTime
 
 data class Account(
@@ -398,6 +399,10 @@ data class Account(
             articleID = articleID,
             query = query,
         )
+    }
+
+    fun curatedFeedsWithMore(filter: ArticleFilter, since: OffsetDateTime?): Flow<Set<String>> {
+        return articleRecords.curatedFeedsWithMore(filter = filter, since = since)
     }
 
     fun countUnread(
