@@ -37,6 +37,14 @@ class AccountPreferences(
     val lastRefreshedAt: Preference<Long>
         get() = store.getLong("last_refreshed_at", 0L)
 
+    /** The length of time chosen in the retired "Keep read articles" setting. */
+    internal val legacyAutoDelete: Preference<String>
+        get() = store.getString("auto_delete_articles", "")
+
+    /** Articles published before this were deleted as read under a shorter retention, or 0. */
+    internal val readBefore: Preference<Long>
+        get() = store.getLong("read_before", 0L)
+
     suspend fun touchLastRefreshedAt(at: ZonedDateTime = TimeHelpers.nowUTC()) {
         lastRefreshedAt.set(at.toEpochSecond())
     }

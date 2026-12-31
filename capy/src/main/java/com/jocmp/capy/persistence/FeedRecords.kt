@@ -43,6 +43,11 @@ internal class FeedRecords(private val database: Database) {
         )
     }
 
+    suspend fun hasRefreshed(feedID: String): Boolean = withIOContext {
+        database.feedsQueries.findConditionalGet(feedID).executeAsOneOrNull()
+            ?.conditional_get_refreshed_at != null
+    }
+
     private fun isConditionalGetExpired(refreshedAt: Long): Boolean {
         val expiresAt = refreshedAt.toDateTimeFromSeconds.plusDays(CONDITIONAL_GET_TTL_DAYS)
 
