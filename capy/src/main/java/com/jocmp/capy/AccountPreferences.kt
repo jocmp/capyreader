@@ -41,6 +41,16 @@ class AccountPreferences(
     val lastRefreshedAt: Preference<Long>
         get() = store.getLong("last_refreshed_at", 0L)
 
+    /** Epoch seconds of the first background refresh in a row that couldn't reach the server */
+    val unreachableSince: Preference<Long>
+        get() = store.getLong("unreachable_since", 0L)
+
+    val unreachableAttempts: Preference<Int>
+        get() = store.getInt("unreachable_attempts", 0)
+
+    val unreachableNotified: Preference<Boolean>
+        get() = store.getBoolean("unreachable_notified", false)
+
     suspend fun touchLastRefreshedAt(at: ZonedDateTime = TimeHelpers.nowUTC()) {
         lastRefreshedAt.set(at.toEpochSecond())
     }

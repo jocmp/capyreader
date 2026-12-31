@@ -16,12 +16,23 @@ class RefreshFeedsWorker(
     override suspend fun doWork(): Result {
         CapyLog.info("refresh_feeds_worker:start")
         return try {
-            refresher.refresh()
-            CapyLog.info("refresh_feeds_worker:success")
-            Result.success()
+            refresher.refresh(isRetry = inputData.getBoolean(IS_RETRY, false)).fold(
+                onSuccess = {
+                    CapyLog.info("refresh_feeds_worker:success")
+                    Result.success()
+                },
+                onFailure = {
+                    CapyLog.error("refresh_feeds_worker", it)
+                    Result.failure()
+                }
+            )
         } catch (e: Exception) {
             CapyLog.error("refresh_feeds_worker", e)
             Result.failure()
         }
+    }
+
+    companion object {
+        const val IS_RETRY = "is_retry"
     }
 }

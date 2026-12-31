@@ -125,19 +125,54 @@ class RefreshSchedulerTest {
         assertTrue(workInfos().isEmpty())
     }
 
+    @Test
+    fun retry_runsWithoutNetworkConstraint() {
+        RefreshScheduler(context, appPreferences()).retry()
+
+        assertEquals(
+            NetworkType.NOT_REQUIRED,
+            workInfos(RefreshScheduler.RETRY_WORK_NAME).single().constraints.requiredNetworkType
+        )
+    }
+
+    @Test
+    fun retry_wifiOnly_waitsForWiFi() {
+        wifiOnly = true
+
+        RefreshScheduler(context, appPreferences()).retry()
+
+        assertRequiresWiFi(workInfos(RefreshScheduler.RETRY_WORK_NAME).single())
+    }
+
+    @Test
+    fun retry_replacesRetryWaitingForWiFi() {
+        wifiOnly = true
+        val scheduler = RefreshScheduler(context, appPreferences())
+        scheduler.retry()
+
+        wifiOnly = false
+        scheduler.retry()
+
+        assertEquals(
+            NetworkType.NOT_REQUIRED,
+            workInfos(RefreshScheduler.RETRY_WORK_NAME).single().constraints.requiredNetworkType
+        )
+    }
+
     private fun assertRequiresWiFi(info: WorkInfo) {
         val request = info.constraints.requiredNetworkRequest!!
 
         assertTrue(request.hasTransport(NetworkCapabilities.TRANSPORT_WIFI))
         assertTrue(request.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET))
         assertFalse(request.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR))
+        assertFalse(request.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN))
     }
 
     private fun workInfo(): WorkInfo = workInfos().single()
 
-    private fun workInfos(): List<WorkInfo> =
+    private fun workInfos(name: String = RefreshScheduler.WORK_NAME): List<WorkInfo> =
         WorkManager.getInstance(context)
-            .getWorkInfosForUniqueWork(RefreshScheduler.WORK_NAME)
+            .getWorkInfosForUniqueWork(name)
             .get()
 
     private fun appPreferences(): AppPreferences {
