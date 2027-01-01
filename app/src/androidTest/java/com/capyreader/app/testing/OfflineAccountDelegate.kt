@@ -38,7 +38,25 @@ class OfflineAccountDelegate(private val database: Database) : AccountDelegate {
                 read_later = false,
             )
 
-            articles.forEach(::insert)
+            articles.forEach { insert(it) }
+        }
+    }
+
+    fun seedFeed(title: String, articles: List<OfflineArticle>) {
+        database.transaction {
+            database.feedsQueries.upsert(
+                id = title,
+                subscription_id = title,
+                title = title,
+                feed_url = "https://example.com/$title",
+                site_url = "https://example.com/$title",
+                favicon_url = null,
+                priority = null,
+                itunes_image_url = null,
+                read_later = false,
+            )
+
+            articles.forEach { insert(it, feedID = title) }
         }
     }
 
@@ -68,7 +86,7 @@ class OfflineAccountDelegate(private val database: Database) : AccountDelegate {
         pending.release.await()
 
         database.transaction {
-            pending.articles.forEach(::insert)
+            pending.articles.forEach { insert(it) }
         }
 
         return Result.success(Unit)
@@ -121,10 +139,10 @@ class OfflineAccountDelegate(private val database: Database) : AccountDelegate {
         return Result.success(Unit)
     }
 
-    private fun insert(article: OfflineArticle) {
+    private fun insert(article: OfflineArticle, feedID: String = FEED_ID) {
         database.articlesQueries.create(
             id = article.id,
-            feed_id = FEED_ID,
+            feed_id = feedID,
             title = article.title,
             author = null,
             content_html = article.contentHTML,

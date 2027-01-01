@@ -4,6 +4,10 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 sealed class ArticleFilter(open val status: ArticleStatus) {
+    /** Whether the list can use [com.jocmp.capy.articles.SortOrder.CURATED]. */
+    val canCurate: Boolean
+        get() = status == ArticleStatus.UNREAD && (this is Articles || this is Today)
+
     fun isFolderSelected(folder: Folder): Boolean {
         return this is Folders && this.folderTitle == folder.title
     }

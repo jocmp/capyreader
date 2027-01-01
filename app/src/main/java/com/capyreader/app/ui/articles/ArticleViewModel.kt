@@ -24,6 +24,7 @@ import com.jocmp.capy.logging.CapyLog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -43,6 +44,8 @@ class ArticleViewModel(
 ) : AndroidViewModel(application) {
 
     private var fullContentJob: Job? = null
+
+    private var neighborsJob: Job? = null
 
     private var currentArticleID: String? = null
 
@@ -98,16 +101,20 @@ class ArticleViewModel(
             }
         }
 
-        viewModelScope.launchIO {
-            val (previous, next) = account.neighbors(
-                filter = filter,
-                sortOrder = appPreferences.articleListOptions.getSortOrder(filter).get(),
-                since = articleCutoff.value,
-                articleID = articleID,
-                query = searchQuery,
-            )
-            previousArticleID = previous
-            nextArticleID = next
+        neighborsJob?.cancel()
+        // Follows the sort order, which can change from the list beside the reader.
+        neighborsJob = viewModelScope.launchIO {
+            appPreferences.articleListOptions.sortOrderChanges(filter).collectLatest { sortOrder ->
+                val (previous, next) = account.neighbors(
+                    filter = filter,
+                    sortOrder = sortOrder,
+                    since = articleCutoff.value,
+                    articleID = articleID,
+                    query = searchQuery,
+                )
+                previousArticleID = previous
+                nextArticleID = next
+            }
         }
     }
 

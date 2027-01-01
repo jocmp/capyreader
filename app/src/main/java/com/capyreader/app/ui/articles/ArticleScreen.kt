@@ -97,6 +97,7 @@ import com.jocmp.capy.Feed
 import com.jocmp.capy.Folder
 import com.jocmp.capy.MarkRead
 import com.jocmp.capy.SavedSearch
+import com.jocmp.capy.articles.SortOrder
 import com.jocmp.capy.common.launchUI
 import com.jocmp.capy.logging.CapyLog
 import kotlinx.coroutines.FlowPreview
@@ -168,6 +169,7 @@ fun ArticleScreen(
     val articleList by viewModel.articleList.collectAsStateWithLifecycle()
     val presentedArticles = rememberPresentedArticles(articleList)
     val articles = presentedArticles.items
+    val feedsWithMore by articleList.feedsWithMore.collectAsStateWithLifecycle()
     val searchResults = viewModel.searchResults.collectAsLazyPagingItems()
 
     val onMarkAllRead = { range: MarkRead ->
@@ -248,6 +250,7 @@ fun ArticleScreen(
         ScrollToSelectedArticleEffect(
             selectedArticleKey = selectedArticleID,
             articles = articles,
+            sortOrder = presentedArticles.sortOrder,
             listState = listState,
         )
 
@@ -261,12 +264,19 @@ fun ArticleScreen(
             saver = ArticleFilter.Saver
         ) { mutableStateOf(null) }
 
-        val presentedFilter = presentedArticles.filter
+        val (scrolledSortOrder, setScrolledSortOrder) = rememberSaveable {
+            mutableStateOf<SortOrder?>(null)
+        }
 
-        if (presentedFilter != scrolledFilter) {
+        val presentedFilter = presentedArticles.filter
+        val presentedSortOrder = presentedArticles.sortOrder
+
+        if (presentedFilter != scrolledFilter || presentedSortOrder != scrolledSortOrder) {
             SideEffect {
                 listState.requestScrollToItem(0)
+                viewModel.resetScrollHighWaterMark()
                 setScrolledFilter(presentedFilter)
+                setScrolledSortOrder(presentedSortOrder)
             }
         }
 
@@ -287,6 +297,7 @@ fun ArticleScreen(
             listState = listState,
             articles = articles,
             active = !search.isActive,
+            reorders = presentedSortOrder == SortOrder.CURATED,
             scrollHighWaterMark = viewModel.scrollHighWaterMark,
             updateScrollHighWaterMark = viewModel::updateScrollHighWaterMark,
             clampScrollHighWaterMark = viewModel::clampScrollHighWaterMark,
@@ -415,6 +426,8 @@ fun ArticleScreen(
                 viewModel.markReadAsync(article.id)
                 linkOpener.open(url.toString().toUri())
             } else {
+                viewModel.shareCuratedSession()
+
                 val searchQuery = search.query.takeIf { search.isActive && !it.isNullOrBlank() }
                 onSelectArticle(article.id, searchQuery)
             }
@@ -436,6 +449,10 @@ fun ArticleScreen(
             } else {
                 onSelectFilter(filter.withStatus(status))
             }
+        }
+
+        val selectFeedID = { feedID: String ->
+            openDrawerSelection { viewModel.feedFilter(feedID)?.let(onSelectFilter) }
         }
 
         val selectFeed = { feed: Feed, folderTitle: String? ->
@@ -561,6 +578,8 @@ fun ArticleScreen(
                                 feeds = allFeeds,
                                 savedSearches = savedSearches,
                                 source = viewModel.source,
+                                sortOrder = articleList.sortOrder,
+                                onSelectSortOrder = viewModel::updateSortOrder,
                             )
                         },
                         snackbarHost = {
@@ -584,6 +603,7 @@ fun ArticleScreen(
                                             onExpand = onExpand,
                                             onClick = {
                                                 closeDrawer()
+                                                viewModel.shareCuratedSession()
                                                 onSelectArticle(audio.articleID, null)
                                             },
                                             onDismiss = {
@@ -640,6 +660,9 @@ fun ArticleScreen(
                                             enableMarkReadOnScroll = viewModel.markReadOnScrollEnabled,
                                             dimReadArticles = presentedArticles.filter.status != ArticleStatus.STARRED,
                                             showNewArticles = newArticles.isVisible,
+                                            grouped = presentedArticles.sortOrder == SortOrder.CURATED,
+                                            feedsWithMore = feedsWithMore,
+                                            onOpenFeed = { selectFeedID(it) },
                                             scrollToTop = { scrollToTop() },
                                             onMarkAllRead = { range ->
                                                 onMarkAllRead(range)
@@ -880,6 +903,7 @@ private fun MarkReadOnScrollEffect(
     listState: LazyListState,
     articles: LazyPagingItems<Article>,
     active: Boolean,
+    reorders: Boolean = false,
     scrollHighWaterMark: Int,
     updateScrollHighWaterMark: (Int) -> Unit,
     clampScrollHighWaterMark: (Int) -> Unit,
@@ -895,6 +919,7 @@ private fun MarkReadOnScrollEffect(
     val currentArticles by rememberUpdatedState(articles)
     val currentHighWaterMark by rememberUpdatedState(scrollHighWaterMark)
     val currentActive by rememberUpdatedState(active)
+    val currentReorders by rememberUpdatedState(reorders)
     var lastItemCount by remember { mutableIntStateOf(0) }
 
     if (enabled) {
@@ -919,6 +944,25 @@ private fun MarkReadOnScrollEffect(
             snapshotFlow { currentArticles.itemCount }
                 .distinctUntilChanged()
                 .collect(clampScrollHighWaterMark)
+        }
+
+        // A sync can reorder a curated list without changing its count. The list stays on the same
+        // row, which would put the rows moved above it in the scrolled past range. This can't wait
+        // for a drag to end, as they'd be marked read by then.
+        LaunchedEffect(listState) {
+            var previous = listState.layoutInfo.visibleItemsInfo.firstOrNull()
+
+            snapshotFlow { listState.layoutInfo.visibleItemsInfo.firstOrNull() }
+                .collect { first ->
+                    val pushedDown = first != null &&
+                        first.key == previous?.key &&
+                        first.index > (previous?.index ?: first.index)
+                    previous = first
+
+                    if (currentReorders && pushedDown) {
+                        listState.requestScrollToItem(0)
+                    }
+                }
         }
 
         LaunchedEffect(listState) {

@@ -1,5 +1,7 @@
 package com.capyreader.app.testing
 
+import androidx.preference.PreferenceManager
+import androidx.test.platform.app.InstrumentationRegistry
 import com.capyreader.app.loadAccountModules
 import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.unloadAccountModules
@@ -87,5 +89,15 @@ class OfflineAccountRule(
         if (previousAccountID.isNotBlank()) {
             loadAccountModules()
         }
+
+        flushPreferences()
+    }
+
+    /** Preferences save in the background, which the test process may not live long enough for. */
+    private fun flushPreferences() {
+        PreferenceManager
+            .getDefaultSharedPreferences(InstrumentationRegistry.getInstrumentation().targetContext)
+            .edit()
+            .commit()
     }
 }

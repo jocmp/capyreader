@@ -16,6 +16,7 @@ import com.jocmp.capy.common.transactionWithErrorHandling
 import com.jocmp.capy.common.withIOContext
 import com.jocmp.capy.db.Database
 import com.jocmp.capy.persistence.articles.ByArticleStatus
+import com.jocmp.capy.persistence.articles.ByCurated
 import com.jocmp.capy.persistence.articles.ByFeed
 import com.jocmp.capy.persistence.articles.BySavedSearch
 import com.jocmp.capy.persistence.articles.ByToday
@@ -23,6 +24,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
+import java.time.OffsetDateTime
 import java.time.ZonedDateTime
 
 class ArticleRecords(
@@ -32,6 +34,7 @@ class ArticleRecords(
     val byFeed = ByFeed(database)
     val bySavedSearch = BySavedSearch(database)
     val byToday = ByToday(database)
+    val byCurated = ByCurated(database)
 
     suspend fun find(articleID: String): Article? = withIOContext {
         database.articlesQueries.findBy(
@@ -326,6 +329,19 @@ class ArticleRecords(
         return database.articlesQueries.filterUnreadStatuses(ids).executeAsList()
     }
 
+    /** IDs of feeds with unread posts that a curated list leaves out. */
+    fun curatedFeedsWithMore(filter: ArticleFilter, since: OffsetDateTime?): Flow<Set<String>> {
+        return byCurated.feedsWithMore(filter, since)
+            .asFlow()
+            .mapToList(Dispatchers.IO)
+            .map { it.toSet() }
+    }
+
+    /** Search results are never curated. */
+    fun isCurated(filter: ArticleFilter, sortOrder: SortOrder, query: String?): Boolean {
+        return sortOrder == SortOrder.CURATED && filter.canCurate && query.isNullOrBlank()
+    }
+
     /**
      * The previous/next article id relative to [articleID] in the order/membership [filter] shows.
      * [since] is the session cutoff (keeps this-session reads/unstars pinned), matching the list.
@@ -337,6 +353,10 @@ class ArticleRecords(
         articleID: String,
         query: String? = null,
     ): Pair<String?, String?> {
+        if (isCurated(filter, sortOrder, query)) {
+            return byCurated.neighbors(filter, since = since, articleID = articleID)
+        }
+
         return when (filter) {
             is ArticleFilter.Articles -> byStatus.neighbors(
                 filter.articleStatus,
@@ -392,6 +412,11 @@ class ArticleRecords(
         query: String?,
         since: java.time.OffsetDateTime? = null,
     ): List<String> {
+        // Marking all includes the posts that the curated list leaves out.
+        if (range != MarkRead.All && isCurated(filter, sortOrder, query)) {
+            return byCurated.unreadArticleIDs(filter, range = range, since = since)
+        }
+
         val ids = when (filter) {
             is ArticleFilter.Articles -> byStatus.unreadArticleIDs(
                 filter.articleStatus,

@@ -62,7 +62,7 @@ private fun SortOrderRow(
     selected: SortOrder,
     update: (SortOrder) -> Unit,
 ) {
-    val options = SortOrder.entries
+    val options = listOf(SortOrder.NEWEST_FIRST, SortOrder.OLDEST_FIRST)
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -104,6 +104,7 @@ private fun translationKey(sortOrder: SortOrder) =
     when (sortOrder) {
         SortOrder.NEWEST_FIRST -> R.string.article_list_sort_newest
         SortOrder.OLDEST_FIRST -> R.string.article_list_sort_oldest
+        SortOrder.CURATED -> R.string.article_list_sort_curated
     }
 
 @Preview

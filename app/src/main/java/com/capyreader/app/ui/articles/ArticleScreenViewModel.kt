@@ -64,6 +64,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import java.time.OffsetDateTime
@@ -173,7 +174,7 @@ class ArticleScreenViewModel(
         ArticlePagerKey(filter = session.filter, query = null, since = session.since, sort = sort)
 
     private fun listPagerKeys(session: ListSession): Flow<ArticlePagerKey> =
-        appPreferences.articleListOptions.getSortOrder(session.filter).changes().map { sort ->
+        appPreferences.articleListOptions.sortOrderChanges(session.filter).map { sort ->
             listPagerKey(session, sort)
         }
 
@@ -192,7 +193,18 @@ class ArticleScreenViewModel(
             filter = key.filter,
             sortOrder = key.sort,
             articles = pagerFlow(key).cachedIn(scope),
+            feedsWithMore = feedsWithMore(key, scope),
         )
+    }
+
+    private fun feedsWithMore(key: ArticlePagerKey, scope: CoroutineScope): StateFlow<Set<String>> {
+        if (key.sort != SortOrder.CURATED || !key.filter.canCurate) {
+            return MutableStateFlow(emptySet())
+        }
+
+        return account.curatedFeedsWithMore(filter = key.filter, since = key.since)
+            .flowOn(ioDispatcher)
+            .stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptySet())
     }
 
     private fun pagerFlow(key: ArticlePagerKey): Flow<PagingData<Article>> =
@@ -383,15 +395,45 @@ class ArticleScreenViewModel(
         }
     }
 
-    /** The filter for a feed, or null when a sync has removed it. */
-    suspend fun feedFilter(feedID: String, folderTitle: String? = null): ArticleFilter? = withIOContext {
+    fun updateSortOrder(sortOrder: SortOrder) {
+        // Ahead of the change, which has an open reader look up its neighbors again.
+        if (sortOrder == SortOrder.CURATED) {
+            articleCutoff.set(listSession.value.since)
+        }
+
+        appPreferences.articleListOptions.getSortOrder(latestFilter).set(sortOrder)
+    }
+
+    /**
+     * Pages the reader through the curated list as it stands. Closing the reader ends its session,
+     * and a new one would move a feed's next posts up in place of the ones already read.
+     */
+    fun shareCuratedSession() {
+        val session = listSession.value
+
+        if (session.filter.canCurate && sortOrder(session.filter) == SortOrder.CURATED) {
+            articleCutoff.set(session.since)
+        }
+    }
+
+    /** The filter for a feed, in its folder if it has one, or null when a sync has removed it. */
+    suspend fun feedFilter(
+        feedID: String,
+        folderTitle: String? = null,
+    ): ArticleFilter? = withIOContext {
         account.findFeed(feedID)?.let { feed ->
             ArticleFilter.Feeds(
                 feedID = feed.id,
-                folderTitle = folderTitle,
+                folderTitle = folderTitle ?: findFolderTitle(feed.id),
                 feedStatus = currentStatus,
             )
         }
+    }
+
+    private suspend fun findFolderTitle(feedID: String): String? {
+        return account.taggedFeeds.first()
+            .find { it.id == feedID && it.folderName.isNotBlank() }
+            ?.folderName
     }
 
     /** The filter for a saved search, or null when a sync has removed it. */
@@ -897,6 +939,8 @@ class ArticleListPage(
     val filter: ArticleFilter,
     val sortOrder: SortOrder,
     val articles: Flow<PagingData<Article>>,
+    /** Feeds with unread posts that a curated list leaves out. */
+    val feedsWithMore: StateFlow<Set<String>>,
 )
 
 private data class ListSession(

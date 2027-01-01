@@ -91,6 +91,8 @@ data class ArticleRowOptions(
     val shortenTitles: Boolean = true,
     val accentColors: Boolean = false,
     val dim: Boolean = true,
+    /** Listed under a feed header, which replaces the row's feed name and icon. */
+    val grouped: Boolean = false,
 )
 
 @Composable
@@ -154,7 +156,7 @@ fun ArticleRow(
                             .padding(bottom = 2.dp)
                     ) {
 
-                        if (options.showFeedName) {
+                        if (options.showFeedName && !options.grouped) {
                             Text(
                                 text = article.displayFeedName(LocalContext.current),
                                 color = feedNameColor,
@@ -220,7 +222,9 @@ fun ArticleRow(
                 },
                 leadingContent = if (options.showIcon) {
                     {
-                        FaviconBadge(article.faviconURL)
+                        if (!options.grouped) {
+                            FaviconBadge(article.faviconURL)
+                        }
                     }
                 } else {
                     null

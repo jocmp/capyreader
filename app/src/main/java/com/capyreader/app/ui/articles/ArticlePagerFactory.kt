@@ -20,6 +20,10 @@ class ArticlePagerFactory(private val database: Database) {
         sortOrder: SortOrder,
         since: OffsetDateTime
     ): PagingSource<Int, Article> {
+        if (articles.isCurated(filter, sortOrder, query)) {
+            return curatedSource(filter, since)
+        }
+
         return when (filter) {
             is ArticleFilter.Articles -> articleSource(filter, query, sortOrder, since)
             is ArticleFilter.Feeds -> feedSource(filter, query, sortOrder, since)
@@ -27,6 +31,20 @@ class ArticlePagerFactory(private val database: Database) {
             is ArticleFilter.SavedSearches -> savedSearchSource(filter, query, sortOrder, since)
             is ArticleFilter.Today -> todaySource(filter, query, sortOrder, since)
         }
+    }
+
+    private fun curatedSource(
+        filter: ArticleFilter,
+        since: OffsetDateTime,
+    ): PagingSource<Int, Article> {
+        return QueryPagingSource(
+            countQuery = articles.byCurated.count(filter, since),
+            transacter = database.articlesQueries,
+            context = Dispatchers.IO,
+            queryProvider = { limit, offset ->
+                articles.byCurated.all(filter, since = since, limit = limit, offset = offset)
+            }
+        )
     }
 
     private fun articleSource(
