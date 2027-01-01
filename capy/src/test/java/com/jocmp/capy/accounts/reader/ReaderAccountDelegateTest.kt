@@ -12,6 +12,7 @@ import com.jocmp.capy.accounts.AddFeedResult
 import com.jocmp.capy.accounts.Source
 import com.jocmp.capy.articles.SortOrder
 import com.jocmp.capy.common.TimeHelpers.nowUTC
+import com.jocmp.capy.common.isServerUnreachable
 import com.jocmp.capy.db.Database
 import com.jocmp.capy.fixtures.ArticleFixture
 import com.jocmp.capy.fixtures.FeedFixture
@@ -47,6 +48,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.ResponseBody.Companion.toResponseBody
+import retrofit2.HttpException
 import retrofit2.Response
 import java.net.SocketTimeoutException
 import kotlin.test.BeforeTest
@@ -593,6 +595,98 @@ class ReaderAccountDelegateTest {
         val result = delegate.refresh(ArticleFilter.default())
 
         assertEquals(result, Result.failure(networkError))
+    }
+
+    @Test
+    fun refresh_gatewayError() = runTest {
+        coEvery { googleReader.subscriptionList() }
+            .returns(Response.error(502, "Bad Gateway".toResponseBody()))
+
+        val result = delegate.refresh(ArticleFilter.default())
+
+        assertTrue(result.exceptionOrNull()!!.isServerUnreachable)
+        assertEquals(expected = 0L, actual = preferences.lastRefreshedAt.get())
+    }
+
+    @Test
+    fun refresh_gatewayErrorOnItemIDs() = runTest {
+        stubSubscriptions()
+        stubTags()
+        coEvery {
+            googleReader.streamItemsIDs(streamID = Stream.Starred().id, count = 10_000)
+        }.returns(Response.error(530, "Tunnel error".toResponseBody()))
+
+        val result = delegate.refresh(ArticleFilter.default())
+
+        assertTrue(result.exceptionOrNull()!!.isServerUnreachable)
+        assertEquals(expected = 0L, actual = preferences.lastRefreshedAt.get())
+    }
+
+    @Test
+    fun refresh_skipsSavedSearchThatTimesOut() = runTest {
+        val label = tags.first { it.type == Tag.Type.TAG }
+        stubSubscriptions()
+        stubTags()
+        stubStarred()
+        stubUnread()
+        coEvery {
+            googleReader.streamItemsIDs(streamID = label.id, count = 10_000)
+        }.returns(Response.error(504, "Gateway Timeout".toResponseBody()))
+
+        val result = delegate.refresh(ArticleFilter.default())
+
+        assertTrue(result.isSuccess)
+        assertTrue(preferences.lastRefreshedAt.get() > 0L)
+    }
+
+    @Test
+    fun addFeed_succeedsWhenRefreshFails() = runTest {
+        stubPostToken()
+        stubSubscriptions()
+        coEvery {
+            googleReader.streamItemsIDs(streamID = Stream.Starred().id, count = 10_000)
+        }.returns(Response.error(502, "Bad Gateway".toResponseBody()))
+        coEvery {
+            googleReader.quickAddSubscription(url = "https://arstechnica.com", postToken = postToken)
+        } returns Response.success(
+            SubscriptionQuickAddResult(
+                numResults = 1,
+                streamId = arsTechnica.id,
+                streamName = arsTechnica.title,
+                query = arsTechnica.url
+            )
+        )
+
+        val result = delegate.addFeed(
+            url = "arstechnica.com",
+            folderTitles = emptyList(),
+            title = ""
+        ) as AddFeedResult.Success
+
+        assertEquals(expected = arsTechnica.id, actual = result.feed.id)
+    }
+
+    @Test
+    fun addFeed_gatewayErrorOnRefresh() = runTest {
+        stubPostToken()
+        coEvery { googleReader.subscriptionList() }
+            .returns(Response.error(502, "Bad Gateway".toResponseBody()))
+        coEvery {
+            googleReader.quickAddSubscription(url = "https://theverge.com", postToken = postToken)
+        } returns Response.success(
+            SubscriptionQuickAddResult(
+                numResults = 0,
+                error = "Already subscribed! https://theverge.com/rss"
+            )
+        )
+
+        val result = delegate.addFeed(
+            url = "theverge.com",
+            folderTitles = emptyList(),
+            title = ""
+        ) as AddFeedResult.Failure
+
+        assertTrue(result.error is AddFeedResult.Error.NetworkError)
     }
 
     @Test

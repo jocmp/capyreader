@@ -10,6 +10,7 @@ import com.jocmp.capy.accounts.AddFeedResult
 import com.jocmp.capy.accounts.SubscriptionChoice
 import com.jocmp.capy.articles.SortOrder
 import com.jocmp.capy.common.TimeHelpers.nowUTC
+import com.jocmp.capy.common.isServerUnreachable
 import com.jocmp.capy.db.Database
 import com.jocmp.capy.fixtures.FeedFixture
 import com.jocmp.capy.persistence.ArticleRecords
@@ -36,6 +37,7 @@ import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Test
+import retrofit2.HttpException
 import retrofit2.Response
 import java.net.SocketTimeoutException
 import kotlin.test.BeforeTest
@@ -512,6 +514,33 @@ class FeedbinAccountDelegateTest {
         delegate.refresh(ArticleFilter.default())
 
         assertEquals(expected = 0L, actual = preferences.lastRefreshedAt.get())
+    }
+
+    @Test
+    fun refresh_gatewayError() = runTest {
+        coEvery { feedbin.subscriptions() }
+            .returns(Response.error(502, "Bad Gateway".toResponseBody()))
+
+        val result = delegate.refresh(ArticleFilter.default())
+
+        assertTrue(result.exceptionOrNull()!!.isServerUnreachable)
+        assertEquals(expected = 0L, actual = preferences.lastRefreshedAt.get())
+    }
+
+    @Test
+    fun addFeed_succeedsWhenRefreshFails() = runTest {
+        coEvery { feedbin.createSubscription(any()) }
+            .returns(Response.success(subscriptions.first()))
+        coEvery { feedbin.starredEntries() }
+            .returns(Response.error(502, "Bad Gateway".toResponseBody()))
+
+        val result = delegate.addFeed(
+            url = "arstechnica.com",
+            folderTitles = emptyList(),
+            title = ""
+        ) as AddFeedResult.Success
+
+        assertEquals(expected = "Ars Technica", actual = result.feed.title)
     }
 
     @Test
