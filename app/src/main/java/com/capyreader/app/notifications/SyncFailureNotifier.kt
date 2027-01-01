@@ -38,22 +38,18 @@ class SyncFailureNotifier(
 ) {
     private val preferences = account.preferences
 
-    /** Whether the last foreground refresh blamed the server, or null to go by the saved outage. */
-    private val foregroundFailure = MutableStateFlow<Boolean?>(null)
+    private val foregroundFailure = MutableStateFlow(false)
 
     /** A foreground failure isn't saved, since it may be long over by the next launch. */
     val serverUnreachable: Flow<Boolean> = combine(
         preferences.serverUnreachable.changes(),
         foregroundFailure,
-    ) { outage, failure -> failure ?: outage }
+    ) { outage, failure -> outage || failure }
 
     fun onFailure(error: Throwable, now: Long = TimeHelpers.nowUTC().toEpochSecond()) {
         if (!checkUnreachable(error)) {
             return
         }
-
-        // The server is to blame again, so an earlier offline refresh no longer hides the outage
-        foregroundFailure.compareAndSet(expect = false, update = null)
 
         val attempts = preferences.unreachableAttempts.get() + 1
         preferences.unreachableAttempts.set(attempts)
@@ -62,19 +58,19 @@ class SyncFailureNotifier(
             preferences.unreachableSince.set(now)
         }
 
-        if (preferences.unreachableNotified.get()) {
-            preferences.serverUnreachable.set(true)
+        val notified = preferences.unreachableNotified.get()
 
-            if (isShowing) {
-                show(now = now)
-            }
-        } else if (isOutage(attempts, now)) {
-            preferences.serverUnreachable.set(true)
+        if (!notified && !isOutage(attempts, now)) {
+            return
+        }
 
-            if (notificationManager.areNotificationsEnabled()) {
-                show(now = now)
-                preferences.unreachableNotified.set(true)
-            }
+        preferences.serverUnreachable.set(true)
+
+        if (notified && isShowing) {
+            show(now = now)
+        } else if (!notified && notificationManager.areNotificationsEnabled()) {
+            show(now = now)
+            preferences.unreachableNotified.set(true)
         }
     }
 
@@ -87,7 +83,9 @@ class SyncFailureNotifier(
         if (checkUnreachable(error)) {
             foregroundFailure.value = true
         } else if (!applicationContext.hasValidatedNetwork()) {
+            // Offline, so the server isn't to blame. The next background failure brings it back.
             foregroundFailure.value = false
+            preferences.serverUnreachable.delete()
         }
     }
 
@@ -96,7 +94,7 @@ class SyncFailureNotifier(
         preferences.unreachableAttempts.delete()
         preferences.unreachableNotified.delete()
         preferences.serverUnreachable.delete()
-        foregroundFailure.value = null
+        foregroundFailure.value = false
         cancel()
     }
 
