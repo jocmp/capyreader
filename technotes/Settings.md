@@ -79,7 +79,7 @@ Grouped by where the setting takes effect.
   - E Ink: reduce animations, tap to turn pages, page turn buttons (see `technotes/E Ink.md`)
 - **Notifications**: top level. It stays disabled until periodic refresh is on, and it asks for the notification permission first.
 - **Advanced**
-  - Storage: keep read articles, clear all articles
+  - Storage: clear all articles
   - Privacy: crash reporting (gplay), share crash logs
 - **About**
 

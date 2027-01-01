@@ -12,11 +12,9 @@ import com.capyreader.app.refresher.RefreshScheduler
 import com.capyreader.app.ui.articles.MarkReadPosition
 import com.jocmp.capy.Account
 import com.jocmp.capy.ArticleStatus
-import com.jocmp.capy.accounts.AutoDelete
 import com.jocmp.capy.articles.SortOrder
 import com.jocmp.capy.preferences.getAndSet
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class GeneralSettingsViewModel(
@@ -27,9 +25,6 @@ class GeneralSettingsViewModel(
     val source = account.source
 
     var refreshInterval by mutableStateOf(refreshScheduler.refreshInterval)
-        private set
-
-    var autoDelete by mutableStateOf(account.preferences.autoDelete.get())
         private set
 
     var canOpenLinksInternally by mutableStateOf(appPreferences.openLinksInternally.get())
@@ -80,12 +75,6 @@ class GeneralSettingsViewModel(
         appPreferences.articleListOptions.getSortOrder(status).set(sort)
 
         this.sortOrders += status to sort
-    }
-
-    fun updateAutoDelete(autoDelete: AutoDelete) {
-        account.preferences.autoDelete.set(autoDelete)
-
-        this.autoDelete = autoDelete
     }
 
     fun updateOpenLinksInternally(openLinksInternally: Boolean) {

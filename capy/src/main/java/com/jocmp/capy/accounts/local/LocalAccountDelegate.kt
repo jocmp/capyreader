@@ -6,6 +6,7 @@ import com.jocmp.capy.ArticleFilter
 import com.jocmp.capy.Feed
 import com.jocmp.capy.accounts.AddFeedResult
 import com.jocmp.capy.accounts.FeedOption
+import com.jocmp.capy.accounts.migrateAutoDelete
 import com.jocmp.capy.common.ContentFormatter
 import com.jocmp.capy.common.TimeHelpers.nowUTC
 import com.jocmp.capy.common.TimeHelpers.published
@@ -42,6 +43,8 @@ internal class LocalAccountDelegate(
     private val enclosureRecords = EnclosureRecords(database)
 
     override suspend fun refresh(filter: ArticleFilter, cutoffDate: ZonedDateTime?): Result<Unit> {
+        preferences.migrateAutoDelete()
+
         when (filter) {
             is ArticleFilter.Feeds -> refreshFeedFilter(filter, cutoffDate = cutoffDate)
             is ArticleFilter.Folders -> refreshFolderFilter(filter, cutoffDate = cutoffDate)
@@ -227,6 +230,7 @@ internal class LocalAccountDelegate(
     private suspend fun refreshFeed(feed: Feed, cutoffDate: ZonedDateTime?) {
         try {
             val conditionalGet = feedRecords.findConditionalGet(feed.id)
+            val readBefore = if (feedRecords.hasRefreshed(feed.id)) preferences.readBefore.get() else 0L
 
             val result = feedFinder.fetch(
                 url = feed.feedURL,
@@ -258,6 +262,7 @@ internal class LocalAccountDelegate(
             saveArticles(
                 channel.items,
                 cutoffDate = cutoffDate,
+                readBefore = readBefore,
                 feed = feedRecords.backfillDetails(
                     feed = feed,
                     title = channel.title?.ifBlank { null },
@@ -282,6 +287,7 @@ internal class LocalAccountDelegate(
         items: List<RssItem>,
         feed: Feed,
         cutoffDate: ZonedDateTime?,
+        readBefore: Long = 0L,
         updatedAt: ZonedDateTime = nowUTC()
     ) {
         val filters = preferences.filterKeywords.get()
@@ -317,7 +323,7 @@ internal class LocalAccountDelegate(
                     articleRecords.createStatus(
                         articleID = parsedItem.id,
                         updatedAt = updatedAt,
-                        read = false
+                        read = publishedAt < readBefore
                     )
 
                     parsedItem.enclosures.forEach {

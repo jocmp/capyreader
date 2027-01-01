@@ -1,6 +1,5 @@
 package com.jocmp.capy
 
-import com.jocmp.capy.accounts.AutoDelete
 import com.jocmp.capy.accounts.Source
 import com.jocmp.capy.common.TimeHelpers
 import com.jocmp.capy.preferences.Preference
@@ -26,9 +25,6 @@ class AccountPreferences(
     val password: Preference<String>
         get() = store.getString("password", "")
 
-    val autoDelete: Preference<AutoDelete>
-        get() = store.getEnum("auto_delete_articles", AutoDelete.default)
-
     val filterKeywords: Preference<Set<String>>
         get() = store.getStringSet("keyword_blocklist")
 
@@ -40,6 +36,14 @@ class AccountPreferences(
 
     val lastRefreshedAt: Preference<Long>
         get() = store.getLong("last_refreshed_at", 0L)
+
+    /** The length of time chosen in the retired "Keep read articles" setting. */
+    internal val legacyAutoDelete: Preference<String>
+        get() = store.getString("auto_delete_articles", "")
+
+    /** Articles published before this were deleted as read under a shorter retention, or 0. */
+    internal val readBefore: Preference<Long>
+        get() = store.getLong("read_before", 0L)
 
     /** Epoch seconds of the first background refresh in a row that couldn't reach the server */
     val unreachableSince: Preference<Long>

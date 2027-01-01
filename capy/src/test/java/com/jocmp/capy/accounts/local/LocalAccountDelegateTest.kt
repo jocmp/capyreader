@@ -3,6 +3,7 @@ package com.jocmp.capy.accounts.local
 import com.jocmp.capy.AccountDelegate
 import com.jocmp.capy.AccountPreferences
 import com.jocmp.capy.ArticleFilter
+import com.jocmp.capy.ArticleStatus
 import com.jocmp.capy.InMemoryDataStore
 import com.jocmp.capy.InMemoryDatabaseProvider
 import com.jocmp.capy.accounts.AddFeedResult
@@ -28,8 +29,10 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.slot
+import io.mockk.unmockkObject
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
+import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
@@ -37,6 +40,7 @@ import org.junit.Test
 import java.net.URL
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
@@ -95,13 +99,15 @@ class LocalAccountDelegateTest {
         updatePeriod = null
     )
 
+    private lateinit var preferenceStore: InMemoryDataStore
     private lateinit var accountPreferences: AccountPreferences
 
     @Before
     fun setup() {
         mockkObject(CapyLog)
 
-        accountPreferences = AccountPreferences(InMemoryDataStore())
+        preferenceStore = InMemoryDataStore()
+        accountPreferences = AccountPreferences(preferenceStore)
         every { CapyLog.warn(any(), any()) }.returns(Unit)
         every { CapyLog.error(any(), any()) }.returns(Unit)
         every { CapyLog.info(any(), any()) }.returns(Unit)
@@ -115,6 +121,11 @@ class LocalAccountDelegateTest {
             feedFinder = feedFinder,
             preferences = accountPreferences
         )
+    }
+
+    @After
+    fun teardown() {
+        unmockkObject(TimeHelpers)
     }
 
     @Test
@@ -216,6 +227,77 @@ class LocalAccountDelegateTest {
         assertNotNull(ArticleRecords(database).find(articleID = item.link!!))
     }
 
+
+    @Test
+    fun refresh_returnsArticlesDeletedByShorterRetentionAsRead() = runTest {
+        createRefreshedFeed(autoDelete = "WEEKLY")
+        stubItemsPublished(daysAgo = listOf(6L, 20L))
+
+        delegate.refresh(ArticleFilter.default())
+
+        assertEquals(expected = false, actual = findPublished(daysAgo = 6)?.read)
+        assertEquals(expected = true, actual = findPublished(daysAgo = 20)?.read)
+    }
+
+    @Test
+    fun refresh_returnsDeletedArticlesAsReadOnLaterRefresh() = runTest {
+        createRefreshedFeed(autoDelete = "WEEKLY")
+        stubItemsPublished(daysAgo = emptyList())
+        delegate.refresh(ArticleFilter.default())
+        stubItemsPublished(daysAgo = listOf(6L, 20L))
+
+        delegate.refresh(ArticleFilter.default())
+
+        assertEquals(expected = false, actual = findPublished(daysAgo = 6)?.read)
+        assertEquals(expected = true, actual = findPublished(daysAgo = 20)?.read)
+    }
+
+    @Test
+    fun refresh_afterLongGap_savesUnseenArticlesAsUnread() = runTest {
+        createRefreshedFeed(autoDelete = "WEEKLY", refreshedAt = TimeHelpers.nowUTC().minusWeeks(3))
+        stubItemsPublished(daysAgo = listOf(10L, 40L))
+
+        delegate.refresh(ArticleFilter.default())
+
+        assertEquals(expected = false, actual = findPublished(daysAgo = 10)?.read)
+        assertEquals(expected = true, actual = findPublished(daysAgo = 40)?.read)
+    }
+
+    @Test
+    fun refresh_savesArticlesFromFeedImportedAfterShorterRetentionAsUnread() = runTest {
+        createRefreshedFeed(autoDelete = "WEEKLY")
+        stubItemsPublished(daysAgo = emptyList())
+        delegate.refresh(ArticleFilter.default())
+        FeedFixture(database).create(feedID = "https://example.com/imported")
+        stubItemsPublished(daysAgo = listOf(20L))
+
+        delegate.refresh(ArticleFilter.Feeds("https://example.com/imported", null, ArticleStatus.ALL))
+
+        assertEquals(expected = false, actual = findPublished(daysAgo = 20)?.read)
+    }
+
+    @Test
+    fun refresh_keepsUnreadArticlesPastShorterRetention() = runTest {
+        FeedFixture(database).create(feedID = channel.link!!)
+        stubItemsPublished(daysAgo = listOf(20L))
+        delegate.refresh(ArticleFilter.default())
+        preferenceStore.getString("auto_delete_articles").set("WEEKLY")
+
+        delegate.refresh(ArticleFilter.default())
+
+        assertEquals(expected = false, actual = findPublished(daysAgo = 20)?.read)
+    }
+
+    @Test
+    fun refresh_withoutShorterRetention_savesOldArticlesAsUnread() = runTest {
+        preferenceStore.getString("auto_delete_articles").set("EVERY_THREE_MONTHS")
+        FeedFixture(database).create(feedID = channel.link!!)
+        stubItemsPublished(daysAgo = listOf(20L))
+
+        delegate.refresh(ArticleFilter.default())
+
+        assertEquals(expected = false, actual = findPublished(daysAgo = 20)?.read)
+    }
 
     @Test
     fun refreshAll_whenNotModified_skipsArticleSaveAndPersistsRefreshedAt() = runTest {
@@ -526,6 +608,41 @@ class LocalAccountDelegateTest {
 
         assertEquals(expected = null, actual = result)
     }
+
+    private suspend fun createRefreshedFeed(
+        autoDelete: String,
+        refreshedAt: ZonedDateTime = TimeHelpers.nowUTC(),
+    ) {
+        val feed = FeedFixture(database).create(feedID = channel.link!!)
+        FeedRecords(database).updateConditionalGet(
+            feedID = feed.id,
+            conditionalGet = ConditionalGetInfo.EMPTY,
+            refreshedAt = refreshedAt.toEpochSecond(),
+        )
+        accountPreferences.touchLastRefreshedAt(refreshedAt)
+        preferenceStore.getString("auto_delete_articles").set(autoDelete)
+    }
+
+    private fun stubItemsPublished(daysAgo: List<Long>) {
+        val items = daysAgo.map { days ->
+            item.copy(
+                link = "https://www.wheresyoured.at/$days/",
+                pubDate = TimeHelpers.nowUTC().minusDays(days).format(DateTimeFormatter.RFC_1123_DATE_TIME),
+            )
+        }
+
+        coEvery { feedFinder.fetch(url = any(), conditionalGet = any()) }.returns(
+            Result.success(
+                RssChannelResult(
+                    channel = channel.copy(items = items),
+                    conditionalGet = ConditionalGetInfo.EMPTY,
+                )
+            )
+        )
+    }
+
+    private suspend fun findPublished(daysAgo: Long) =
+        ArticleRecords(database).find(articleID = "https://www.wheresyoured.at/$daysAgo/")
 
     private data class TestFeed(
         override val name: String,
