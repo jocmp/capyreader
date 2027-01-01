@@ -12,9 +12,14 @@ import com.jocmp.capy.accounts.Source
 import com.jocmp.capy.common.UnauthorizedError
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,6 +29,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowNetworkCapabilities
 import java.net.ConnectException
+import javax.net.ssl.SSLHandshakeException
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = android.app.Application::class)
@@ -114,6 +120,7 @@ class SyncFailureNotifierTest {
         shadowOf(notificationManager).setNotificationsEnabled(false)
         listOf(0, 2, 4).forEach { notifier.onFailure(ConnectException(), now = start + it * hour) }
         assertNull(notification())
+        assertTrue(accountPreferences.serverUnreachable.get())
 
         shadowOf(notificationManager).setNotificationsEnabled(true)
         notifier.onFailure(ConnectException(), now = start + 6 * hour)
@@ -146,6 +153,92 @@ class SyncFailureNotifierTest {
 
         assertNull(notification())
         assertEquals(0L, accountPreferences.unreachableSince.get())
+        assertFalse(accountPreferences.serverUnreachable.get())
+    }
+
+    @Test
+    fun onForegroundFailure_showsInAppUntilRestart() = runTest {
+        val notifier = notifier()
+
+        notifier.onForegroundFailure(ConnectException())
+
+        assertTrue(notifier.serverUnreachable.first())
+        assertEquals(0, accountPreferences.unreachableAttempts.get())
+        assertNull(notification())
+        assertFalse(notifier().serverUnreachable.first())
+    }
+
+    @Test
+    fun onForegroundFailure_recovers() = runTest {
+        val notifier = notifier()
+        notifier.onForegroundFailure(ConnectException())
+
+        notifier.onForegroundFailure(CancellationException())
+        assertTrue(notifier.serverUnreachable.first())
+
+        notifier.clear()
+        assertFalse(notifier.serverUnreachable.first())
+    }
+
+    @Test
+    fun onForegroundFailure_offline_stopsBlamingServer() = runTest {
+        val notifier = notifier()
+        notifier.onForegroundFailure(ConnectException())
+        setValidatedNetwork(false)
+
+        notifier.onForegroundFailure(ConnectException())
+
+        assertFalse(notifier.serverUnreachable.first())
+    }
+
+    @Test
+    fun backgroundOutage_showsInAppAfterRestart() = runTest {
+        failUntilNotified(notifier())
+
+        assertTrue(notifier().serverUnreachable.first())
+    }
+
+    @Test
+    fun backgroundOutage_offlinePull_stopsBlamingServer() = runTest {
+        val notifier = notifier()
+        failUntilNotified(notifier)
+        setValidatedNetwork(false)
+
+        notifier.onForegroundFailure(ConnectException())
+        assertFalse(notifier.serverUnreachable.first())
+
+        setValidatedNetwork(true)
+        notifier.onFailure(ConnectException(), now = start + 6 * hour)
+        assertTrue(notifier.serverUnreachable.first())
+    }
+
+    @Test
+    fun backgroundOutage_unrecognizedPullError_keepsBlamingServer() = runTest {
+        val notifier = notifier()
+        failUntilNotified(notifier)
+
+        notifier.onForegroundFailure(SSLHandshakeException("closed"))
+
+        assertTrue(notifier.serverUnreachable.first())
+    }
+
+    @Test
+    fun outageNotifiedBeforeUpdate_showsInApp() = runTest {
+        accountPreferences.unreachableSince.set(start)
+        accountPreferences.unreachableAttempts.set(3)
+        accountPreferences.unreachableNotified.set(true)
+        val notifier = notifier()
+
+        notifier.onFailure(ConnectException(), now = start + 6 * hour)
+
+        assertTrue(notifier.serverUnreachable.first())
+    }
+
+    @Test
+    fun onFailure_firstBackgroundFailure_isNotShownInApp() {
+        notifier().onFailure(ConnectException(), now = start)
+
+        assertFalse(accountPreferences.serverUnreachable.get())
     }
 
     @Test
